@@ -51,6 +51,7 @@ drop policy if exists "Admins can delete study PDFs" on storage.objects;
 create policy "Admins can delete study PDFs" on storage.objects
 for delete to authenticated using (bucket_id='study-resources' and exists (select 1 from public.admin_users a where a.user_id=auth.uid()));
 
--- After signing in once, find your user UUID in Supabase Authentication > Users.
--- Then run this separately, replacing the UUID:
--- insert into public.admin_users (user_id) values ('YOUR-AUTH-USER-UUID');
+-- After running the setup, grant Admin access to your own signed-in account.
+-- Replace the email below with the exact email used for DHATRIPATH login, then run:
+-- insert into public.admin_users (user_id)
+-- select id from auth.users where email = 'YOUR-LOGIN-EMAIL';
