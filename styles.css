@@ -502,3 +502,17 @@ body .page-content .welcome-row h1 .wave{color:#dc3545!important}
 .course-feature-copy p{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0 0}
 .course-feature-link{flex:none;color:var(--teal);font-size:10px;font-weight:800;text-decoration:none}
 @media(max-width:650px){.course-product-grid{grid-template-columns:1fr}.course-product-card{padding:18px}.course-product-card h2{font-size:18px}.course-detail-banner{padding:16px}.course-feature-row{gap:9px;padding:12px}.course-feature-copy p{font-size:9px}.course-feature-link{font-size:9px}}
+
+
+/* Homepage course shortcuts */
+.home-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-course-card{display:grid;grid-template-columns:42px 1fr;gap:3px 11px;align-items:center;padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff;text-decoration:none;min-width:0;transition:transform .18s,border-color .18s}
+.home-course-card:hover{transform:translateY(-2px);border-color:#9bcac5}
+.home-course-card>span{grid-row:1/4;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e5f4f2;color:#087f78;font-size:21px;font-weight:800}
+.home-course-card small{font-size:8px;letter-spacing:.8px;font-weight:800;color:var(--muted)}
+.home-course-card b{font-size:13px;color:var(--ink);line-height:1.3}
+.home-course-card em{font-size:9px;color:var(--muted);font-style:normal}
+.home-course-norcet-alt>span{background:#fff0ef;color:#c34c45}
+.home-course-lmr>span{background:#f0edff;color:#695db5}
+.home-course-platinum>span{background:#fff5df;color:#a77a22}
+@media(max-width:520px){.home-course-grid{grid-template-columns:1fr}.home-course-card{padding:13px}}
