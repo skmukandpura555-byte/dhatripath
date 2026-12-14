@@ -34,3 +34,137 @@
 .skip-button:hover{background:#ffefcf}
 .practice-actions{flex-wrap:wrap}
 @media(max-width:480px){.practice-actions{gap:8px}.practice-actions>span{order:4;width:100%;text-align:center}.practice-actions button{flex:1;padding:10px 8px}}
+
+
+/* DHATRIPATH visual polish v12: stronger contrast, calmer palette, readable type */
+:root{
+  --ink:#183846;
+  --muted:#647d86;
+  --line:#dfe9e9;
+  --teal:#087f78;
+  --deep:#123746;
+  --bg:#f5f8f8;
+  --white:#fff;
+  --shadow:0 12px 30px rgba(20,57,69,.075);
+}
+body{font-size:15px;color:var(--ink);background:var(--bg);line-height:1.55}
+.brand-mark{background:#123746}
+.brand b span,.text-link,.module-link,.outline-button{color:#087f78}
+.nav-link{font-size:13px;color:#526e78}
+.nav-link:hover,.nav-link.active{background:#e5f4f1;color:#087f78}
+.side-label{font-size:10px;color:#748c93}
+.sidebar-card{background:#edf7f4;border-color:#dcece7}
+.sidebar-card p{font-size:11px;color:#5f7d78}
+.sidebar-card a{font-size:11px}
+.sidebar-footer b,.profile-chip b{font-size:12px}
+.sidebar-footer small,.profile-chip small{font-size:10px;color:#71878e}
+.breadcrumb{font-size:12px;color:#71878e}
+.search-box input{font-size:12px}
+.search-box kbd{font-size:9px}
+.eyebrow{font-size:10px;color:#66828a;letter-spacing:1.45px}
+.welcome-row h1{font-size:27px}
+.muted{font-size:12px;color:#647d86;line-height:1.6}
+.date-pill{font-size:11px;color:#5f7881}
+.hero-tag{font-size:10px}
+.hero-copy p{font-size:13px;line-height:1.7}
+.primary-button{font-size:12px;min-height:40px}
+.stat-card small{font-size:10px;color:#647d86}
+.stat-card b span{font-size:10px;color:#647d86}
+.section-heading h2{font-size:20px}
+.text-link{font-size:11px}
+.exam-label{font-size:9px;opacity:.82}
+.exam-card b{font-size:13px}
+.exam-card small{font-size:10px;opacity:.82}
+.course-category{font-size:9px;color:#637d85}
+.course-info h3{font-size:14px}
+.course-info p{font-size:11px;color:#647d86;line-height:1.55}
+.course-meta{font-size:10px;color:#647d86}
+.panel-heading h3{font-size:15px}
+.question-count{font-size:9px;color:#647d86}
+.question-text{font-size:14px;line-height:1.55}
+.answer-option{font-size:12px;color:#405e68;padding:11px 12px}
+.answer-option span{color:#294b57}
+.quiz-feedback{font-size:11px}
+.outline-button{font-size:11px}
+.quiz-note{font-size:10px;color:#71878e}
+.habit-row b{font-size:12px}
+.habit-row p,.habit-foot{font-size:10px;color:#647d86}
+.updates-top small{font-size:9px}
+.updates-card p{font-size:11px;color:#756b58}
+.updates-card a{font-size:11px}
+.bottom-cta b{font-size:14px}
+.bottom-cta p{font-size:11px;color:#647d86}
+.footer{font-size:10px;color:#71878e}
+.footer-brand{font-size:11px}
+.module-heading h2{font-size:25px}
+.module-heading p,.module-hero p{font-size:13px;line-height:1.7}
+.module-hero .module-kicker{font-size:10px}
+.module-hero h1{font-size:27px}
+.module-card{border-color:#e1ebeb;box-shadow:0 3px 12px rgba(20,57,69,.025)}
+.module-card>b{font-size:15px}
+.module-card p{font-size:11px;color:#617a83;line-height:1.65}
+.module-kicker{font-size:9px}
+.module-link{font-size:10px}
+.module-notice b{font-size:13px}
+.module-notice p{font-size:11px;color:#617a83}
+.module-toolbar{font-size:11px;color:#617a83}
+.practice-question h2{font-size:18px;line-height:1.55}
+.practice-option{font-size:13px;padding:14px;color:#355560}
+.practice-option b{font-size:12px}
+.practice-feedback{font-size:12px}
+.practice-filters label{font-size:10px;color:#4f6b75}
+.practice-filters select{font-size:12px}
+.practice-actions{font-size:11px}
+.skip-button{font-size:11px}
+.test-topline{font-size:11px}
+.test-palette>b{font-size:13px}
+.test-palette small{font-size:10px}
+.review-row b{font-size:12px}
+.review-row p,.review-row small{font-size:11px}
+.result-stats small{font-size:10px}
+.result-panel p{font-size:13px}
+.exam-blue{background:#edf5fc;border-color:#dce9f5}
+.exam-green{background:#eaf6f0;border-color:#d9eee4}
+.exam-orange{background:#fff4e8;border-color:#f5e5d2}
+.exam-purple{background:#f1effb;border-color:#e5e0f4}
+.exam-teal{background:#e7f5f3;border-color:#d7ebe7}
+.exam-pink{background:#fbf0f3;border-color:#f1e0e7}
+.practice-question{background:linear-gradient(145deg,#fff 0%,#f4fbfa 100%);border-color:#dcebe8}
+.practice-filters{background:linear-gradient(110deg,#edf8f5,#f0f3fc);border-color:#dce9e8}
+.practice-option.is-selected{border-color:#087f78;background:#e9f7f3;box-shadow:0 0 0 1px #087f78}
+.practice-option b{background:#e3f2ef;color:#087f78}
+.test-progress span{background:linear-gradient(90deg,#087f78,#4e86c8)}
+.skip-button{border-color:#f0d6a4;background:#fff7e6;color:#875b12}
+@media(max-width:760px){
+ body{font-size:14px}
+ .welcome-row h1{font-size:23px}
+ .muted{font-size:11px}
+ .hero-copy p{font-size:12px}
+ .primary-button{font-size:11px}
+ .stat-card small{font-size:9px}
+ .stat-card b span{font-size:9px}
+ .section-heading h2{font-size:18px}
+ .exam-card b{font-size:12px}
+ .exam-card small{font-size:9px}
+ .course-info h3{font-size:13px}
+ .course-info p{font-size:10px}
+ .course-meta{font-size:9px}
+ .panel-heading h3{font-size:14px}
+ .question-text{font-size:14px}
+ .answer-option{font-size:12px}
+ .module-heading h2{font-size:22px}
+ .module-hero h1{font-size:23px}
+ .module-hero p{font-size:12px}
+ .module-card>b{font-size:13px}
+ .module-card p{font-size:10px}
+ .practice-question h2{font-size:16px}
+ .practice-option{font-size:12px}
+ .practice-feedback{font-size:11px}
+ .bottom-cta b{font-size:12px}
+ .footer{font-size:9px}
+}
+@media(max-width:390px){
+ .welcome-row h1{font-size:21px}
+ .hero-copy h2{font-size:27px}
+ .practice-question h2{font-size:15px}
+}
