@@ -80,6 +80,21 @@ document.getElementById('pSkip').onclick=()=>{if(pIndex<practicePool.length-1){p
 }
 function finishPractice(){const attempted=pAnswers.filter(x=>x!==undefined).length;const score=pAnswers.reduce((n,v,i)=>n+(v===practicePool[i].correct?1:0),0);const skipped=practicePool.length-attempted;shell('PRACTICE COMPLETE','Your score: '+score+' / '+practicePool.length,attempted+' questions attempted.','<section class="practice-question result-panel"><p>Correct: '+score+' · Incorrect: '+(attempted-score)+' · Skipped: '+skipped+'</p><button id="again" class="primary-button">Practise this set again →</button></section>');document.getElementById('again').onclick=()=>{pIndex=0;pAnswers=[];renderPractice()}}
 function filterPractice(){practicePool=practiceQs.filter(q=>(practiceSubject==='All subjects'||q.subject===practiceSubject)&&(practiceTopic==='All topics'||q.topic===practiceTopic));pIndex=0;pAnswers=[];if(!practicePool.length){practicePool=practiceQs.slice()}renderPractice()}
+const TEST_HISTORY_KEY='dhatripath-test-history-v1';
+function getTestHistory(){
+ try{const data=JSON.parse(localStorage.getItem(TEST_HISTORY_KEY)||'[]');return Array.isArray(data)?data:[]}catch(e){return []}
+}
+function saveTestHistory(record){
+ try{const history=getTestHistory();history.unshift(record);localStorage.setItem(TEST_HISTORY_KEY,JSON.stringify(history.slice(0,50)));return true}catch(e){return false}
+}
+function testHistoryMarkup(){
+ const history=getTestHistory();
+ if(!history.length)return '<section class="module-notice" style="margin-top:18px"><b>Test history</b><p>Abhi koi mock test attempt save nahi hua. Pehla test complete karne ke baad yahan aapka score dikhega.</p></section>';
+ const average=Math.round(history.reduce((sum,item)=>sum+(Number(item.accuracy)||0),0)/history.length);
+ const best=Math.max(...history.map(item=>Number(item.accuracy)||0));
+ const rows=history.slice(0,8).map(item=>'<div class="history-row" style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)"><div><b style="display:block;color:var(--ink);font-size:12px">'+item.title+'</b><small style="color:var(--muted)">'+new Date(item.date).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+' · '+item.correct+' correct, '+item.wrong+' wrong, '+item.skipped+' skipped</small></div><div style="text-align:right;white-space:nowrap"><b style="display:block;color:var(--teal)">'+Number(item.score).toFixed(2)+' / '+item.total+'</b><small style="color:var(--muted)">'+item.accuracy+'% accuracy</small></div></div>').join('');
+ return '<section class="module-notice" style="margin-top:18px"><b>My test history</b><p>'+history.length+' saved attempts · Average accuracy: '+average+'% · Best accuracy: '+best+'%</p>'+rows+'<small style="display:block;margin-top:10px;color:var(--muted)">History is saved only in this browser on this device. Clearing browser data may remove it.</small></section>';
+}
 function tests(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;
@@ -88,7 +103,7 @@ function tests(){
  '<div class="module-grid">'+
  card('20-Question Mock Test','Random 20 questions from all available nursing subjects. 20-minute timer.','#start-20','START 20-QUESTION TEST')+
  card('Full Question Bank Test','Attempt all '+count+' questions in a 40-minute timed test.','#start-40','START FULL TEST')+
- '</div>'+
+ '</div>'+testHistoryMarkup()+
  '<section class="module-notice test-instructions"><b>Before you begin</b><ul><li>Questions are selected randomly from the Practice Question Bank; no duplicates in one test.</li><li>20-question test: 20 minutes. Full bank: '+count+' minutes.</li><li>Mark for Review and question palette are available during the test.</li><li>Correct: +1 · Incorrect: −⅓ · Unattempted: 0.</li><li>Timer zero hone par test automatically submit ho jayega.</li></ul><p><strong>Content note:</strong> These are practice/demo MCQs, not verified official exam papers.</p></section>';
  shell('ASSESS YOUR PREPARATION','Test Series','Question bank se random timed mock test dein aur har attempt ke baad answer explanations dekhein.',body)
 }
@@ -153,6 +168,7 @@ function submitTest(auto=false){
  const skipped=testQs.length-attempted;
  const score=correct-wrong/3;
  const accuracy=attempted?Math.round(correct/attempted*100):0;
+ saveTestHistory({date:new Date().toISOString(),title:testTitle,total:testQs.length,score:Number(score.toFixed(2)),correct,wrong,skipped,accuracy});
  const rows=testQs.map((q,i)=>{
   const status=testAnswers[i]===null?'Not attempted':testAnswers[i]===q.correct?'Correct':'Incorrect';
   return '<article class="review-row '+(status==='Correct'?'review-correct':status==='Incorrect'?'review-wrong':'review-skipped')+'"><div class="review-row-top"><b>Q'+(i+1)+'. '+status+'</b>'+(testMarked[i]?'<span class="review-flag">★ Marked</span>':'')+'</div><p>'+q.q+'</p><p class="review-your-answer">Your answer: <strong>'+(testAnswers[i]===null?'Not attempted':String.fromCharCode(65+testAnswers[i])+'. '+q.a[testAnswers[i]])+'</strong></p><p class="review-correct-answer">Correct answer: <strong>'+String.fromCharCode(65+q.correct)+'. '+q.a[q.correct]+'</strong></p><small>'+q.why+'</small></article>'
