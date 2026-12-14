@@ -77,6 +77,8 @@
  async function init(){
   ensureDialog();
   document.querySelector('.profile-chip')?.addEventListener('click',show);
+  const studentSpace=document.querySelector('.sidebar-footer');
+  if(studentSpace){studentSpace.setAttribute('role','button');studentSpace.setAttribute('tabindex','0');studentSpace.setAttribute('aria-label','Open student account');studentSpace.style.cursor='pointer';studentSpace.addEventListener('click',show);studentSpace.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}})}
   if(client){
    const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();
    window.DHATRI_REFRESH_DASHBOARD?.();
