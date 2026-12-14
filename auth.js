@@ -89,7 +89,7 @@
  }
  async function listResources(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
-  let query=client.from('study_resources').select('id,subject,topic,title,description,file_url,file_name,is_published,created_at').order('created_at',{ascending:false});
+  let query=client.from('study_resources').select('id,course_id,subject,topic,title,description,file_url,file_name,is_published,created_at').order('created_at',{ascending:false});
   if(!adminMode)query=query.eq('is_published',true);
   const {data,error}=await query;if(error)throw error;return data||[];
  }
@@ -104,20 +104,20 @@
  }
  async function saveResource(r){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
-  const payload={subject:r.subject,topic:r.topic,title:r.title,description:r.description||'',file_url:r.file_url||null,file_name:r.file_name||null,is_published:!!r.is_published,created_by:currentUser.id};
+  const payload={course_id:r.course_id||'norcet12',subject:r.subject,topic:r.topic,title:r.title,description:r.description||'',file_url:r.file_url||null,file_name:r.file_name||null,is_published:!!r.is_published,created_by:currentUser.id};
   const q=r.id?client.from('study_resources').update(payload).eq('id',r.id):client.from('study_resources').insert(payload);
   const {error}=await q;if(error)throw error;return true;
  }
 
  async function listAdminTests(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
-  let query=client.from('admin_tests').select('id,title,subject,duration_minutes,questions,is_published,created_at').order('created_at',{ascending:false});
+  let query=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,created_at').order('created_at',{ascending:false});
   if(!adminMode)query=query.eq('is_published',true);
   const {data,error}=await query;if(error)throw error;return data||[];
  }
  async function saveAdminTest(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
-  const payload={title:record.title,subject:record.subject,duration_minutes:record.duration_minutes,questions:record.questions,is_published:!!record.is_published,created_by:currentUser.id};
+  const payload={course_id:record.course_id||'norcet12',title:record.title,subject:record.subject,duration_minutes:record.duration_minutes,questions:record.questions,is_published:!!record.is_published,created_by:currentUser.id};
   const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
   if(error)throw error;return true;
  }
