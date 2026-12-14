@@ -2,7 +2,7 @@
 const menuButton=document.getElementById('menuButton');
 const sidebar=document.getElementById('sidebar');
 const moduleView=document.getElementById('moduleView');
-const pageNames={home:'Dashboard',courses:'My courses',tests:'Test series',qbank:'Practice',notes:'Notes & resources',exams:'All exams',updates:'Exam updates'};
+const pageNames={home:'Dashboard',courses:'My courses',tests:'Test series',qbank:'Practice',notes:'Notes & resources',exams:'All exams',updates:'Exam updates',admin:'Admin panel'};
 const subjects=['All subjects','Nursing Foundation','Medical-Surgical Nursing','Anatomy & Physiology','Community Health Nursing','Pharmacology'];
 const practiceQs=[
 {subject:'Nursing Foundation',topic:'Vital signs',q:'Which range is generally accepted as the normal resting pulse rate for a healthy adult?',a:['40–60 beats/min','60–100 beats/min','100–120 beats/min','120–140 beats/min'],correct:1,why:'A typical adult resting pulse rate is 60–100 beats per minute. Interpret readings with the person’s condition and clinical context.'},
@@ -239,8 +239,60 @@ function courses(){
  shell('STRUCTURED LEARNING','My Courses','Subject chunein, topic dekhein aur usi topic ki MCQ practice shuru karein.','<div class="courses-list">'+cards+'</div><div class="module-notice"><b>Learning tip</b><p>Ek topic complete karein, explanations padhein aur phir mock test dein.</p></div>');
  moduleView.querySelectorAll('[data-course-topic]').forEach(button=>button.onclick=()=>{practiceSubject=button.dataset.courseSubject;practiceTopic=button.dataset.courseTopic;practicePool=practiceQs.filter(q=>q.subject===practiceSubject&&q.topic===practiceTopic);pIndex=0;pAnswers=[];practiceSessionAnswers={};renderPractice();window.scrollTo(0,0)});
 }
+
+async function notes(){
+ try{
+  const rows=await window.DHATRI_AUTH.listResources(false),groups={};
+  rows.forEach(r=>{(groups[r.subject]||(groups[r.subject]=[])).push(r)});
+  const body=Object.keys(groups).length?Object.entries(groups).map(([subject,items])=>'<section class="resource-subject"><h2>'+escapeHistoryText(subject)+'</h2><div class="resource-list">'+items.map(r=>'<article class="resource-card"><div class="resource-file-icon">PDF</div><div class="resource-card-copy"><b>'+escapeHistoryText(r.title)+'</b><small>'+escapeHistoryText(r.topic)+' · '+escapeHistoryText(r.file_name||'Study material')+'</small><p>'+escapeHistoryText(r.description||'')+'</p></div><a class="primary-button" href="'+escapeHistoryText(r.file_url||'#')+'" target="_blank" rel="noopener">View PDF ↗</a></article>').join('')+'</div></section>').join(''):'<div class="module-notice"><b>Abhi notes upload nahi hue hain</b><p>Admin Panel se subject-wise PDF notes upload karne ke baad yahan students ko dikhne lagenge.</p></div>';
+  shell('STUDY LIBRARY','Notes & Resources','Subject-wise revision notes aur PDF study material.',body);
+ }catch(e){shell('STUDY LIBRARY','Notes & Resources','Notes load nahi ho paaye.','<div class="module-notice">'+escapeHistoryText(e.message)+'</div>')}
+}
+async function admin(){
+ const allowed=await window.DHATRI_AUTH?.isAdmin?.();
+ if(!window.DHATRI_AUTH?.getUser?.()){
+  shell('ADMINISTRATION','Admin panel','Admin access ke liye pehle sign in karein.','<div class="module-notice"><b>Sign in required</b><p>Profile par tap karke authorised admin account se login karein.</p><button class="primary-button" id="adminLogin">Sign in →</button></div>');
+  document.getElementById('adminLogin').onclick=()=>window.DHATRI_AUTH.open();return;
+ }
+ if(!allowed){shell('SECURE AREA','Admin access required','Is account ko Admin permission nahi di gayi hai.','<div class="module-notice"><b>Access restricted</b><p>Supabase ke admin_users table mein authorised user ID add karne ke baad hi Admin Panel khulega.</p></div>');return}
+ const opts=subjects.filter(x=>x!=='All subjects').map(x=>'<option>'+escapeHistoryText(x)+'</option>').join('');
+ let records=[];
+ async function draw(){
+  records=await window.DHATRI_AUTH.listResources(true);
+  const rows=records.map(r=>'<article class="admin-resource-row"><div><b>'+escapeHistoryText(r.title)+'</b><small>'+escapeHistoryText(r.subject)+' · '+escapeHistoryText(r.topic)+' · '+(r.is_published?'Published':'Draft')+'</small></div><div class="admin-row-actions"><button class="outline-button" data-edit="'+r.id+'">Edit</button><button class="admin-delete" data-delete="'+r.id+'">Delete</button></div></article>').join('');
+  const list=document.getElementById('adminResourceList');if(list)list.innerHTML=rows||'<p class="muted">Abhi koi resource nahi hai.</p>';
+  list?.querySelectorAll('[data-edit]').forEach(btn=>btn.onclick=()=>{
+   const r=records.find(x=>x.id===btn.dataset.edit);
+   document.getElementById('resourceId').value=r.id;document.getElementById('resourceSubject').value=r.subject;
+   document.getElementById('resourceTopic').value=r.topic;document.getElementById('resourceTitle').value=r.title;
+   document.getElementById('resourceDescription').value=r.description||'';document.getElementById('resourcePublished').checked=!!r.is_published;
+   document.getElementById('resourceFile').required=false;document.getElementById('resourceFormTitle').textContent='Edit study material';
+   document.getElementById('resourceStatus').textContent='Existing PDF: '+(r.file_name||'attached');window.scrollTo(0,0)
+  });
+  list?.querySelectorAll('[data-delete]').forEach(btn=>btn.onclick=async()=>{
+   if(!confirm('Is study material ko delete karein?'))return;
+   try{await window.DHATRI_AUTH.deleteResource(btn.dataset.delete);await draw()}catch(e){alert(e.message)}
+  });
+ }
+ const markup='<section class="admin-form-card"><div class="admin-form-heading"><div><span class="module-kicker">STUDY LIBRARY</span><h2 id="resourceFormTitle">Add study material</h2></div><span class="admin-secure">Admin only</span></div><form id="resourceForm" class="admin-resource-form"><input id="resourceId" type="hidden"><label>Subject<select id="resourceSubject" required>'+opts+'</select></label><label>Topic<input id="resourceTopic" required maxlength="100" placeholder="e.g. Vital signs"></label><label>Resource title<input id="resourceTitle" required maxlength="120" placeholder="e.g. Vital Signs - Quick Revision"></label><label>Description<textarea id="resourceDescription" rows="3" maxlength="500" placeholder="Short description for students"></textarea></label><label>PDF file (max 20 MB)<input id="resourceFile" type="file" accept="application/pdf" required></label><label class="admin-publish-check"><input id="resourcePublished" type="checkbox" checked> Publish for students</label><div id="resourceStatus" class="resource-status" role="status"></div><div class="admin-form-actions"><button type="submit" class="primary-button">Save resource →</button><button type="button" class="outline-button" id="resourceReset">Clear form</button></div></form></section><section class="admin-list-card"><div class="section-heading"><div><span class="module-kicker">CONTENT LIBRARY</span><h2>Uploaded resources</h2></div></div><div id="adminResourceList">Loading...</div></section>';
+ shell('CONTENT MANAGEMENT','Admin panel','PDF notes upload karein aur students ke liye publish/manage karein.',markup);
+ const form=document.getElementById('resourceForm'),status=document.getElementById('resourceStatus');
+ document.getElementById('resourceReset').onclick=()=>{form.reset();document.getElementById('resourceId').value='';document.getElementById('resourceFile').required=true;document.getElementById('resourceFormTitle').textContent='Add study material';status.textContent=''};
+ form.onsubmit=async e=>{
+  e.preventDefault();const save=form.querySelector('[type=submit]');save.disabled=true;status.textContent='Saving...';
+  try{
+   const file=document.getElementById('resourceFile').files[0];let uploaded=null;
+   if(file)uploaded=await window.DHATRI_AUTH.uploadResource(file);
+   const id=document.getElementById('resourceId').value,old=records.find(x=>x.id===id);
+   await window.DHATRI_AUTH.saveResource({id:id||undefined,subject:document.getElementById('resourceSubject').value,topic:document.getElementById('resourceTopic').value.trim(),title:document.getElementById('resourceTitle').value.trim(),description:document.getElementById('resourceDescription').value.trim(),file_url:uploaded?.url||old?.file_url,file_name:uploaded?.name||old?.file_name,is_published:document.getElementById('resourcePublished').checked});
+   form.reset();document.getElementById('resourceId').value='';document.getElementById('resourceFile').required=true;document.getElementById('resourceFormTitle').textContent='Add study material';status.textContent='Resource successfully saved.';await draw();
+  }catch(err){status.textContent=err.message}finally{save.disabled=false}
+ };
+ try{await draw()}catch(e){document.getElementById('adminResourceList').textContent=e.message}
+}
+
 function generic(key){const data={exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
-function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='tests')tests();else if(key==='courses')courses();else generic(key)}
+function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='tests')tests();else if(key==='courses')courses();else if(key==='notes')notes();else if(key==='admin')admin();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
 document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]){e.preventDefault();go(key)}else if(key==='start-20'||key==='start-40'){e.preventDefault();startTest(Number(key.split('-')[1]));window.scrollTo(0,0)}else if(key==='start-norcet'){e.preventDefault();startTest(20);window.scrollTo(0,0)}});
 document.querySelectorAll('[data-section]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.section)}));
