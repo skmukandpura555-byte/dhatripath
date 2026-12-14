@@ -102,6 +102,24 @@
   const q=r.id?client.from('study_resources').update(payload).eq('id',r.id):client.from('study_resources').insert(payload);
   const {error}=await q;if(error)throw error;return true;
  }
+
+ async function listAdminTests(adminMode=false){
+  if(!client)throw new Error('Supabase connection is not configured.');
+  let query=client.from('admin_tests').select('id,title,subject,duration_minutes,questions,is_published,created_at').order('created_at',{ascending:false});
+  if(!adminMode)query=query.eq('is_published',true);
+  const {data,error}=await query;if(error)throw error;return data||[];
+ }
+ async function saveAdminTest(record){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const payload={title:record.title,subject:record.subject,duration_minutes:record.duration_minutes,questions:record.questions,is_published:!!record.is_published,created_by:currentUser.id};
+  const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
+  if(error)throw error;return true;
+ }
+ async function deleteAdminTest(id){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {error}=await client.from('admin_tests').delete().eq('id',id);if(error)throw error;return true;
+ }
+
  async function deleteResource(id){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const {error}=await client.from('study_resources').delete().eq('id',id);if(error)throw error;return true;
@@ -132,6 +150,6 @@
    client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink()});
   }else updateProfile();
  }
- window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,isConfigured:()=>configured};
+ window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,isConfigured:()=>configured,listAdminTests,saveAdminTest,deleteAdminTest};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
