@@ -1,18 +1,150 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b35"><meta name="description" content="DHATRIPATH - Nursing Career Ka Sahi Raasta">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css"><title>DHATRIPATH | Nursing Career Ka Sahi Raasta</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c3a">
+  <meta name="description" content="DHATRIPATH — Nursing exam preparation, practice tests and learning resources.">
+  <title>DHATRIPATH — Nursing Career Ka Sahi Raasta</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="index.html"><span class="logo">D</span><span>DHATRIPATH<small>Nursing Career Ka Sahi Raasta</small></span></a><a class="admin-link" href="admin.html">Admin demo</a></header>
-<main>
-<section class="hero"><p class="eyebrow">Aapki nursing journey, ek sahi raaste par</p><h1>Nursing exams ki taiyari<br><em>ab aur aasaan.</em></h1><p>Practice, exam updates aur learning resources — ek hi jagah.</p><a class="cta" href="#exams">Apna exam chunein</a></section>
-<section class="section" id="exams"><div class="section-head"><div><p class="eyebrow">LEARNING PATHS</p><h2>Apni taiyari shuru karein</h2></div></div><div class="grid" id="examGrid"></div></section>
-<section class="section"><div class="section-head"><div><p class="eyebrow">FEATURED</p><h2>Popular courses</h2></div></div><div class="grid" id="courseGrid"></div></section>
-<section class="section quiz"><p class="eyebrow">QUICK PRACTICE</p><h2>Ek sawal, roz practice</h2><p id="question">Normal adult ka usual resting pulse rate kya hota hai?</p><div id="answers" class="answers"></div><p id="quizResult" aria-live="polite"></p></section>
-</main><footer>© <span id="year"></span> DHATRIPATH · Nursing Career Ka Sahi Raasta</footer>
-<script src="app.js"></script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
-</body></html>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" aria-label="DHATRIPATH home">
+      <span class="brand-mark">D<span>+</span></span>
+      <span><b>DHATRI<span>PATH</span></b><small>NURSING LEARNING</small></span>
+    </a>
+    <div class="side-label">LEARN</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home" data-section="home"><span class="nav-icon">⌂</span>Dashboard</a>
+      <a class="nav-link" href="#courses" data-section="courses"><span class="nav-icon">▤</span>My courses</a>
+      <a class="nav-link" href="#tests" data-section="tests"><span class="nav-icon">▣</span>Test series</a>
+      <a class="nav-link" href="#qbank" data-section="qbank"><span class="nav-icon">☷</span>Question bank</a>
+      <a class="nav-link" href="#notes" data-section="notes"><span class="nav-icon">▧</span>Notes & resources</a>
+    </nav>
+    <div class="side-label side-label-spaced">EXPLORE</div>
+    <nav class="side-nav">
+      <a class="nav-link" href="#exams" data-section="exams"><span class="nav-icon">✚</span>All exams</a>
+      <a class="nav-link" href="#updates" data-section="updates"><span class="nav-icon">◷</span>Exam updates</a>
+    </nav>
+    <div class="sidebar-card">
+      <div class="sidebar-card-icon">✦</div>
+      <b>Your nursing journey<br>starts here.</b>
+      <p>Small steps every day lead to big results.</p>
+      <a href="#courses">Explore learning <span>→</span></a>
+    </div>
+    <div class="sidebar-footer"><span class="avatar avatar-small">S</span><span><b>Student space</b><small>Demo profile</small></span><span class="dots">•••</span></div>
+  </aside>
+
+  <main class="main-area" id="home">
+    <header class="topbar">
+      <button class="icon-button menu-button" id="menuButton" aria-label="Open menu">☰</button>
+      <div class="breadcrumb">Pages <span>/</span> <b id="pageName">Dashboard</b></div>
+      <div class="top-actions">
+        <label class="search-box"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search courses, exams..." aria-label="Search courses and exams"><kbd>⌘ K</kbd></label>
+        <button class="icon-button notification-button" aria-label="Notifications">♧<i></i></button>
+        <div class="profile-chip"><span class="avatar">S</span><span><b>Student</b><small>My account</small></span><span class="chevron">⌄</span></div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LEARNING SPACE</div>
+          <h1>Namaste, future nurse <span class="wave">✦</span></h1>
+          <p class="muted">Aaj ka ek focused session, kal ki badi success.</p>
+        </div>
+        <a class="date-pill" href="#updates"><span>◷</span> Keep your streak going <b>→</b></a>
+      </section>
+
+      <section class="hero-panel">
+        <div class="hero-copy">
+          <div class="hero-tag">YOUR GOAL. YOUR JOURNEY.</div>
+          <h2>Dream big.<br><em>Prepare smart.</em></h2>
+          <p>Build your nursing career with structured lessons, focused practice and exam-ready preparation.</p>
+          <a class="primary-button" href="#exams">Choose your exam <span>→</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="art-cross">✚</div>
+          <div class="art-card art-card-top"><span class="mini-icon">✓</span><span><b>Daily practice</b><small>One question at a time</small></span></div>
+          <div class="nurse-illustration"><div class="nurse-hair"></div><div class="nurse-head"><div class="nurse-cap">+</div><div class="eyes">• &nbsp; •</div><div class="smile"></div></div><div class="nurse-body"><div class="stethoscope"></div><div class="pocket"></div></div></div>
+          <div class="art-card art-card-bottom"><span class="progress-ring">★</span><span><b>Keep growing</b><small>Your future is worth it</small></span></div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Learning overview">
+        <article class="stat-card"><span class="stat-icon lilac">▤</span><div><small>Learning paths</small><b>06 <span>exam categories</span></b></div><span class="stat-arrow">↗</span></article>
+        <article class="stat-card"><span class="stat-icon mint">✓</span><div><small>Daily goal</small><b>20 <span>questions</span></b></div><span class="stat-arrow">↗</span></article>
+        <article class="stat-card"><span class="stat-icon peach">◷</span><div><small>Study consistently</small><b>30 <span>min / day</span></b></div><span class="stat-arrow">↗</span></article>
+      </section>
+
+      <div class="content-grid">
+        <div class="primary-column">
+          <section class="section-block" id="exams">
+            <div class="section-heading"><div><div class="eyebrow">FIND YOUR DIRECTION</div><h2>Choose your exam</h2><p class="muted">Your preparation, organised around your goal.</p></div><a class="text-link" href="#all-exams">View all <span>→</span></a></div>
+            <div class="exam-grid" id="examGrid">
+              <a class="exam-card exam-blue" href="#courses" data-search="AIIMS NORCET nursing officer"><span class="exam-symbol">✚</span><span class="exam-label">NURSING OFFICER</span><b>AIIMS NORCET</b><small>Concepts · PYQs · Mock tests</small><span class="card-arrow">↗</span></a>
+              <a class="exam-card exam-green" href="#courses" data-search="ESIC Nursing Officer central government"><span class="exam-symbol">✚</span><span class="exam-label">CENTRAL GOVERNMENT</span><b>ESIC Nursing Officer</b><small>Focused exam preparation</small><span class="card-arrow">↗</span></a>
+              <a class="exam-card exam-orange" href="#courses" data-search="RRB Nursing railway"><span class="exam-symbol">↗</span><span class="exam-label">RAILWAY RECRUITMENT</span><b>RRB Nursing</b><small>Practice for railway exams</small><span class="card-arrow">↗</span></a>
+              <a class="exam-card exam-purple" href="#courses" data-search="State Staff Nurse"><span class="exam-symbol">⌖</span><span class="exam-label">STATE RECRUITMENT</span><b>State Staff Nurse</b><small>Prepare for your state exam</small><span class="card-arrow">↗</span></a>
+              <a class="exam-card exam-teal" href="#courses" data-search="CHO Community Health Officer"><span class="exam-symbol">♡</span><span class="exam-label">COMMUNITY HEALTH</span><b>CHO</b><small>Community health essentials</small><span class="card-arrow">↗</span></a>
+              <a class="exam-card exam-pink" href="#courses" data-search="GNM ANM diploma auxiliary nursing"><span class="exam-symbol">✿</span><span class="exam-label">DIPLOMA PROGRAMMES</span><b>GNM / ANM</b><small>Build strong nursing basics</small><span class="card-arrow">↗</span></a>
+            </div>
+          </section>
+
+          <section class="section-block" id="courses">
+            <div class="section-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Popular learning paths</h2><p class="muted">Structured topics to strengthen your fundamentals.</p></div><a class="text-link" href="#all-courses">Explore courses <span>→</span></a></div>
+            <div class="course-list">
+              <article class="course-card"><div class="course-thumb thumb-foundation"><span>✚</span><small>01</small></div><div class="course-info"><span class="course-category">ALL EXAMS <i>•</i> FUNDAMENTALS</span><h3>Nursing Foundation</h3><p>Core concepts, procedures and essential nursing principles.</p><div class="course-meta"><span>▤ 12 topics</span><span>◷ Beginner friendly</span></div></div><a class="round-arrow" href="#qbank" aria-label="Explore Nursing Foundation">→</a></article>
+              <article class="course-card"><div class="course-thumb thumb-medical"><span>♡</span><small>02</small></div><div class="course-info"><span class="course-category">NORCET <i>•</i> HIGH YIELD</span><h3>Medical-Surgical Nursing</h3><p>Understand clinical concepts and practise exam-focused questions.</p><div class="course-meta"><span>▤ 18 topics</span><span>◷ Intermediate</span></div></div><a class="round-arrow" href="#qbank" aria-label="Explore Medical Surgical Nursing">→</a></article>
+              <article class="course-card"><div class="course-thumb thumb-community"><span>✿</span><small>03</small></div><div class="course-info"><span class="course-category">CHO <i>•</i> COMMUNITY</span><h3>Community Health Nursing</h3><p>Important public health concepts, programmes and field practice.</p><div class="course-meta"><span>▤ 10 topics</span><span>◷ All levels</span></div></div><a class="round-arrow" href="#qbank" aria-label="Explore Community Health Nursing">→</a></article>
+            </div>
+          </section>
+        </div>
+
+        <aside class="right-column">
+          <section class="panel daily-panel" id="qbank">
+            <div class="panel-heading"><div><div class="eyebrow">DAILY QUICK PRACTICE</div><h3>Test your knowledge</h3></div><span class="panel-icon">✦</span></div>
+            <div class="question-count">QUESTION OF THE DAY <span>01 / 01</span></div>
+            <p class="question-text">Normal adult resting pulse rate is usually:</p>
+            <div class="answers" id="answers">
+              <button class="answer-option" data-answer="a">A <span>60–100 beats/min</span></button>
+              <button class="answer-option" data-answer="b">B <span>20–40 beats/min</span></button>
+              <button class="answer-option" data-answer="c">C <span>110–140 beats/min</span></button>
+              <button class="answer-option" data-answer="d">D <span>150–180 beats/min</span></button>
+            </div>
+            <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+            <button class="outline-button" id="checkAnswer">Check answer <span>→</span></button>
+            <small class="quiz-note">Demo question for practice. Keep learning every day.</small>
+          </section>
+
+          <section class="panel progress-panel">
+            <div class="panel-heading"><div><div class="eyebrow">YOUR ROUTINE</div><h3>Build a study habit</h3></div><span class="panel-icon panel-icon-green">↗</span></div>
+            <div class="habit-row"><div class="habit-number">20<small>Q</small></div><div><b>Daily question goal</b><p>Practise a little, improve a lot.</p></div></div>
+            <div class="habit-track"><span></span></div>
+            <div class="habit-foot"><span>Demo progress</span><b>0 / 20</b></div>
+          </section>
+
+          <section class="updates-card" id="updates"><div class="updates-top"><span>✧</span><small>STAY INFORMED</small></div><h3>Never miss an<br>exam update.</h3><p>Keep an eye on notifications, important dates and recruitment announcements.</p><a href="#updates-list">Explore updates <span>→</span></a></section>
+        </aside>
+      </div>
+
+      <section class="bottom-cta" id="tests"><div class="cta-symbol">✦</div><div><b>Ready to check your preparation?</b><p>Explore mock tests and practise with confidence.</p></div><a class="primary-button" href="#qbank">Start practising <span>→</span></a></section>
+      <footer class="footer"><a class="footer-brand" href="#">DHATRIPATH</a><span>Nursing Career Ka Sahi Raasta</span><span>© 2026 DHATRIPATH. Learning starts with you.</span></footer>
+    </div>
+  </main>
+</div>
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <a class="active" href="#home" data-section="home"><span>⌂</span>Home</a>
+  <a href="#courses" data-section="courses"><span>▤</span>Courses</a>
+  <a href="#tests" data-section="tests"><span>▣</span>Tests</a>
+  <a href="#qbank" data-section="qbank"><span>☷</span>Practice</a>
+  <a href="#exams" data-section="exams"><span>✚</span>Exams</a>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>
