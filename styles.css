@@ -168,3 +168,132 @@ body{font-size:15px;color:var(--ink);background:var(--bg);line-height:1.55}
  .hero-copy h2{font-size:27px}
  .practice-question h2{font-size:15px}
 }
+
+
+/* DHATRIPATH premium visual system v13 */
+:root{
+ --ink:#142f3d;--muted:#617985;--line:#e2ebee;--teal:#087f78;
+ --deep:#102f40;--bg:#f3f7f9;--white:#fff;
+ --shadow:0 14px 38px rgba(17,49,65,.09);
+}
+body{background:radial-gradient(ellipse at 85% 0%,#e8f5f3 0,transparent 34%),#f3f7f9;color:#142f3d;font-family:'DM Sans',sans-serif}
+.sidebar{background:rgba(255,255,255,.97);border-right-color:#e3ecef;box-shadow:5px 0 25px rgba(20,50,65,.025)}
+.brand-mark{background:linear-gradient(145deg,#12394b,#087f78);box-shadow:0 7px 16px #087f7828}
+.brand b{letter-spacing:.35px}
+.brand b span{color:#0a9588}
+.nav-link{border-radius:11px;color:#617985;font-weight:700}
+.nav-link:hover,.nav-link.active{background:linear-gradient(100deg,#e5f6f1,#edf6fb);color:#087f78}
+.nav-link.active{box-shadow:inset 3px 0 #0a9485}
+.side-label{color:#8499a1}
+.sidebar-card{background:linear-gradient(145deg,#eaf8f3,#eef5ff);border-color:#dcece9;border-radius:15px}
+.sidebar-card-icon{background:#d2eee5;color:#087f78}
+.sidebar-card b{color:#194b50}
+.topbar{background:rgba(255,255,255,.9);border-bottom-color:#e2ebee;box-shadow:0 4px 20px rgba(18,47,64,.025)}
+.search-box{background:#f5f8fa;border-color:#e4ecef;border-radius:10px}
+.search-box:focus-within{border-color:#72bdb0;box-shadow:0 0 0 3px #0a948512}
+.search-box kbd{background:white}
+.page-content{padding-top:38px}
+.eyebrow{color:#16877e;letter-spacing:1.65px}
+.eyebrow-dot{background:#12a58f;box-shadow:0 0 0 4px #12a58f18}
+.welcome-row h1{color:#142f3d;letter-spacing:-1px}
+.wave{color:#ed9b55}
+.date-pill{border-color:#dce9e9;background:#fff;box-shadow:0 4px 14px #173c4b08}
+.date-pill span,.date-pill b{color:#07877b}
+.hero-panel{background:linear-gradient(112deg,#102f40 0%,#155362 53%,#087f78 100%);box-shadow:0 18px 36px rgba(11,65,73,.18);border:1px solid #23606a;border-radius:20px}
+.hero-panel:after{content:"";position:absolute;width:360px;height:360px;border-radius:50%;right:13%;top:-245px;border:1px solid #ffffff18;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+.hero-copy h2{font-size:34px;letter-spacing:-1.35px}
+.hero-copy h2 em{color:#8de2ca}
+.hero-tag{color:#9be4d2}
+.hero-copy p{color:#d0e3e6}
+.primary-button{background:linear-gradient(100deg,#8be0c5,#b5efd9);color:#103c42;border:1px solid #b5efd9;border-radius:9px;box-shadow:0 6px 15px #071e2525;transition:transform .18s,box-shadow .18s}
+.primary-button:hover{transform:translateY(-2px);box-shadow:0 9px 20px #071e2535}
+.art-card{border:1px solid #ffffffaa;box-shadow:0 14px 28px #08232c55}
+.stats-grid{gap:15px}
+.stat-card{border:1px solid #e5edef;border-radius:14px;padding:17px;background:linear-gradient(145deg,#fff,#fbfdfd);box-shadow:0 6px 18px rgba(20,57,69,.045);transition:transform .18s,box-shadow .18s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-icon{border-radius:12px}
+.lilac{background:#eeeaff;color:#7762c6}
+.mint{background:#ddf5eb;color:#16866d}
+.peach{background:#fff0df;color:#d47a38}
+.stat-card b{color:#173746}
+.section-heading h2{color:#173746;letter-spacing:-.65px}
+.exam-grid{gap:13px}
+.exam-card{border-radius:14px;min-height:150px;padding:16px;box-shadow:0 5px 16px rgba(20,57,69,.035);transition:transform .2s,box-shadow .2s}
+.exam-card:hover{transform:translateY(-4px);box-shadow:0 14px 25px rgba(20,57,69,.1)}
+.exam-blue{background:linear-gradient(145deg,#edf5ff,#e4f0fc);border-color:#d7e6f7}
+.exam-green{background:linear-gradient(145deg,#eaf8f0,#e0f3e9);border-color:#d4ebdf}
+.exam-orange{background:linear-gradient(145deg,#fff5e9,#ffeedb);border-color:#f4e2ca}
+.exam-purple{background:linear-gradient(145deg,#f3f0ff,#ebe8fb);border-color:#e3def7}
+.exam-teal{background:linear-gradient(145deg,#e8f8f6,#ddf1ef);border-color:#d3eae6}
+.exam-pink{background:linear-gradient(145deg,#fff1f5,#f9e8ef);border-color:#f1dce5}
+.exam-symbol{width:34px;height:34px;border-radius:11px;box-shadow:0 3px 8px #183c4b0a}
+.exam-label{color:#506d79;opacity:1}
+.exam-card b{color:#173746;font-size:14px}
+.exam-card small{color:#5e7781;opacity:1;font-size:10px}
+.course-list{gap:12px}
+.course-card{border-color:#e3ecee;border-radius:14px;padding:12px;box-shadow:0 5px 16px rgba(20,57,69,.035);transition:transform .18s,box-shadow .18s}
+.course-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(20,57,69,.08)}
+.course-thumb{border-radius:11px}
+.thumb-foundation{background:linear-gradient(145deg,#e7f2ff,#dcecff);color:#4d80b7}
+.thumb-medical{background:linear-gradient(145deg,#ffedf1,#f8dfe7);color:#bd6681}
+.thumb-community{background:linear-gradient(145deg,#eaf6df,#dff0d3);color:#67964d}
+.course-info h3{color:#173746}
+.round-arrow{background:#f0f8f6;border-color:#d8ebe6;color:#087f78}
+.panel{border-color:#e3ecee;border-radius:15px;box-shadow:0 7px 20px rgba(20,57,69,.045);padding:19px}
+.panel-icon{background:#eeeaff;color:#7762c6}
+.panel-icon-green{background:#ddf5eb;color:#16866d}
+.daily-panel{background:linear-gradient(160deg,#fff 0%,#f6fbff 100%)}
+.answer-option{border-radius:9px;border-color:#e1eaee;background:#fff;transition:border-color .15s,background .15s}
+.answer-option:hover,.answer-option.selected{border-color:#0c9687;background:#eaf8f4}
+.answer-option.correct{background:#eaf8ef;border-color:#65b88a}
+.answer-option.wrong{background:#fff0ec;border-color:#e69b86}
+.outline-button{border-color:#b9ddd5;background:#f8fdfb;color:#087f78;border-radius:9px}
+.outline-button:hover{background:#e9f7f2}
+.habit-number{background:linear-gradient(145deg,#e1f7ed,#d7f1ec);color:#087f78}
+.habit-track{height:7px;background:#e8f0ef}
+.habit-track span{background:linear-gradient(90deg,#0b9b85,#73cba7)}
+.updates-card{background:linear-gradient(145deg,#fff5e8,#ffedda);border:1px solid #f2e1c9;border-radius:15px}
+.updates-card:after{color:#ead7b9}
+.updates-card h3{color:#594a35}
+.updates-card a{color:#a56b28}
+.bottom-cta{border-color:#dfeaec;border-radius:14px;box-shadow:0 6px 18px rgba(20,57,69,.035)}
+.cta-symbol{background:linear-gradient(145deg,#e2f6ef,#e4efff);color:#087f78}
+.footer{color:#718791}
+.module-hero{background:linear-gradient(112deg,#102f40,#155362 55%,#087f78);border-radius:18px;box-shadow:0 14px 28px rgba(11,65,73,.13)}
+.module-grid{gap:14px}
+.module-card{border-radius:14px;border-color:#e1ebed;box-shadow:0 5px 16px rgba(20,57,69,.035);transition:transform .2s,box-shadow .2s}
+.module-card:hover{transform:translateY(-3px);box-shadow:0 14px 26px rgba(20,57,69,.09);border-color:#b9ded5}
+.module-card>b{color:#173746}
+.module-kicker{color:#07877b}
+.module-notice{border-color:#e1ebed;border-radius:13px;box-shadow:0 4px 14px rgba(20,57,69,.025)}
+.practice-filters{background:linear-gradient(110deg,#e9f7f3,#f0f3ff);border-color:#dce9e8;border-radius:13px}
+.practice-filters select{border-radius:9px}
+.practice-question{border-radius:16px;background:linear-gradient(145deg,#fff,#f4fbfa);border-color:#dcebe8;box-shadow:0 10px 25px rgba(20,57,69,.06)}
+.practice-option{border-radius:10px}
+.practice-option:hover{border-color:#7bc5b5}
+.practice-option.is-selected{background:#e8f8f3;border-color:#07877b;box-shadow:0 0 0 1px #07877b}
+.skip-button{border-radius:9px;background:#fff5df;border-color:#f0d8aa;color:#936014}
+.test-palette,.test-topline{border-radius:13px;border-color:#e1ebed;box-shadow:0 5px 16px rgba(20,57,69,.035)}
+.test-number{border-radius:8px}
+.test-number.current{outline:2px solid #087f78}
+.test-number.answered{background:#ddf5e9;border-color:#9dd6b7;color:#176c4c}
+.result-stats>div{border-radius:13px;border-color:#e1ebed}
+.result-stats b{color:#087f78}
+.mobile-nav{background:rgba(255,255,255,.96);border-top-color:#dfe9eb;box-shadow:0 -8px 28px rgba(17,49,65,.08);backdrop-filter:blur(12px)}
+.mobile-nav a{color:#738992}
+.mobile-nav a.active{color:#087f78}
+.mobile-nav a.active span{background:#e5f5ef}
+@media(max-width:760px){
+ .page-content{padding-top:25px}
+ .hero-panel{border-radius:17px;box-shadow:0 12px 26px rgba(11,65,73,.14)}
+ .hero-copy h2{font-size:30px}
+ .stats-grid{gap:8px}
+ .stat-card{border-radius:11px;padding:11px 8px}
+ .exam-grid{gap:9px}
+ .exam-card{border-radius:12px;min-height:139px;padding:13px 11px}
+ .course-card{border-radius:12px}
+ .panel{border-radius:13px;padding:16px}
+ .module-grid{gap:9px}
+ .module-card{border-radius:12px}
+ .practice-question{border-radius:13px}
+}
