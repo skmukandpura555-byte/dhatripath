@@ -298,12 +298,21 @@ function courses(){
  moduleView.querySelectorAll('[data-course-topic]').forEach(button=>button.onclick=()=>{practiceSubject=button.dataset.courseSubject;practiceTopic=button.dataset.courseTopic;practicePool=practiceQs.filter(q=>q.subject===practiceSubject&&q.topic===practiceTopic);pIndex=0;pAnswers=[];practiceSessionAnswers={};renderPractice();window.scrollTo(0,0)});
 }
 
-async function notes(){
+async async function notes(){
  try{
-  const rows=await window.DHATRI_AUTH.listResources(false),groups={};
-  rows.forEach(r=>{(groups[r.subject]||(groups[r.subject]=[])).push(r)});
-  const body=Object.keys(groups).length?Object.entries(groups).map(([subject,items])=>'<section class="resource-subject"><h2>'+escapeHistoryText(subject)+'</h2><div class="resource-list">'+items.map(r=>'<article class="resource-card"><div class="resource-file-icon">PDF</div><div class="resource-card-copy"><b>'+escapeHistoryText(r.title)+'</b><small>'+escapeHistoryText(r.topic)+' · '+escapeHistoryText(r.file_name||'Study material')+'</small><p>'+escapeHistoryText(r.description||'')+'</p></div><a class="primary-button" href="'+escapeHistoryText(r.file_url||'#')+'" target="_blank" rel="noopener">View PDF ↗</a></article>').join('')+'</div></section>').join(''):'<div class="module-notice"><b>Abhi notes upload nahi hue hain</b><p>Admin Panel se subject-wise PDF notes upload karne ke baad yahan students ko dikhne lagenge.</p></div>';
-  shell('STUDY LIBRARY','Notes & Resources','Subject-wise revision notes aur PDF study material.',body);
+  const rows=await window.DHATRI_AUTH.listResources(false);
+  const subjectOptions=['All subjects',...new Set(rows.map(r=>r.subject).filter(Boolean))];
+  const topicOptions=['All topics',...new Set(rows.map(r=>r.topic).filter(Boolean))];
+  const body='<section class="practice-filters"><label>Subject<select id="notesSubject">'+subjectOptions.map(x=>'<option>'+escapeHistoryText(x)+'</option>').join('')+'</select></label><label>Topic<select id="notesTopic">'+topicOptions.map(x=>'<option>'+escapeHistoryText(x)+'</option>').join('')+'</select></label></section><label class="notes-search-label">Search notes<input id="notesSearch" type="search" placeholder="Title, topic ya description search karein..."></label><div id="notesResults"></div>';
+  shell('STUDY LIBRARY','Notes & Resources','Subject aur topic ke hisaab se PDF notes filter karein. Search se apna study material jaldi dhoondhein.',body);
+  const subject=document.getElementById('notesSubject'),topic=document.getElementById('notesTopic'),search=document.getElementById('notesSearch'),target=document.getElementById('notesResults');
+  function drawNotes(){
+   const chosenSubject=subject.value,chosenTopic=topic.value,term=search.value.trim().toLowerCase();
+   const filtered=rows.filter(r=>(chosenSubject==='All subjects'||r.subject===chosenSubject)&&(chosenTopic==='All topics'||r.topic===chosenTopic)&&(!term||[r.title,r.topic,r.description,r.subject,r.file_name].some(v=>String(v||'').toLowerCase().includes(term))));
+   target.innerHTML=filtered.length?Object.entries(filtered.reduce((g,r)=>{(g[r.subject]||(g[r.subject]=[])).push(r);return g},{})).map(([name,items])=>'<section class="resource-subject"><h2>'+escapeHistoryText(name)+'</h2><div class="resource-list">'+items.map(r=>'<article class="resource-card"><div class="resource-file-icon">PDF</div><div class="resource-card-copy"><b>'+escapeHistoryText(r.title)+'</b><small>'+escapeHistoryText(r.topic)+' · '+escapeHistoryText(r.file_name||'Study material')+'</small><p>'+escapeHistoryText(r.description||'')+'</p></div><a class="primary-button" href="'+escapeHistoryText(r.file_url||'#')+'" target="_blank" rel="noopener">View PDF ↗</a></article>').join('')+'</div></section>').join(''):'<div class="module-notice"><b>Koi matching PDF nahi mili</b><p>Subject, topic ya search text badal kar dekhein.</p></div>';
+  }
+  subject.onchange=()=>{const selected=subject.value,topics=['All topics',...new Set(rows.filter(r=>selected==='All subjects'||r.subject===selected).map(r=>r.topic).filter(Boolean))];topic.innerHTML=topics.map(x=>'<option>'+escapeHistoryText(x)+'</option>').join('');drawNotes()};
+  topic.onchange=drawNotes;search.oninput=drawNotes;drawNotes();
  }catch(e){shell('STUDY LIBRARY','Notes & Resources','Notes load nahi ho paaye.','<div class="module-notice">'+escapeHistoryText(e.message)+'</div>')}
 }
 async function admin(){
