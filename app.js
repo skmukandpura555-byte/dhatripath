@@ -85,7 +85,12 @@ function getTestHistory(){
  try{const data=JSON.parse(localStorage.getItem(TEST_HISTORY_KEY)||'[]');return Array.isArray(data)?data:[]}catch(e){return []}
 }
 function saveTestHistory(record){
- try{const history=getTestHistory();history.unshift(record);localStorage.setItem(TEST_HISTORY_KEY,JSON.stringify(history.slice(0,50)));return true}catch(e){return false}
+ try{
+  const history=getTestHistory();history.unshift(record);
+  localStorage.setItem(TEST_HISTORY_KEY,JSON.stringify(history.slice(0,50)));
+  if(window.DHATRI_AUTH?.saveAttempt) window.DHATRI_AUTH.saveAttempt(record);
+  return true
+ }catch(e){return false}
 }
 function testHistoryMarkup(){
  const history=getTestHistory();
