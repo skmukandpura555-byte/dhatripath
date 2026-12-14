@@ -158,6 +158,42 @@
    client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink()});
   }else updateProfile();
  }
- window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest};
+
+ async function listCourseProducts(adminMode=false){
+  if(!client)throw new Error('Supabase connection is not configured.');
+  let query=client.from('course_products').select('course_id,title,price,validity_days,upi_id,qr_image_url,is_active,updated_at').order('course_id');
+  if(!adminMode)query=query.eq('is_active',true);
+  const {data,error}=await query;if(error)throw error;return data||[];
+ }
+ async function saveCourseProduct(record){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const payload={course_id:record.course_id,title:record.title,price:Number(record.price),validity_days:Number(record.validity_days),upi_id:record.upi_id||'',qr_image_url:record.qr_image_url||'',is_active:!!record.is_active,updated_by:currentUser.id,updated_at:new Date().toISOString()};
+  const {error}=await client.from('course_products').upsert(payload,{onConflict:'course_id'});if(error)throw error;return true;
+ }
+ async function createCourseOrder(record){
+  if(!client||!currentUser)throw new Error('Course purchase ke liye pehle sign in karein.');
+  const payload={user_id:currentUser.id,course_id:record.course_id,payer_name:String(record.payer_name||'').trim(),utr:String(record.utr||'').trim().toUpperCase()};
+  if(!payload.payer_name||!payload.utr)throw new Error('Payer name aur UTR/transaction ID zaroori hai.');
+  const {data,error}=await client.from('course_orders').insert(payload).select('id,status,amount,created_at').single();if(error)throw error;return data;
+ }
+ async function listCourseOrders(adminMode=false){
+  if(!client||!currentUser)throw new Error('Sign in required.');
+  let query=client.from('course_orders').select('id,user_id,course_id,payer_name,utr,amount,status,created_at,reviewed_at,expires_at').order('created_at',{ascending:false});
+  if(!adminMode)query=query.eq('user_id',currentUser.id);
+  else if(!(await isAdmin()))throw new Error('Admin access required.');
+  const {data,error}=await query;if(error)throw error;return data||[];
+ }
+ async function reviewCourseOrder(id,status){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!['approved','rejected'].includes(status))throw new Error('Invalid order status.');
+  const {error}=await client.from('course_orders').update({status,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',id);if(error)throw error;return true;
+ }
+ async function hasCourseAccess(courseId){
+  if(!client||!currentUser)return false;
+  const {data,error}=await client.from('course_orders').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).eq('status','approved').gt('expires_at',new Date().toISOString()).limit(1);
+  if(error)throw error;return !!(data&&data.length);
+ }
+
+ window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
