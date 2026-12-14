@@ -308,3 +308,9 @@ body{background:radial-gradient(ellipse at 85% 0%,#e8f5f3 0,transparent 34%),#f3
  .welcome-row .eyebrow{color:#b42332}
  .welcome-row h1{color:#a61f2b}
 }
+
+/* v15 hard override: requested red welcome heading */
+body .page-content .welcome-row .eyebrow{color:#b42332!important}
+body .page-content .welcome-row .eyebrow .eyebrow-dot{background:#d9485f!important;box-shadow:0 0 0 4px #d9485f24!important}
+body .page-content .welcome-row h1{color:#a61f2b!important}
+body .page-content .welcome-row h1 .wave{color:#dc3545!important}
