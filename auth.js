@@ -79,7 +79,8 @@
   document.querySelector('.profile-chip')?.addEventListener('click',show);
   if(client){
    const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();
-   client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile()});
+   window.DHATRI_REFRESH_DASHBOARD?.();
+   client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.()});
   }else updateProfile();
  }
  window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isConfigured:()=>configured};
