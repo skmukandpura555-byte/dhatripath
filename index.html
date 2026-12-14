@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b35"><meta name="description" content="DHATRIPATH - Nursing Career Ka Sahi Raasta">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css"><title>DHATRIPATH | Nursing Career Ka Sahi Raasta</title>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="logo">D</span><span>DHATRIPATH<small>Nursing Career Ka Sahi Raasta</small></span></a><a class="admin-link" href="admin.html">Admin demo</a></header>
+<main>
+<section class="hero"><p class="eyebrow">Aapki nursing journey, ek sahi raaste par</p><h1>Nursing exams ki taiyari<br><em>ab aur aasaan.</em></h1><p>Practice, exam updates aur learning resources — ek hi jagah.</p><a class="cta" href="#exams">Apna exam chunein</a></section>
+<section class="section" id="exams"><div class="section-head"><div><p class="eyebrow">LEARNING PATHS</p><h2>Apni taiyari shuru karein</h2></div></div><div class="grid" id="examGrid"></div></section>
+<section class="section"><div class="section-head"><div><p class="eyebrow">FEATURED</p><h2>Popular courses</h2></div></div><div class="grid" id="courseGrid"></div></section>
+<section class="section quiz"><p class="eyebrow">QUICK PRACTICE</p><h2>Ek sawal, roz practice</h2><p id="question">Normal adult ka usual resting pulse rate kya hota hai?</p><div id="answers" class="answers"></div><p id="quizResult" aria-live="polite"></p></section>
+</main><footer>© <span id="year"></span> DHATRIPATH · Nursing Career Ka Sahi Raasta</footer>
+<script src="app.js"></script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
+</body></html>
