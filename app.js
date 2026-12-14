@@ -62,6 +62,7 @@ function home(){
  shell('YOUR LEARNING SPACE','Namaste, future nurse ✦','Apni preparation ko simple rakhein. Ek section chunein aur step-by-step aage badhein.','<section id="studentDashboardProgress" class="module-notice" style="margin-bottom:18px"><b>My learning progress</b><p>Account progress load ho raha hai...</p></section><div class="module-grid">'+card('Practice','Subject-wise MCQs aur explanations.','#qbank','START PRACTICE')+card('Test Series','Timer ke saath mock test dein aur result dekhein.','#tests','VIEW TESTS')+card('Exam Preparation','NORCET, ESIC, RRB, CHO aur state exams.','#exams','CHOOSE EXAM')+card('My Courses','Nursing subjects ko topic-wise padhein.','#courses','VIEW COURSES')+card('Notes & Resources','Revision notes aur study material.','#notes','OPEN LIBRARY')+card('Exam Updates','Recruitment aur exam notifications.','#updates','VIEW UPDATES')+'</div><div class="module-notice"><b>Start here</b><p>Naye hain? Pehle Practice karein. Mock test tab dein jab aap apni taiyari check karna chahein.</p></div>');
  loadStudentDashboardProgress()
 }
+window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
 async function loadStudentDashboardProgress(){
  const target=document.getElementById('studentDashboardProgress');if(!target)return;
  const api=window.DHATRI_AUTH;
