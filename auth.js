@@ -106,12 +106,20 @@
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const {error}=await client.from('study_resources').delete().eq('id',id);if(error)throw error;return true;
  }
+ let adminLinkRefresh=null;
  async function refreshAdminLink(){
-  const nav=document.querySelector('.side-nav');if(!nav)return;
-  let link=document.getElementById('adminNavLink');
-  if(await isAdmin()){
-   if(!link){link=document.createElement('a');link.id='adminNavLink';link.className='nav-link';link.href='#admin';link.dataset.section='admin';link.innerHTML='<span class="nav-icon">⚙</span>Admin panel';nav.appendChild(link);}
-  }else link?.remove();
+  if(adminLinkRefresh)return adminLinkRefresh;
+  adminLinkRefresh=(async()=>{
+   const nav=document.querySelector('.side-nav');if(!nav)return;
+   const allowed=await isAdmin();
+   const links=[...document.querySelectorAll('#adminNavLink')];
+   let link=links.shift()||null;
+   links.forEach(item=>item.remove());
+   if(allowed){
+    if(!link){link=document.createElement('a');link.id='adminNavLink';link.className='nav-link';link.href='#admin';link.dataset.section='admin';link.innerHTML='<span class="nav-icon">⚙</span>Admin panel';nav.appendChild(link);}
+   }else link?.remove();
+  })();
+  try{await adminLinkRefresh;}finally{adminLinkRefresh=null;}
  }
  async function init(){
   ensureDialog();
