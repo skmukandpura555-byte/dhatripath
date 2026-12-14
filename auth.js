@@ -126,6 +126,8 @@
   const {error}=await client.from('admin_tests').delete().eq('id',id);if(error)throw error;return true;
  }
 
+ async function setResourcePublished(id,published){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('study_resources').update({is_published:!!published}).eq('id',id);if(error)throw error;return true}
+ async function setAdminTestPublished(id,published){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('admin_tests').update({is_published:!!published}).eq('id',id);if(error)throw error;return true}
  async function deleteResource(id){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const {error}=await client.from('study_resources').delete().eq('id',id);if(error)throw error;return true;
@@ -156,6 +158,6 @@
    client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink()});
   }else updateProfile();
  }
- window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest};
+ window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
