@@ -305,7 +305,7 @@ function courseDetails(id,catalog){
  shell(course.eyebrow,course.name,course.desc,'<button class="course-back-button" id="courseBack">← All courses</button><section class="course-detail-banner"><span class="course-detail-symbol">'+course.symbol+'</span><div><span class="module-kicker">WHAT IS INCLUDED</span><h2>'+course.name+'</h2><p>Is course ke andar ye learning sections include hain.</p></div></section><div class="course-feature-list">'+features+'</div><div class="module-notice"><b>Note</b><p>Actual PDFs, chapter content aur additional questions Admin Panel se publish hone ke baad yahan show honge.</p></div>');
  document.getElementById('courseBack').onclick=courses;
 }
-async async function notes(){
+async function notes(){
  try{
   const rows=await window.DHATRI_AUTH.listResources(false);
   const subjectOptions=['All subjects',...new Set(rows.map(r=>r.subject).filter(Boolean))];
