@@ -402,3 +402,27 @@ body .page-content .welcome-row h1 .wave{color:#dc3545!important}
  .submit-review-actions>*{flex:1}
  .result-summary-card{padding:16px}
 }
+
+
+/* DHATRIPATH account and authentication */
+.profile-chip{cursor:pointer;border:0;font:inherit;text-align:left;background:transparent}
+.auth-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(8,30,40,.58);display:grid;place-items:center;padding:18px}
+.auth-dialog{width:min(100%,430px);max-height:90vh;overflow:auto;background:#fff;border:1px solid #e1ebed;border-radius:20px;padding:24px;box-shadow:0 24px 70px rgba(4,24,34,.25)}
+.auth-dialog h2{font-size:23px;color:#173746;margin:4px 0 7px}
+.auth-dialog p{font-size:12px;color:#617985;line-height:1.6;margin:0 0 17px}
+.auth-close{float:right;border:0;background:#f0f5f6;color:#45616b;border-radius:10px;width:34px;height:34px;font-size:19px;cursor:pointer}
+.auth-field{display:block;margin:12px 0}
+.auth-field span{display:block;font-size:11px;font-weight:700;color:#45616b;margin-bottom:6px}
+.auth-field input{box-sizing:border-box;width:100%;height:44px;border:1px solid #d7e3e6;border-radius:10px;padding:0 12px;font:inherit;font-size:13px;color:#173746;background:#fff}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.auth-actions button,.auth-logout{min-height:43px;border:0;border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer}
+.auth-primary{background:#087f78;color:#fff}
+.auth-secondary{background:#edf4f5;color:#28515d}
+.auth-message{margin-top:13px;padding:10px 12px;border-radius:9px;background:#f0f6f7;color:#315763;font-size:12px;line-height:1.5}
+.auth-message.error{background:#fff0ef;color:#a33d39}
+.auth-user-row{display:flex;align-items:center;gap:10px;margin:15px 0;padding:12px;background:#f3f8f8;border-radius:12px;overflow-wrap:anywhere}
+.auth-user-row b{font-size:12px;color:#173746}
+.auth-user-row small{display:block;font-size:10px;color:#71858c;margin-top:3px}
+.auth-logout{background:#fff0ef;color:#a33d39;width:100%;margin-top:12px}
+.auth-config-warning{font-size:11px;color:#946313;background:#fff6df;padding:10px;border-radius:9px;margin-top:12px}
+@media(max-width:480px){.auth-dialog{padding:19px}.auth-actions{grid-template-columns:1fr}}
