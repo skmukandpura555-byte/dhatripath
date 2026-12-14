@@ -110,7 +110,7 @@
   const nav=document.querySelector('.side-nav');if(!nav)return;
   let link=document.getElementById('adminNavLink');
   if(await isAdmin()){
-   if(!link){link=document.createElement('a');link.id='adminNavLink';link.className='nav-link';link.href='#admin';link.dataset.section='admin';link.innerHTML='<span class="nav-icon">⚙</span>Admin panel';nav.appendChild(link);link.addEventListener('click',e=>{e.preventDefault();window.DHATRI_GO?.('admin')})}
+   if(!link){link=document.createElement('a');link.id='adminNavLink';link.className='nav-link';link.href='#admin';link.dataset.section='admin';link.innerHTML='<span class="nav-icon">⚙</span>Admin panel';nav.appendChild(link);}
   }else link?.remove();
  }
  async function init(){
