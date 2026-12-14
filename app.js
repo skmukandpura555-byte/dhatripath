@@ -46,14 +46,14 @@ const practiceQs=[
 {subject:'Pharmacology',topic:'Antibiotics',q:'Antibiotics are used to treat infections caused by:',a:['Bacteria','All viruses','Allergic reactions','Vitamin deficiency'],correct:0,why:'Antibiotics act against bacteria; they do not treat viral infections such as the common cold.'},
 {subject:'Pharmacology',topic:'Medication safety',q:'Before administering a new medication, the nurse should check:',a:['Known allergies and the medication order','Favourite colour','Room temperature only','Visitor\'s opinion'],correct:0,why:'Check allergies, identity, medication, dose, route, time and relevant clinical parameters.'},
 {subject:'Pharmacology',topic:'Medication orders',q:'The abbreviation PRN means:',a:['As needed','Every hour','Before meals only','Immediately in all cases'],correct:0,why:'PRN means as needed; verify indication, minimum interval and maximum daily dose.'}];
-const testQs=[
+let testQs=[
 {subject:'Nursing Foundation',q:'The most effective method to prevent the spread of infection in routine patient care is:',a:['Wearing shoe covers','Hand hygiene','Keeping windows closed','Using perfume'],correct:1,why:'Hand hygiene is a core measure for preventing healthcare-associated infection.'},
 {subject:'Anatomy & Physiology',q:'The functional unit of the kidney is called:',a:['Neuron','Alveolus','Nephron','Hepatocyte'],correct:2,why:'The nephron is the structural and functional unit of the kidney.'},
 {subject:'Medical-Surgical Nursing',q:'A normal adult resting pulse rate is generally:',a:['20–40/min','60–100/min','110–140/min','150–180/min'],correct:1,why:'A typical adult resting pulse range is 60–100 beats per minute.'},
 {subject:'Community Health Nursing',q:'BCG vaccine is primarily used to protect against:',a:['Tuberculosis','Polio','Measles','Tetanus'],correct:0,why:'BCG vaccine protects against severe forms of tuberculosis in children.'},
 {subject:'Nursing Foundation',q:'Which position is generally used for administering an enema?',a:['Sims’ left lateral','Supine','High Fowler’s','Prone'],correct:0,why:'The left lateral Sims’ position is commonly used for enema administration.'}
 ];
-let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false;
+let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false,testTitle='Nursing Mock Test';
 function setActive(key){document.getElementById('pageName').textContent=pageNames[key]||'Dashboard';document.querySelectorAll('[data-section]').forEach(el=>el.classList.toggle('active',el.dataset.section===key))}
 function go(key){if(!pageNames[key])return;history.pushState(null,'','#'+key);render(key);window.scrollTo(0,0);sidebar?.classList.remove('open')}
 function card(title,desc,href,tag='OPEN'){return '<a class="module-card" href="'+href+'"><span class="module-card-arrow">↗</span><span class="module-kicker">DHATRIPATH</span><b>'+title+'</b><p>'+desc+'</p><span class="module-link">'+tag+' →</span></a>'}
@@ -83,12 +83,16 @@ function filterPractice(){practicePool=practiceQs.filter(q=>(practiceSubject==='
 function tests(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;
- const body='<div class="test-intro-grid"><div class="test-info-card"><span class="test-info-icon">◷</span><b>05 minutes</b><small>Countdown timer</small></div><div class="test-info-card"><span class="test-info-icon">☷</span><b>'+testQs.length+' questions</b><small>Mixed nursing subjects</small></div><div class="test-info-card"><span class="test-info-icon">＋</span><b>+1 / −⅓</b><small>Demo marking scheme</small></div></div>'+
- '<div class="module-grid">'+card('NORCET Mini Mock Test','Mixed-subject nursing questions with timer, review palette and result analysis.','#start-norcet','START MOCK TEST')+card('Nursing Foundation Test','Patient safety, infection prevention and nursing fundamentals.','#start-norcet','START TEST')+card('Medical-Surgical Quiz','Clinical nursing basics and essential concepts.','#start-norcet','START TEST')+'</div>'+
- '<section class="module-notice test-instructions"><b>Before you begin</b><ul><li>Har question ke liye ek option select kar sakte hain.</li><li>Mark for Review se question ko baad mein check karne ke liye flag karein.</li><li>Question palette se kisi bhi question par ja sakte hain.</li><li>Correct: +1 · Incorrect: −⅓ · Unattempted: 0.</li><li>Timer zero hone par test automatically submit ho jayega.</li></ul><p><strong>Note:</strong> Yeh 5-question demo test hai, official exam paper nahi.</p></section>';
- shell('ASSESS YOUR PREPARATION','Test Series','Timed mock tests, question navigation aur detailed answer review ke saath apni preparation check karein.',body)
+ const count=practiceQs.length;
+ const body='<div class="test-intro-grid"><div class="test-info-card"><span class="test-info-icon">◷</span><b>1 min / question</b><small>Timed assessment</small></div><div class="test-info-card"><span class="test-info-icon">☷</span><b>'+count+' questions</b><small>Available question bank</small></div><div class="test-info-card"><span class="test-info-icon">＋</span><b>+1 / −⅓</b><small>Demo marking scheme</small></div></div>'+
+ '<div class="module-grid">'+
+ card('20-Question Mock Test','Random 20 questions from all available nursing subjects. 20-minute timer.','#start-20','START 20-QUESTION TEST')+
+ card('Full Question Bank Test','Attempt all '+count+' questions in a 40-minute timed test.','#start-40','START FULL TEST')+
+ '</div>'+
+ '<section class="module-notice test-instructions"><b>Before you begin</b><ul><li>Questions are selected randomly from the Practice Question Bank; no duplicates in one test.</li><li>20-question test: 20 minutes. Full bank: '+count+' minutes.</li><li>Mark for Review and question palette are available during the test.</li><li>Correct: +1 · Incorrect: −⅓ · Unattempted: 0.</li><li>Timer zero hone par test automatically submit ho jayega.</li></ul><p><strong>Content note:</strong> These are practice/demo MCQs, not verified official exam papers.</p></section>';
+ shell('ASSESS YOUR PREPARATION','Test Series','Question bank se random timed mock test dein aur har attempt ke baad answer explanations dekhein.',body)
 }
-function startTest(){
+function startTest(count=20){
  if(testClock){clearInterval(testClock);testClock=null}
  testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);
  testIndex=0;testSeconds=300;testStarted=true;testSubmitted=false;
@@ -110,13 +114,13 @@ function drawTest(){
   const cls=[i===testIndex?'current':'',testAnswers[i]!==null?'answered':'',testMarked[i]?'marked':''].filter(Boolean).join(' ');
   return '<button class="test-number '+cls+'" data-q="'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+(testMarked[i]?'<i>★</i>':'')+'</button>'
  }).join('');
- const body='<div class="test-topline"><span><b>DEMO MOCK TEST</b><small>Question '+(testIndex+1)+' of '+testQs.length+'</small></span><div class="test-timer-wrap"><small>TIME LEFT</small><b id="testTimer">'+formatTime(testSeconds)+'</b></div></div>'+
+ const body='<div class="test-topline"><span><b>'+testTitle.toUpperCase()+'</b><small>Question '+(testIndex+1)+' of '+testQs.length+'</small></span><div class="test-timer-wrap"><small>TIME LEFT</small><b id="testTimer">'+formatTime(testSeconds)+'</b></div></div>'+
  '<div class="test-status-strip"><span>Answered <b>'+answered+'</b></span><span>Marked <b>'+marked+'</b></span><span>Remaining <b>'+(testQs.length-answered)+'</b></span></div>'+
  '<div class="test-layout"><section class="practice-question test-question-card"><div class="module-toolbar"><span>QUESTION '+String(testIndex+1).padStart(2,'0')+'</span><span>'+q.subject+'</span></div><div class="test-progress"><span style="width:'+((testIndex+1)/testQs.length*100)+'%"></span></div><h2>'+q.q+'</h2><div class="practice-options">'+q.a.map((v,i)=>'<button class="practice-option '+(testAnswers[testIndex]===i?'is-selected':'')+'" data-test-pick="'+i+'"><b>'+String.fromCharCode(65+i)+'</b>'+v+'</button>').join('')+'</div>'+
  '<div class="test-question-actions"><button id="markQuestion" class="outline-button '+(testMarked[testIndex]?'is-marked':'')+'">'+(testMarked[testIndex]?'★ Marked for Review':'☆ Mark for Review')+'</button><button id="clearAnswer" class="text-button" '+(testAnswers[testIndex]===null?'disabled':'')+'>Clear response</button></div>'+
  '<div class="practice-actions"><button id="testPrev" class="outline-button" '+(testIndex===0?'disabled':'')+'>← Previous</button><button id="testNext" class="primary-button">'+(testIndex===testQs.length-1?'Review & Submit':'Save & Next →')+'</button></div></section>'+
  '<aside class="test-palette"><div class="palette-title"><b>Question palette</b><small>'+answered+'/'+testQs.length+' answered</small></div><div class="test-legend"><span><i class="legend-answered"></i>Answered</span><span><i class="legend-marked"></i>Review</span><span><i class="legend-current"></i>Current</span><span><i class="legend-empty"></i>Not answered</span></div><div class="test-numbers">'+nav+'</div><div class="palette-summary"><span>Answered: <b>'+answered+'</b></span><span>For review: <b>'+marked+'</b></span></div><button id="submitTest" class="primary-button submit-test-button">Submit test →</button></aside></div>';
- shell('TIMED ASSESSMENT','NORCET Mini Mock Test','Demo assessment · +1 correct · −⅓ incorrect · 0 unattempted',body);
+ shell('TIMED ASSESSMENT',testTitle,'Demo assessment · +1 correct · −⅓ incorrect · 0 unattempted',body);
  moduleView.querySelectorAll('[data-test-pick]').forEach(b=>b.onclick=()=>{testAnswers[testIndex]=Number(b.dataset.testPick);drawTest()});
  moduleView.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{testIndex=Number(b.dataset.q);drawTest()});
  document.getElementById('testPrev').onclick=()=>{if(testIndex>0){testIndex--;drawTest()}};
@@ -154,7 +158,7 @@ function submitTest(auto=false){
 function generic(key){const data={courses:['STRUCTURED LEARNING','My Courses','Nursing subjects ko organised learning paths mein padhein.',['Nursing Foundation','Medical-Surgical Nursing','Anatomy & Physiology','Community Health Nursing','Child Health Nursing','Mental Health Nursing']],exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
 function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='tests')tests();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
-document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]){e.preventDefault();go(key)}else if(key==='start-norcet'){e.preventDefault();startTest();window.scrollTo(0,0)}});
+document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]){e.preventDefault();go(key)}else if(key==='start-20'||key==='start-40'){e.preventDefault();startTest(Number(key.split('-')[1]));window.scrollTo(0,0)}else if(key==='start-norcet'){e.preventDefault();startTest(20);window.scrollTo(0,0)}});
 document.querySelectorAll('[data-section]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.section)}));
 window.addEventListener('popstate',navigateFromHash);window.addEventListener('hashchange',navigateFromHash);
 menuButton?.addEventListener('click',()=>sidebar.classList.toggle('open'));
