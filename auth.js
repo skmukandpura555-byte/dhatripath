@@ -75,6 +75,12 @@
   return true;
  }
 
+ async function getAdminAttemptAnalytics(){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {data,error}=await client.rpc('get_admin_attempt_analytics');
+  if(error)throw error;
+  return data||[];
+ }
  async function isAdmin(){
   if(!client||!currentUser)return false;
   const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
@@ -150,6 +156,6 @@
    client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink()});
   }else updateProfile();
  }
- window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,isConfigured:()=>configured,listAdminTests,saveAdminTest,deleteAdminTest};
+ window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
