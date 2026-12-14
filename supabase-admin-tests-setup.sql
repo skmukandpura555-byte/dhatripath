@@ -25,3 +25,7 @@ for update to authenticated using (exists (select 1 from public.admin_users a wh
 drop policy if exists "Admins can delete tests" on public.admin_tests;
 create policy "Admins can delete tests" on public.admin_tests
 for delete to authenticated using (exists (select 1 from public.admin_users a where a.user_id=auth.uid()));
+
+-- Allow API roles to reach the table; row-level security still controls each row.
+grant select on public.admin_tests to anon, authenticated;
+grant insert, update, delete on public.admin_tests to authenticated;
