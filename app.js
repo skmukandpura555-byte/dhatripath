@@ -28,7 +28,7 @@ const testQs=[
 {subject:'Community Health Nursing',q:'BCG vaccine is primarily used to protect against:',a:['Tuberculosis','Polio','Measles','Tetanus'],correct:0,why:'BCG vaccine protects against severe forms of tuberculosis in children.'},
 {subject:'Nursing Foundation',q:'Which position is generally used for administering an enema?',a:['Sims’ left lateral','Supine','High Fowler’s','Prone'],correct:0,why:'The left lateral Sims’ position is commonly used for enema administration.'}
 ];
-let pIndex=0,pAnswers=[],testAnswers=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false;
+let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false;
 function setActive(key){document.getElementById('pageName').textContent=pageNames[key]||'Dashboard';document.querySelectorAll('[data-section]').forEach(el=>el.classList.toggle('active',el.dataset.section===key))}
 function go(key){if(!pageNames[key])return;history.pushState(null,'','#'+key);render(key);window.scrollTo(0,0);sidebar?.classList.remove('open')}
 function card(title,desc,href,tag='OPEN'){return '<a class="module-card" href="'+href+'"><span class="module-card-arrow">↗</span><span class="module-kicker">DHATRIPATH</span><b>'+title+'</b><p>'+desc+'</p><span class="module-link">'+tag+' →</span></a>'}
@@ -55,11 +55,77 @@ document.getElementById('pSkip').onclick=()=>{if(pIndex<practicePool.length-1){p
 }
 function finishPractice(){const attempted=pAnswers.filter(x=>x!==undefined).length;const score=pAnswers.reduce((n,v,i)=>n+(v===practicePool[i].correct?1:0),0);const skipped=practicePool.length-attempted;shell('PRACTICE COMPLETE','Your score: '+score+' / '+practicePool.length,attempted+' questions attempted.','<section class="practice-question result-panel"><p>Correct: '+score+' · Incorrect: '+(attempted-score)+' · Skipped: '+skipped+'</p><button id="again" class="primary-button">Practise this set again →</button></section>');document.getElementById('again').onclick=()=>{pIndex=0;pAnswers=[];renderPractice()}}
 function filterPractice(){practicePool=practiceQs.filter(q=>(practiceSubject==='All subjects'||q.subject===practiceSubject)&&(practiceTopic==='All topics'||q.topic===practiceTopic));pIndex=0;pAnswers=[];if(!practicePool.length){practicePool=practiceQs.slice()}renderPractice()}
-function tests(){if(testClock){clearInterval(testClock);testClock=null}testStarted=false;const body='<div class="module-grid">'+card('NORCET Mini Mock Test','5 demo questions · 5 minutes · +1 correct · −⅓ incorrect.','#start-norcet','START TEST')+card('Nursing Foundation Test','Core concepts and patient safety. Demo test.','#start-norcet','START TEST')+card('Medical-Surgical Quiz','Clinical nursing basics. Demo test.','#start-norcet','START TEST')+'</div><div class="module-notice"><b>Important</b><p>Yeh abhi sample test hai, official exam paper nahi. Marking scheme is demo: correct +1, incorrect −⅓, unattempted 0.</p></div>';shell('ASSESS YOUR PREPARATION','Test Series','Mock test dein, timer ke andar questions solve karein aur end mein apna score dekhein.',body)}
-function startTest(){testAnswers=Array(testQs.length).fill(null);testIndex=0;testSeconds=300;testStarted=true;drawTest();testClock=setInterval(()=>{testSeconds--;const el=document.getElementById('testTimer');if(el)el.textContent=formatTime(testSeconds);if(testSeconds<=0)submitTest()},1000)}
+function tests(){
+ if(testClock){clearInterval(testClock);testClock=null}
+ testStarted=false;testSubmitted=false;
+ const body='<div class="test-intro-grid"><div class="test-info-card"><span class="test-info-icon">◷</span><b>05 minutes</b><small>Countdown timer</small></div><div class="test-info-card"><span class="test-info-icon">☷</span><b>'+testQs.length+' questions</b><small>Mixed nursing subjects</small></div><div class="test-info-card"><span class="test-info-icon">＋</span><b>+1 / −⅓</b><small>Demo marking scheme</small></div></div>'+
+ '<div class="module-grid">'+card('NORCET Mini Mock Test','Mixed-subject nursing questions with timer, review palette and result analysis.','#start-norcet','START MOCK TEST')+card('Nursing Foundation Test','Patient safety, infection prevention and nursing fundamentals.','#start-norcet','START TEST')+card('Medical-Surgical Quiz','Clinical nursing basics and essential concepts.','#start-norcet','START TEST')+'</div>'+
+ '<section class="module-notice test-instructions"><b>Before you begin</b><ul><li>Har question ke liye ek option select kar sakte hain.</li><li>Mark for Review se question ko baad mein check karne ke liye flag karein.</li><li>Question palette se kisi bhi question par ja sakte hain.</li><li>Correct: +1 · Incorrect: −⅓ · Unattempted: 0.</li><li>Timer zero hone par test automatically submit ho jayega.</li></ul><p><strong>Note:</strong> Yeh 5-question demo test hai, official exam paper nahi.</p></section>';
+ shell('ASSESS YOUR PREPARATION','Test Series','Timed mock tests, question navigation aur detailed answer review ke saath apni preparation check karein.',body)
+}
+function startTest(){
+ if(testClock){clearInterval(testClock);testClock=null}
+ testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);
+ testIndex=0;testSeconds=300;testStarted=true;testSubmitted=false;
+ drawTest();
+ testClock=setInterval(()=>{
+  if(testSubmitted){clearInterval(testClock);testClock=null;return}
+  testSeconds=Math.max(0,testSeconds-1);
+  const el=document.getElementById('testTimer');if(el)el.textContent=formatTime(testSeconds);
+  if(testSeconds<=0){clearInterval(testClock);testClock=null;submitTest(true)}
+ },1000)
+}
 function formatTime(s){return Math.floor(Math.max(0,s)/60).toString().padStart(2,'0')+':'+(Math.max(0,s)%60).toString().padStart(2,'0')}
-function drawTest(){const q=testQs[testIndex];const nav=testQs.map((_,i)=>'<button class="test-number '+(i===testIndex?'current':'')+' '+(testAnswers[i]!==null?'answered':'')+'" data-q="'+i+'">'+(i+1)+'</button>').join('');const body='<div class="test-topline"><span>DEMO MOCK TEST</span><b id="testTimer">'+formatTime(testSeconds)+'</b></div><div class="test-layout"><section class="practice-question"><div class="module-toolbar"><span>Question '+(testIndex+1)+' of '+testQs.length+'</span><span>'+q.subject+'</span></div><div class="test-progress"><span style="width:'+((testIndex+1)/testQs.length*100)+'%"></span></div><h2>'+q.q+'</h2><div class="practice-options">'+q.a.map((v,i)=>'<button class="practice-option '+(testAnswers[testIndex]===i?'is-selected':'')+'" data-test-pick="'+i+'"><b>'+String.fromCharCode(65+i)+'</b>'+v+'</button>').join('')+'</div><div class="practice-actions"><button id="testPrev" class="outline-button" '+(testIndex===0?'disabled':'')+'>← Previous</button><button id="testNext" class="primary-button">'+(testIndex===testQs.length-1?'Submit test':'Next →')+'</button></div></section><aside class="test-palette"><b>Question palette</b><div class="test-numbers">'+nav+'</div><small>Green = answered · White = not answered</small><button id="submitTest" class="outline-button">Submit test</button></aside></div>';shell('TIMED ASSESSMENT','NORCET Mini Mock Test','Demo only · +1 correct · −⅓ incorrect · 0 unattempted',body);document.querySelectorAll('[data-test-pick]').forEach(b=>b.onclick=()=>{testAnswers[testIndex]=Number(b.dataset.testPick);drawTest()});document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{testIndex=Number(b.dataset.q);drawTest()});document.getElementById('testPrev').onclick=()=>{if(testIndex>0){testIndex--;drawTest()}};document.getElementById('testNext').onclick=()=>{if(testIndex===testQs.length-1)submitTest();else{testIndex++;drawTest()}};document.getElementById('submitTest').onclick=submitTest}
-function submitTest(){if(testClock){clearInterval(testClock);testClock=null}const correct=testAnswers.reduce((n,v,i)=>n+(v===testQs[i].correct?1:0),0);const wrong=testAnswers.reduce((n,v)=>n+(v!==null&&v!==undefined?1:0),0)-correct;const skipped=testQs.length-correct-wrong;const score=Math.max(0,correct-wrong/3);const rows=testQs.map((q,i)=>'<div class="review-row"><b>Q'+(i+1)+'. '+q.q+'</b><p>Your answer: '+(testAnswers[i]===null?'Not attempted':q.a[testAnswers[i]])+'</p><p>Correct answer: '+q.a[q.correct]+'</p><small>'+q.why+'</small></div>').join('');shell('TEST RESULT','Your score: '+score.toFixed(2)+' / '+testQs.length,'Demo result · Review each answer below.','<div class="result-stats"><div><b>'+correct+'</b><small>Correct</small></div><div><b>'+wrong+'</b><small>Incorrect</small></div><div><b>'+skipped+'</b><small>Skipped</small></div></div><section class="practice-question"><h2>Answer review</h2>'+rows+'<button id="retake" class="primary-button">Retake test →</button></section>');document.getElementById('retake').onclick=tests}
+function drawTest(){
+ if(testSubmitted)return;
+ const q=testQs[testIndex];
+ const answered=testAnswers.filter(v=>v!==null).length;
+ const marked=testMarked.filter(Boolean).length;
+ const nav=testQs.map((_,i)=>{
+  const cls=[i===testIndex?'current':'',testAnswers[i]!==null?'answered':'',testMarked[i]?'marked':''].filter(Boolean).join(' ');
+  return '<button class="test-number '+cls+'" data-q="'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+(testMarked[i]?'<i>★</i>':'')+'</button>'
+ }).join('');
+ const body='<div class="test-topline"><span><b>DEMO MOCK TEST</b><small>Question '+(testIndex+1)+' of '+testQs.length+'</small></span><div class="test-timer-wrap"><small>TIME LEFT</small><b id="testTimer">'+formatTime(testSeconds)+'</b></div></div>'+
+ '<div class="test-status-strip"><span>Answered <b>'+answered+'</b></span><span>Marked <b>'+marked+'</b></span><span>Remaining <b>'+(testQs.length-answered)+'</b></span></div>'+
+ '<div class="test-layout"><section class="practice-question test-question-card"><div class="module-toolbar"><span>QUESTION '+String(testIndex+1).padStart(2,'0')+'</span><span>'+q.subject+'</span></div><div class="test-progress"><span style="width:'+((testIndex+1)/testQs.length*100)+'%"></span></div><h2>'+q.q+'</h2><div class="practice-options">'+q.a.map((v,i)=>'<button class="practice-option '+(testAnswers[testIndex]===i?'is-selected':'')+'" data-test-pick="'+i+'"><b>'+String.fromCharCode(65+i)+'</b>'+v+'</button>').join('')+'</div>'+
+ '<div class="test-question-actions"><button id="markQuestion" class="outline-button '+(testMarked[testIndex]?'is-marked':'')+'">'+(testMarked[testIndex]?'★ Marked for Review':'☆ Mark for Review')+'</button><button id="clearAnswer" class="text-button" '+(testAnswers[testIndex]===null?'disabled':'')+'>Clear response</button></div>'+
+ '<div class="practice-actions"><button id="testPrev" class="outline-button" '+(testIndex===0?'disabled':'')+'>← Previous</button><button id="testNext" class="primary-button">'+(testIndex===testQs.length-1?'Review & Submit':'Save & Next →')+'</button></div></section>'+
+ '<aside class="test-palette"><div class="palette-title"><b>Question palette</b><small>'+answered+'/'+testQs.length+' answered</small></div><div class="test-legend"><span><i class="legend-answered"></i>Answered</span><span><i class="legend-marked"></i>Review</span><span><i class="legend-current"></i>Current</span><span><i class="legend-empty"></i>Not answered</span></div><div class="test-numbers">'+nav+'</div><div class="palette-summary"><span>Answered: <b>'+answered+'</b></span><span>For review: <b>'+marked+'</b></span></div><button id="submitTest" class="primary-button submit-test-button">Submit test →</button></aside></div>';
+ shell('TIMED ASSESSMENT','NORCET Mini Mock Test','Demo assessment · +1 correct · −⅓ incorrect · 0 unattempted',body);
+ moduleView.querySelectorAll('[data-test-pick]').forEach(b=>b.onclick=()=>{testAnswers[testIndex]=Number(b.dataset.testPick);drawTest()});
+ moduleView.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{testIndex=Number(b.dataset.q);drawTest()});
+ document.getElementById('testPrev').onclick=()=>{if(testIndex>0){testIndex--;drawTest()}};
+ document.getElementById('testNext').onclick=()=>{if(testIndex<testQs.length-1){testIndex++;drawTest()}else showSubmitReview()};
+ document.getElementById('markQuestion').onclick=()=>{testMarked[testIndex]=!testMarked[testIndex];drawTest()};
+ document.getElementById('clearAnswer').onclick=()=>{testAnswers[testIndex]=null;drawTest()};
+ document.getElementById('submitTest').onclick=showSubmitReview
+}
+function showSubmitReview(){
+ const answered=testAnswers.filter(v=>v!==null).length;
+ const marked=testMarked.filter(Boolean).length;
+ const unanswered=testQs.length-answered;
+ const body='<div class="submit-review-card"><div class="submit-review-icon">✓</div><h2>Ready to submit?</h2><p>Apna attempt ek baar check kar lein. Submit karne ke baad answers change nahi honge.</p><div class="result-stats"><div><b>'+answered+'</b><small>Answered</small></div><div><b>'+unanswered+'</b><small>Unanswered</small></div><div><b>'+marked+'</b><small>Marked for review</small></div></div><div class="submit-review-actions"><button id="backToTest" class="outline-button">← Back to test</button><button id="confirmSubmit" class="primary-button">Confirm submit →</button></div></div>';
+ shell('FINAL CHECK','Review your attempt','Aakhri baar apni response summary check karein.',body);
+ document.getElementById('backToTest').onclick=()=>{drawTest()};
+ document.getElementById('confirmSubmit').onclick=()=>submitTest(false)
+}
+function submitTest(auto=false){
+ if(testSubmitted)return;
+ testSubmitted=true;
+ if(testClock){clearInterval(testClock);testClock=null}
+ const correct=testAnswers.reduce((n,v,i)=>n+(v===testQs[i].correct?1:0),0);
+ const attempted=testAnswers.filter(v=>v!==null).length;
+ const wrong=attempted-correct;
+ const skipped=testQs.length-attempted;
+ const score=correct-wrong/3;
+ const accuracy=attempted?Math.round(correct/attempted*100):0;
+ const rows=testQs.map((q,i)=>{
+  const status=testAnswers[i]===null?'Not attempted':testAnswers[i]===q.correct?'Correct':'Incorrect';
+  return '<article class="review-row '+(status==='Correct'?'review-correct':status==='Incorrect'?'review-wrong':'review-skipped')+'"><div class="review-row-top"><b>Q'+(i+1)+'. '+status+'</b>'+(testMarked[i]?'<span class="review-flag">★ Marked</span>':'')+'</div><p>'+q.q+'</p><p class="review-your-answer">Your answer: <strong>'+(testAnswers[i]===null?'Not attempted':String.fromCharCode(65+testAnswers[i])+'. '+q.a[testAnswers[i]])+'</strong></p><p class="review-correct-answer">Correct answer: <strong>'+String.fromCharCode(65+q.correct)+'. '+q.a[q.correct]+'</strong></p><small>'+q.why+'</small></article>'
+ }).join('');
+ shell('TEST COMPLETED',auto?'Time is up!':'Your test result',auto?'Time limit reached. Your test was submitted automatically.':'Your demo result is ready. Review every answer and explanation below.','<div class="result-summary-card"><div class="result-score"><small>YOUR SCORE</small><b>'+score.toFixed(2)+' <span>/ '+testQs.length+'</span></b><em>'+accuracy+'% accuracy</em></div><div class="result-stats"><div><b>'+correct+'</b><small>Correct</small></div><div><b>'+wrong+'</b><small>Incorrect</small></div><div><b>'+skipped+'</b><small>Skipped</small></div></div><div class="result-extra"><span>Attempted <b>'+attempted+'/'+testQs.length+'</b></span><span>Marked for review <b>'+testMarked.filter(Boolean).length+'</b></span><span>Marking <b>+1 / −⅓</b></span></div></div><section class="practice-question answer-review-section"><div class="answer-review-heading"><h2>Answer review</h2><span>'+testQs.length+' questions</span></div>'+rows+'<button id="retake" class="primary-button">Retake mock test →</button></section>');
+ document.getElementById('retake').onclick=tests
+}
 function generic(key){const data={courses:['STRUCTURED LEARNING','My Courses','Nursing subjects ko organised learning paths mein padhein.',['Nursing Foundation','Medical-Surgical Nursing','Anatomy & Physiology','Community Health Nursing','Child Health Nursing','Mental Health Nursing']],exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
 function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='tests')tests();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
