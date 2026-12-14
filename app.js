@@ -94,8 +94,13 @@ function tests(){
 }
 function startTest(count=20){
  if(testClock){clearInterval(testClock);testClock=null}
+ const pool=practiceQs.slice();
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ const selectedCount=Math.min(Math.max(1,Number(count)||20),pool.length);
+ testQs=pool.slice(0,selectedCount);
+ testTitle=selectedCount+'-Question Nursing Mock Test';
  testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);
- testIndex=0;testSeconds=300;testStarted=true;testSubmitted=false;
+ testIndex=0;testSeconds=selectedCount*60;testStarted=true;testSubmitted=false;
  drawTest();
  testClock=setInterval(()=>{
   if(testSubmitted){clearInterval(testClock);testClock=null;return}
