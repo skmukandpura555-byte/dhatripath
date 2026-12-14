@@ -61,6 +61,12 @@
   const label=currentUser?(currentUser.email||'Student'):'Student';
   chip.innerHTML='<span class="avatar">'+(currentUser?'✓':'S')+'</span><span><b>'+safe(label)+'</b><small>'+(currentUser?'Signed in':'Sign in / Create account')+'</small></span><span class="chevron">⌄</span>';
  }
+ async function getAttempts(){
+  if(!client||!currentUser)return [];
+  const {data,error}=await client.from('test_attempts').select('id,test_title,total_questions,score,correct_count,wrong_count,skipped_count,accuracy,completed_at').eq('user_id',currentUser.id).order('completed_at',{ascending:false}).limit(50);
+  if(error)throw error;
+  return (data||[]).map(row=>({id:row.id,title:row.test_title,total:row.total_questions,score:row.score,correct:row.correct_count,wrong:row.wrong_count,skipped:row.skipped_count,accuracy:row.accuracy,date:row.completed_at}));
+ }
  async function saveAttempt(record){
   if(!client||!currentUser)return false;
   const row={user_id:currentUser.id,test_title:record.title,total_questions:record.total,score:record.score,correct_count:record.correct,wrong_count:record.wrong,skipped_count:record.skipped,accuracy:record.accuracy,completed_at:record.date};
@@ -76,6 +82,6 @@
    client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile()});
   }else updateProfile();
  }
- window.DHATRI_AUTH={open:show,saveAttempt,getUser:()=>currentUser,isConfigured:()=>configured};
+ window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isConfigured:()=>configured};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
