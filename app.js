@@ -108,10 +108,27 @@ function tests(){
  '<div class="module-grid">'+
  card('20-Question Mock Test','Random 20 questions from all available nursing subjects. 20-minute timer.','#start-20','START 20-QUESTION TEST')+
  card('Full Question Bank Test','Attempt all '+count+' questions in a 40-minute timed test.','#start-40','START FULL TEST')+
- '</div>'+testHistoryMarkup()+
+ '</div>'+testHistoryMarkup()+'<section id="cloudTestHistory" class="module-notice" style="margin-top:14px"><b>Cloud test history</b><p>Login karke cloud history load ho rahi hai...</p></section>'+
  '<section class="module-notice test-instructions"><b>Before you begin</b><ul><li>Questions are selected randomly from the Practice Question Bank; no duplicates in one test.</li><li>20-question test: 20 minutes. Full bank: '+count+' minutes.</li><li>Mark for Review and question palette are available during the test.</li><li>Correct: +1 · Incorrect: −⅓ · Unattempted: 0.</li><li>Timer zero hone par test automatically submit ho jayega.</li></ul><p><strong>Content note:</strong> These are practice/demo MCQs, not verified official exam papers.</p></section>';
- shell('ASSESS YOUR PREPARATION','Test Series','Question bank se random timed mock test dein aur har attempt ke baad answer explanations dekhein.',body)
+ shell('ASSESS YOUR PREPARATION','Test Series','Question bank se random timed mock test dein aur har attempt ke baad answer explanations dekhein.',body);
+ loadCloudTestHistory()
 }
+async function loadCloudTestHistory(){
+ const target=document.getElementById('cloudTestHistory');if(!target)return;
+ const authApi=window.DHATRI_AUTH;
+ if(!authApi?.getUser?.()){target.innerHTML='<b>Cloud test history</b><p>Apne account mein sign in karein. Login ke baad yahan aapke cloud-saved attempts dikhenge.</p>';return}
+ target.innerHTML='<b>Cloud test history</b><p>Cloud se aapke attempts load ho rahe hain...</p>';
+ try{
+  const records=await authApi.getAttempts();
+  if(!document.getElementById('cloudTestHistory'))return;
+  if(!records.length){target.innerHTML='<b>Cloud test history</b><p>Abhi account mein koi test attempt save nahi hai. Agla mock test complete karne par yahan dikhega.</p>';return}
+  const average=Math.round(records.reduce((sum,item)=>sum+(Number(item.accuracy)||0),0)/records.length);
+  const best=Math.max(...records.map(item=>Number(item.accuracy)||0));
+  const rows=records.slice(0,20).map(item=>'<div class="history-row" style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)"><div><b style="display:block;color:var(--ink);font-size:12px">'+escapeHistoryText(item.title)+'</b><small style="color:var(--muted)">'+new Date(item.date).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+' · '+item.correct+' correct, '+item.wrong+' wrong, '+item.skipped+' skipped</small></div><div style="text-align:right;white-space:nowrap"><b style="display:block;color:var(--teal)">'+Number(item.score).toFixed(2)+' / '+item.total+'</b><small style="color:var(--muted)">'+item.accuracy+'% accuracy</small></div></div>').join('');
+  target.innerHTML='<b>My cloud test history</b><p>'+records.length+' saved attempts · Average accuracy: '+average+'% · Best accuracy: '+best+'%</p>'+rows+'<small style="display:block;margin-top:10px;color:var(--muted)">Ye results aapke signed-in account se Supabase par load hue hain.</small>';
+ }catch(error){target.innerHTML='<b>Cloud test history</b><p>History load nahi ho saki. '+escapeHistoryText(error.message||'Please try again.')+'</p>'}
+}
+function escapeHistoryText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function startTest(count=20){
  if(testClock){clearInterval(testClock);testClock=null}
  const pool=practiceQs.slice();
