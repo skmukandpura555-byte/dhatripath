@@ -426,3 +426,18 @@ body .page-content .welcome-row h1 .wave{color:#dc3545!important}
 .auth-logout{background:#fff0ef;color:#a33d39;width:100%;margin-top:12px}
 .auth-config-warning{font-size:11px;color:#946313;background:#fff6df;padding:10px;border-radius:9px;margin-top:12px}
 @media(max-width:480px){.auth-dialog{padding:19px}.auth-actions{grid-template-columns:1fr}}
+
+
+/* Subject-wise practice progress tracker */
+.subject-progress-panel{margin:0 0 18px}
+.subject-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.subject-progress-heading b{font-size:14px;color:var(--ink)}
+.subject-progress-heading p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.subject-progress-row{display:grid;grid-template-columns:minmax(125px,1fr) minmax(70px,1.3fr) 38px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.subject-progress-row>div:first-child{display:flex;flex-direction:column;gap:4px}
+.subject-progress-row b{font-size:11px;color:var(--ink)}
+.subject-progress-row small{font-size:9px;color:var(--muted)}
+.subject-progress-track{height:7px;border-radius:99px;background:#eaf0f1;overflow:hidden}
+.subject-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0b9b85,#73cba7)}
+.subject-progress-row strong{font-size:11px;text-align:right;color:var(--teal)}
+@media(max-width:480px){.subject-progress-row{grid-template-columns:minmax(105px,1fr) minmax(45px,.8fr) 34px;gap:8px}.subject-progress-row b{font-size:10px}}
