@@ -59,7 +59,9 @@ function go(key){if(!pageNames[key])return;history.pushState(null,'','#'+key);re
 function card(title,desc,href,tag='OPEN'){return '<a class="module-card" href="'+href+'"><span class="module-card-arrow">↗</span><span class="module-kicker">DHATRIPATH</span><b>'+title+'</b><p>'+desc+'</p><span class="module-link">'+tag+' →</span></a>'}
 function shell(kicker,title,desc,body){moduleView.innerHTML='<div class="module-hero"><span class="module-kicker">'+kicker+'</span><h1>'+title+'</h1><p>'+desc+'</p></div>'+body}
 function home(){
- shell('YOUR LEARNING SPACE','Namaste, future nurse ✦','Apni preparation ko simple rakhein. Ek section chunein aur step-by-step aage badhein.','<section id="studentDashboardProgress" class="module-notice" style="margin-bottom:18px"><b>My learning progress</b><p>Account progress load ho raha hai...</p></section><div class="module-grid">'+card('Practice','Subject-wise MCQs aur explanations.','#qbank','START PRACTICE')+card('Test Series','Timer ke saath mock test dein aur result dekhein.','#tests','VIEW TESTS')+card('Exam Preparation','NORCET, ESIC, RRB, CHO aur state exams.','#exams','CHOOSE EXAM')+card('My Courses','Nursing subjects ko topic-wise padhein.','#courses','VIEW COURSES')+card('Notes & Resources','Revision notes aur study material.','#notes','OPEN LIBRARY')+card('Exam Updates','Recruitment aur exam notifications.','#updates','VIEW UPDATES')+'</div><div class="module-notice"><b>Start here</b><p>Naye hain? Pehle Practice karein. Mock test tab dein jab aap apni taiyari check karna chahein.</p></div>');
+ const subjectProgress=getPracticeProgress();
+ const progressRows=subjects.filter(x=>x!=='All subjects').map(subject=>{const item=subjectProgress[subject]||{attempts:0,correct:0};const pct=item.attempts?Math.round(item.correct/item.attempts*100):0;return '<div class="subject-progress-row"><div><b>'+escapeHistoryText(subject)+'</b><small>'+item.correct+' correct / '+item.attempts+' attempted</small></div><div class="subject-progress-track"><span style="width:'+pct+'%"></span></div><strong>'+pct+'%</strong></div>'}).join('');
+ shell('YOUR LEARNING SPACE','Namaste, future nurse ✦','Apni preparation ko simple rakhein. Ek section chunein aur step-by-step aage badhein.','<section id="studentDashboardProgress" class="module-notice" style="margin-bottom:18px"><b>My learning progress</b><p>Account progress load ho raha hai...</p></section><section class="module-notice subject-progress-panel"><div class="subject-progress-heading"><div><b>Subject-wise practice progress</b><p>Practice section mein diye gaye answers ke basis par.</p></div><a href="#qbank" class="text-button">Practise →</a></div>'+progressRows+'</section><div class="module-grid">'+card('Practice','Subject-wise MCQs aur explanations.','#qbank','START PRACTICE')+card('Test Series','Timer ke saath mock test dein aur result dekhein.','#tests','VIEW TESTS')+card('Exam Preparation','NORCET, ESIC, RRB, CHO aur state exams.','#exams','CHOOSE EXAM')+card('My Courses','Nursing subjects ko topic-wise padhein.','#courses','VIEW COURSES')+card('Notes & Resources','Revision notes aur study material.','#notes','OPEN LIBRARY')+card('Exam Updates','Recruitment aur exam notifications.','#updates','VIEW UPDATES')+'</div><div class="module-notice"><b>Start here</b><p>Naye hain? Pehle Practice karein. Mock test tab dein jab aap apni taiyari check karna chahein.</p></div>');
  loadStudentDashboardProgress()
 }
 window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
@@ -78,8 +80,19 @@ async function loadStudentDashboardProgress(){
   target.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><b>My learning progress</b><small style="color:var(--muted)">Synced to your account</small></div><div class="test-intro-grid" style="margin-top:12px"><div class="test-info-card"><b>'+records.length+'</b><small>Tests completed</small></div><div class="test-info-card"><b>'+average+'%</b><small>Average accuracy</small></div><div class="test-info-card"><b>'+best+'%</b><small>Best accuracy</small></div></div><p style="margin:12px 0 4px"><b>Latest:</b> '+escapeHistoryText(latest.title)+' · '+Number(latest.score).toFixed(2)+' / '+latest.total+' · '+latest.accuracy+'% accuracy</p><small style="color:var(--muted)">'+new Date(latest.date).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+'</small><p style="margin:12px 0 0"><a href="#tests" class="text-button">View complete test history →</a></p>';
  }catch(error){target.innerHTML='<b>My learning progress</b><p>Progress load nahi ho saka. '+escapeHistoryText(error.message||'Please refresh and try again.')+'</p>'}
 }
-let practicePool=practiceQs.slice(),practiceSubject='All subjects',practiceTopic='All topics';
-function practice(){pIndex=0;pAnswers=[];practiceSubject='All subjects';practiceTopic='All topics';practicePool=practiceQs.slice();renderPractice()}
+const PRACTICE_PROGRESS_KEY='dhatripath-practice-progress-v1';
+function getPracticeProgress(){try{const data=JSON.parse(localStorage.getItem(PRACTICE_PROGRESS_KEY)||'{}');return data&&typeof data==='object'?data:{}}catch(e){return {}}}
+let practicePool=practiceQs.slice(),practiceSubject='All subjects',practiceTopic='All topics',practiceSessionAnswers={};
+function recordPracticeAnswer(q,answer){
+ const key=q.subject+'|'+q.topic+'|'+q.q;const previous=practiceSessionAnswers[key];const wasCorrect=previous===undefined?false:previous===q.correct;const isCorrect=answer===q.correct;
+ const progress=getPracticeProgress();const item=progress[q.subject]||{attempts:0,correct:0};
+ if(previous===undefined)item.attempts++;
+ if(previous!==undefined&&wasCorrect)item.correct--;
+ if(isCorrect)item.correct++;
+ progress[q.subject]=item;practiceSessionAnswers[key]=answer;
+ try{localStorage.setItem(PRACTICE_PROGRESS_KEY,JSON.stringify(progress))}catch(e){}
+}
+function practice(){pIndex=0;pAnswers=[];practiceSessionAnswers={};practiceSubject='All subjects';practiceTopic='All topics';practicePool=practiceQs.slice();renderPractice()}
 function renderPractice(){
 const q=practicePool[pIndex];
 const topicList=['All topics',...new Set(practiceQs.filter(x=>practiceSubject==='All subjects'||x.subject===practiceSubject).map(x=>x.topic))];
@@ -92,13 +105,13 @@ const body='<div class="practice-filters"><label>Subject<select id="practiceSubj
 shell('LEARN BY DOING','Practice Question Bank','Subject aur topic choose karke MCQs solve karein. Har answer ke saath explanation milegi.',body);
 document.getElementById('practiceSubject').onchange=e=>{practiceSubject=e.target.value;practiceTopic='All topics';filterPractice()};
 document.getElementById('practiceTopic').onchange=e=>{practiceTopic=e.target.value;filterPractice()};
-moduleView.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{pAnswers[pIndex]=Number(b.dataset.pick);renderPractice()});
+moduleView.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{pAnswers[pIndex]=Number(b.dataset.pick);recordPracticeAnswer(q,pAnswers[pIndex]);renderPractice()});
 document.getElementById('pPrev').onclick=()=>{if(pIndex>0){pIndex--;renderPractice()}};
 document.getElementById('pNext').onclick=()=>{if(pAnswers[pIndex]===undefined){document.getElementById('practiceFeedback').textContent='Answer select karein ya Skip button dabayein.';return}if(pIndex<practicePool.length-1){pIndex++;renderPractice()}else finishPractice()};
 document.getElementById('pSkip').onclick=()=>{if(pIndex<practicePool.length-1){pIndex++;renderPractice()}else finishPractice()};
 }
 function finishPractice(){const attempted=pAnswers.filter(x=>x!==undefined).length;const score=pAnswers.reduce((n,v,i)=>n+(v===practicePool[i].correct?1:0),0);const skipped=practicePool.length-attempted;shell('PRACTICE COMPLETE','Your score: '+score+' / '+practicePool.length,attempted+' questions attempted.','<section class="practice-question result-panel"><p>Correct: '+score+' · Incorrect: '+(attempted-score)+' · Skipped: '+skipped+'</p><button id="again" class="primary-button">Practise this set again →</button></section>');document.getElementById('again').onclick=()=>{pIndex=0;pAnswers=[];renderPractice()}}
-function filterPractice(){practicePool=practiceQs.filter(q=>(practiceSubject==='All subjects'||q.subject===practiceSubject)&&(practiceTopic==='All topics'||q.topic===practiceTopic));pIndex=0;pAnswers=[];if(!practicePool.length){practicePool=practiceQs.slice()}renderPractice()}
+function filterPractice(){practicePool=practiceQs.filter(q=>(practiceSubject==='All subjects'||q.subject===practiceSubject)&&(practiceTopic==='All topics'||q.topic===practiceTopic));pIndex=0;pAnswers=[];practiceSessionAnswers={};if(!practicePool.length){practicePool=practiceQs.slice()}renderPractice()}
 const TEST_HISTORY_KEY='dhatripath-test-history-v1';
 function getTestHistory(){
  try{const data=JSON.parse(localStorage.getItem(TEST_HISTORY_KEY)||'[]');return Array.isArray(data)?data:[]}catch(e){return []}
