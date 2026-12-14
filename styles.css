@@ -297,3 +297,14 @@ body{background:radial-gradient(ellipse at 85% 0%,#e8f5f3 0,transparent 34%),#f3
  .module-card{border-radius:12px}
  .practice-question{border-radius:13px}
 }
+
+
+/* DHATRIPATH welcome greeting: warm red accent */
+.welcome-row .eyebrow{color:#b42332}
+.welcome-row .eyebrow-dot{background:#d9485f;box-shadow:0 0 0 4px #d9485f1c}
+.welcome-row h1{color:#a61f2b}
+.welcome-row .wave{color:#dc3545}
+@media(max-width:760px){
+ .welcome-row .eyebrow{color:#b42332}
+ .welcome-row h1{color:#a61f2b}
+}
