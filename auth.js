@@ -74,6 +74,45 @@
   if(error){console.warn('DHATRIPATH cloud history sync failed:',error.message);return false}
   return true;
  }
+
+ async function isAdmin(){
+  if(!client||!currentUser)return false;
+  const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
+  if(error){console.warn('Admin role check:',error.message);return false}
+  return !!data;
+ }
+ async function listResources(adminMode=false){
+  if(!client)throw new Error('Supabase connection is not configured.');
+  let query=client.from('study_resources').select('id,subject,topic,title,description,file_url,file_name,is_published,created_at').order('created_at',{ascending:false});
+  if(!adminMode)query=query.eq('is_published',true);
+  const {data,error}=await query;if(error)throw error;return data||[];
+ }
+ async function uploadResource(file){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!file||file.type!=='application/pdf')throw new Error('Sirf PDF file upload karein.');
+  if(file.size>20*1024*1024)throw new Error('PDF size 20 MB se kam honi chahiye.');
+  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=currentUser.id+'/'+Date.now()+'-'+clean;
+  const {data,error}=await client.storage.from('study-resources').upload(path,file,{contentType:'application/pdf',upsert:false});
+  if(error)throw error;
+  return {url:client.storage.from('study-resources').getPublicUrl(data.path).data.publicUrl,name:file.name};
+ }
+ async function saveResource(r){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const payload={subject:r.subject,topic:r.topic,title:r.title,description:r.description||'',file_url:r.file_url||null,file_name:r.file_name||null,is_published:!!r.is_published,created_by:currentUser.id};
+  const q=r.id?client.from('study_resources').update(payload).eq('id',r.id):client.from('study_resources').insert(payload);
+  const {error}=await q;if(error)throw error;return true;
+ }
+ async function deleteResource(id){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {error}=await client.from('study_resources').delete().eq('id',id);if(error)throw error;return true;
+ }
+ async function refreshAdminLink(){
+  const nav=document.querySelector('.side-nav');if(!nav)return;
+  let link=document.getElementById('adminNavLink');
+  if(await isAdmin()){
+   if(!link){link=document.createElement('a');link.id='adminNavLink';link.className='nav-link';link.href='#admin';link.dataset.section='admin';link.innerHTML='<span class="nav-icon">⚙</span>Admin panel';nav.appendChild(link);link.addEventListener('click',e=>{e.preventDefault();window.DHATRI_GO?.('admin')})}
+  }else link?.remove();
+ }
  async function init(){
   ensureDialog();
   document.querySelector('.profile-chip')?.addEventListener('click',show);
@@ -81,10 +120,10 @@
   if(studentSpace){studentSpace.setAttribute('role','button');studentSpace.setAttribute('tabindex','0');studentSpace.setAttribute('aria-label','Open student account');studentSpace.style.cursor='pointer';studentSpace.addEventListener('click',show);studentSpace.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}})}
   if(client){
    const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();
-   window.DHATRI_REFRESH_DASHBOARD?.();
-   client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.()});
+   window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();
+   client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink()});
   }else updateProfile();
  }
- window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isConfigured:()=>configured};
+ window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,isConfigured:()=>configured};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
