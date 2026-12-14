@@ -58,7 +58,25 @@ function setActive(key){document.getElementById('pageName').textContent=pageName
 function go(key){if(!pageNames[key])return;history.pushState(null,'','#'+key);render(key);window.scrollTo(0,0);sidebar?.classList.remove('open')}
 function card(title,desc,href,tag='OPEN'){return '<a class="module-card" href="'+href+'"><span class="module-card-arrow">↗</span><span class="module-kicker">DHATRIPATH</span><b>'+title+'</b><p>'+desc+'</p><span class="module-link">'+tag+' →</span></a>'}
 function shell(kicker,title,desc,body){moduleView.innerHTML='<div class="module-hero"><span class="module-kicker">'+kicker+'</span><h1>'+title+'</h1><p>'+desc+'</p></div>'+body}
-function home(){shell('YOUR LEARNING SPACE','Namaste, future nurse ✦','Apni preparation ko simple rakhein. Ek section chunein aur step-by-step aage badhein.','<div class="module-grid">'+card('Practice','Subject-wise MCQs aur explanations.','#qbank','START PRACTICE')+card('Test Series','Timer ke saath mock test dein aur result dekhein.','#tests','VIEW TESTS')+card('Exam Preparation','NORCET, ESIC, RRB, CHO aur state exams.','#exams','CHOOSE EXAM')+card('My Courses','Nursing subjects ko topic-wise padhein.','#courses','VIEW COURSES')+card('Notes & Resources','Revision notes aur study material.','#notes','OPEN LIBRARY')+card('Exam Updates','Recruitment aur exam notifications.','#updates','VIEW UPDATES')+'</div><div class="module-notice"><b>Start here</b><p>Naye hain? Pehle Practice karein. Mock test tab dein jab aap apni taiyari check karna chahein.</p></div>')}
+function home(){
+ shell('YOUR LEARNING SPACE','Namaste, future nurse ✦','Apni preparation ko simple rakhein. Ek section chunein aur step-by-step aage badhein.','<section id="studentDashboardProgress" class="module-notice" style="margin-bottom:18px"><b>My learning progress</b><p>Account progress load ho raha hai...</p></section><div class="module-grid">'+card('Practice','Subject-wise MCQs aur explanations.','#qbank','START PRACTICE')+card('Test Series','Timer ke saath mock test dein aur result dekhein.','#tests','VIEW TESTS')+card('Exam Preparation','NORCET, ESIC, RRB, CHO aur state exams.','#exams','CHOOSE EXAM')+card('My Courses','Nursing subjects ko topic-wise padhein.','#courses','VIEW COURSES')+card('Notes & Resources','Revision notes aur study material.','#notes','OPEN LIBRARY')+card('Exam Updates','Recruitment aur exam notifications.','#updates','VIEW UPDATES')+'</div><div class="module-notice"><b>Start here</b><p>Naye hain? Pehle Practice karein. Mock test tab dein jab aap apni taiyari check karna chahein.</p></div>');
+ loadStudentDashboardProgress()
+}
+async function loadStudentDashboardProgress(){
+ const target=document.getElementById('studentDashboardProgress');if(!target)return;
+ const api=window.DHATRI_AUTH;
+ if(!api?.getUser?.()){target.innerHTML='<b>My learning progress</b><p>Sign in karein, phir aapke saved mock test scores aur progress yahan dikhenge.</p>';return}
+ target.innerHTML='<b>My learning progress</b><p>Aapke test results load ho rahe hain...</p>';
+ try{
+  const records=await api.getAttempts();
+  if(!document.getElementById('studentDashboardProgress'))return;
+  if(!records.length){target.innerHTML='<b>My learning progress</b><p>Abhi cloud par koi test save nahi hai. Test Series mein pehla mock test complete karein.</p><a href="#tests" class="text-button">Start a mock test →</a>';return}
+  const average=Math.round(records.reduce((sum,item)=>sum+(Number(item.accuracy)||0),0)/records.length);
+  const best=Math.max(...records.map(item=>Number(item.accuracy)||0));
+  const latest=records[0];
+  target.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><b>My learning progress</b><small style="color:var(--muted)">Synced to your account</small></div><div class="test-intro-grid" style="margin-top:12px"><div class="test-info-card"><b>'+records.length+'</b><small>Tests completed</small></div><div class="test-info-card"><b>'+average+'%</b><small>Average accuracy</small></div><div class="test-info-card"><b>'+best+'%</b><small>Best accuracy</small></div></div><p style="margin:12px 0 4px"><b>Latest:</b> '+escapeHistoryText(latest.title)+' · '+Number(latest.score).toFixed(2)+' / '+latest.total+' · '+latest.accuracy+'% accuracy</p><small style="color:var(--muted)">'+new Date(latest.date).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+'</small><p style="margin:12px 0 0"><a href="#tests" class="text-button">View complete test history →</a></p>';
+ }catch(error){target.innerHTML='<b>My learning progress</b><p>Progress load nahi ho saka. '+escapeHistoryText(error.message||'Please refresh and try again.')+'</p>'}
+}
 let practicePool=practiceQs.slice(),practiceSubject='All subjects',practiceTopic='All topics';
 function practice(){pIndex=0;pAnswers=[];practiceSubject='All subjects';practiceTopic='All topics';practicePool=practiceQs.slice();renderPractice()}
 function renderPractice(){
