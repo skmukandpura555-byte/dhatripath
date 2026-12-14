@@ -63,8 +63,8 @@ begin
   if tg_op = 'INSERT' then
     select * into p from public.course_products
     where course_id = new.course_id and is_active = true;
-    if not found then
-      raise exception 'This course is not available for purchase.';
+    if not found or p.price <= 0 then
+      raise exception 'This course is not available for purchase or has no valid price.';
     end if;
     new.amount := p.price;
     new.status := 'pending';
