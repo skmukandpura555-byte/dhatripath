@@ -24,11 +24,8 @@ function dashboardPromoMarkup(){return `<section class="dh-home-banner" aria-lab
  <article class="dh-course-slide dh-planc"><span class="dh-course-tag">PREMIUM</span><span class="dh-course-symbol">👑</span><h3>Plan C</h3><h4>Platinum</h4><p>Premium learning programme.</p><span class="dh-coming-soon">Coming Soon</span></article>
  </div><button class="dh-course-arrow next" type="button" aria-label="Next courses">›</button></div><div class="dh-course-dots" aria-hidden="true"><span class="active"></span><span></span><span></span><span></span></div></section>`}
 function initDashboardPromo(){const root=document.querySelector('#moduleView .dh-course-carousel');if(!root||root.dataset.ready)return;root.dataset.ready='1';const track=root.querySelector('.dh-course-track'),original=[...track.children],dots=[...document.querySelectorAll('.dh-course-dots span')];original.forEach(card=>track.appendChild(card.cloneNode(true)));let index=0,timer;function show(n){index=n;const width=original[0].getBoundingClientRect().width+12;track.style.transition='transform .65s cubic-bezier(.2,.75,.25,1)';track.style.transform='translateX(-'+(index*width)+'px)';dots.forEach((d,i)=>d.classList.toggle('active',i===index%original.length));if(index===original.length){window.setTimeout(()=>{track.style.transition='none';index=0;track.style.transform='translateX(0px)'},680)}}function restart(){clearInterval(timer);timer=setInterval(()=>show(index+1),4200)}root.querySelector('.prev').addEventListener('click',()=>{if(index===0){track.style.transition='none';index=original.length;track.style.transform='translateX(-'+(index*(original[0].getBoundingClientRect().width+12))+'px)'}show(Math.max(0,index-1));restart()});root.querySelector('.next').addEventListener('click',()=>{show(index+1);restart()});root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);root.addEventListener('touchstart',()=>clearInterval(timer),{passive:true});root.addEventListener('touchend',restart,{passive:true});window.addEventListener('resize',()=>{track.style.transition='none';index=0;track.style.transform='translateX(0px)'});show(0);restart()}function home(){
-  shell('DASHBOARD','','',dashboardPromoMarkup());
-  initDashboardPromo();
-  document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>{
-    el.hidden=el.classList.contains('home-shortcuts');
-  });
+  moduleView.hidden=true;
+  document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>{el.hidden=false});
 }
 window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
 async function loadStudentDashboardProgress(){
