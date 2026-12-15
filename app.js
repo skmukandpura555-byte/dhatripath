@@ -596,3 +596,100 @@ const search=document.getElementById('globalSearch');search?.addEventListener('k
 window.DHATRI_GO=go;
 navigateFromHash();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+
+/* DHATRIPATH 1-7 feature pack: planner, rewards, library bookmarks and tutor workspace */
+pageNames.planner='Study Planner';
+pageNames.rewards='Rewards & Leaderboard';
+pageNames.tutor='Nursing Tutor';
+
+const DP_ACTIVITY_KEY='dhatripath-activity-v1';
+const DP_REWARDS_KEY='dhatripath-rewards-v1';
+const DP_PLAN_KEY='dhatripath-study-plan-v1';
+const DP_BOOKMARK_KEY='dhatripath-bookmarks-v1';
+function dpRead(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch(e){return fallback}}
+function dpWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
+function dpToday(){return new Date().toISOString().slice(0,10)}
+function dpAward(kind,reference){
+ const state=dpRead(DP_REWARDS_KEY,{points:0,earned:[],events:[]});
+ const id=kind+':'+reference;
+ if(state.earned.includes(id))return state;
+ const points=kind==='practice'?2:kind==='test'?10:1;
+ state.points=(Number(state.points)||0)+points;state.earned.push(id);
+ state.events.unshift({kind,reference,points,date:dpToday()});state.events=state.events.slice(0,100);
+ dpWrite(DP_REWARDS_KEY,state);return state;
+}
+function dpActivity(){
+ const activity=dpRead(DP_ACTIVITY_KEY,{});
+ const days=Object.keys(activity).filter(d=>activity[d]).sort().reverse();
+ let streak=0, cursor=new Date(dpToday()+'T00:00:00');
+ if(!activity[dpToday()])cursor.setDate(cursor.getDate()-1);
+ while(activity[cursor.toISOString().slice(0,10)]){streak++;cursor.setDate(cursor.getDate()-1)}
+ return {days,streak,today:!!activity[dpToday()]};
+}
+const dpOriginalRecordPracticeAnswer=recordPracticeAnswer;
+recordPracticeAnswer=function(q,answer){
+ dpOriginalRecordPracticeAnswer(q,answer);
+ const activity=dpRead(DP_ACTIVITY_KEY,{});activity[dpToday()]=true;dpWrite(DP_ACTIVITY_KEY,activity);
+ dpAward('practice',q.subject+'|'+q.topic+'|'+q.q);
+};
+const dpOriginalSaveTestHistory=saveTestHistory;
+saveTestHistory=function(record){
+ const result=dpOriginalSaveTestHistory(record);
+ const activity=dpRead(DP_ACTIVITY_KEY,{});activity[dpToday()]=true;dpWrite(DP_ACTIVITY_KEY,activity);
+ dpAward('test',record.title+'|'+record.date);
+ return result;
+};
+const dpOriginalHome=home;
+home=function(){
+ dpOriginalHome();
+ const a=dpActivity(),r=dpRead(DP_REWARDS_KEY,{points:0});
+ const panel=document.createElement('section');panel.className='dp-feature-panel';
+ panel.innerHTML='<div class="dp-panel-heading"><div><span class="module-kicker">YOUR DAILY MOMENTUM</span><h2>Study streak & rewards</h2></div><a href="#rewards">View rewards →</a></div><div class="dp-metric-grid"><div><b>'+a.streak+'</b><small>Day streak</small></div><div><b>'+r.points+'</b><small>Learning points</small></div><div><b>'+a.days.length+'</b><small>Active study days</small></div></div><p class="dp-muted">'+(a.today?'Aaj ki study activity record ho gayi. Great work!':'Aaj kam se kam ek MCQ solve karke apni streak banayein.')+'</p>';
+ const anchor=document.getElementById('studentDashboardProgress');if(anchor)anchor.after(panel);else moduleView.append(panel);
+};
+
+async function libraryPage(){
+ shell('SMART STUDY LIBRARY','Notes, PDFs & Bookmarks','Apne course ke available PDFs dekhein aur important resources bookmark karein.','<section class="dp-feature-panel"><div class="dp-panel-heading"><div><span class="module-kicker">MY LIBRARY</span><h2>Saved resources</h2></div></div><div id="dpSavedResources" class="dp-muted">Library load ho rahi hai...</div></section><section class="dp-feature-panel"><div class="dp-panel-heading"><div><span class="module-kicker">ALL MATERIAL</span><h2>Study resources</h2></div></div><div id="dpLibraryResources" class="dp-muted">Resources load ho rahe hain...</div></section>');
+ const saved=document.getElementById('dpSavedResources'),target=document.getElementById('dpLibraryResources');
+ try{
+  const api=window.DHATRI_AUTH;if(!api?.getUser?.()){target.innerHTML='PDF resources dekhne ke liye sign in karein.';saved.textContent='Sign in ke baad bookmarks yahan dikhenge.';return}
+  let rows=await api.listResources(false);
+  const ids=[...new Set(rows.map(x=>x.course_id).filter(Boolean))];
+  const access=await Promise.all(ids.map(async id=>[id,await api.hasCourseAccess(id)]));
+  const allowed=new Set(access.filter(x=>x[1]).map(x=>x[0]));
+  rows=rows.filter(x=>!x.course_id||allowed.has(x.course_id));
+  const marks=dpRead(DP_BOOKMARK_KEY,[]);
+  const renderRows=(items,empty)=>items.length?items.map(x=>'<article class="dp-resource-row"><div><b>'+escapeHistoryText(x.title)+'</b><small>'+escapeHistoryText(x.subject||'')+' · '+escapeHistoryText(x.topic||'')+'</small></div><div class="dp-resource-actions"><a class="outline-button" href="'+escapeHistoryText(x.file_url||'#')+'" target="_blank" rel="noopener">Open PDF ↗</a><button class="outline-button" data-bookmark="'+escapeHistoryText(x.id)+'">'+(marks.includes(x.id)?'★ Saved':'☆ Bookmark')+'</button></div></article>').join(''):('<p class="dp-muted">'+empty+'</p>');
+  saved.innerHTML=renderRows(rows.filter(x=>marks.includes(x.id)),'Abhi koi bookmark nahi hai.');
+  target.innerHTML=renderRows(rows,'Abhi koi published resource available nahi hai.');
+  moduleView.querySelectorAll('[data-bookmark]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.bookmark,now=dpRead(DP_BOOKMARK_KEY,[]),next=now.includes(id)?now.filter(x=>x!==id):[...now,id];dpWrite(DP_BOOKMARK_KEY,next);libraryPage()});
+ }catch(e){target.textContent='Library load nahi hui: '+(e.message||'Please try again.')}
+}
+function plannerPage(){
+ const plan=dpRead(DP_PLAN_KEY,{goal:20,tasks:[]});
+ const tasks=plan.tasks.length?plan.tasks:[{id:'revise',title:'Revise today’s nursing topic',done:false},{id:'mcq',title:'Solve daily MCQ target',done:false},{id:'review',title:'Review incorrect answers',done:false}];
+ shell('PLAN YOUR PREPARATION','Study Planner','Daily target set karein, tasks complete karein aur apni study routine track karein.','<section class="dp-feature-panel"><span class="module-kicker">DAILY GOAL</span><h2>Today\'s study plan</h2><label class="dp-goal-field">Daily MCQ target <select id="dpGoal"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label><form id="dpAddTask" class="dp-add-task"><input id="dpTaskTitle" maxlength="100" placeholder="Add a study task..." required><button class="primary-button" type="submit">Add task</button></form><div id="dpTasks" class="dp-task-list"></div><div class="dp-progress-track"><span id="dpTaskProgress"></span></div><p id="dpTaskSummary" class="dp-muted"></p><button id="dpSavePlan" class="primary-button">Save today\'s plan →</button><p class="dp-muted">Planner data abhi isi device/browser mein save hota hai. App band hone par automatic push reminder nahi bhejega.</p></section>');
+ const goal=document.getElementById('dpGoal'),list=document.getElementById('dpTasks');goal.value=String(plan.goal||20);
+ function draw(){list.innerHTML=tasks.map(t=>'<label class="dp-task"><input type="checkbox" data-task="'+escapeHistoryText(t.id)+'" '+(t.done?'checked':'')+'><span>'+escapeHistoryText(t.title)+'</span></label>').join('');const done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;document.getElementById('dpTaskProgress').style.width=pct+'%';document.getElementById('dpTaskSummary').textContent=done+' of '+tasks.length+' tasks completed · Goal: '+goal.value+' MCQs';list.querySelectorAll('input').forEach(c=>c.onchange=()=>{const t=tasks.find(x=>x.id===c.dataset.task);if(t)t.done=c.checked;draw()})}
+ draw();
+ document.getElementById('dpAddTask').onsubmit=e=>{e.preventDefault();const title=document.getElementById('dpTaskTitle').value.trim();if(!title)return;tasks.push({id:'task-'+Date.now(),title,done:false});document.getElementById('dpTaskTitle').value='';draw()};
+ document.getElementById('dpSavePlan').onclick=()=>{dpWrite(DP_PLAN_KEY,{goal:Number(goal.value),tasks});document.getElementById('dpTaskSummary').textContent='Plan saved on this device. '+tasks.filter(t=>t.done).length+'/'+tasks.length+' completed.'};
+}
+function rewardsPage(){
+ const r=dpRead(DP_REWARDS_KEY,{points:0,earned:[],events:[]}),a=dpActivity();
+ const badges=[{name:'First Step',need:1,desc:'First learning activity'},{name:'MCQ Explorer',need:20,desc:'20 learning points'},{name:'Consistent Learner',need:50,desc:'50 learning points'},{name:'Nursing Champion',need:100,desc:'100 learning points'}];
+ const earned=badges.filter(b=>r.points>=b.need);
+ const history=(r.events||[]).slice(0,12).map(e=>'<article class="dp-resource-row"><div><b>'+escapeHistoryText(e.kind==='test'?'Mock test completed':'MCQ practice')+'</b><small>'+escapeHistoryText(e.date)+'</small></div><b>+'+e.points+' pts</b></article>').join('');
+ shell('LEARN & EARN','Rewards & Leaderboard','Practice aur tests complete karke learning points aur badges earn karein.','<div class="dp-metric-grid dp-feature-panel"><div><b>'+r.points+'</b><small>Total points</small></div><div><b>'+earned.length+'</b><small>Badges earned</small></div><div><b>'+a.streak+'</b><small>Current streak</small></div></div><section class="dp-feature-panel"><span class="module-kicker">ACHIEVEMENTS</span><h2>Your badges</h2><div class="dp-badge-grid">'+badges.map(b=>'<article class="dp-badge '+(r.points>=b.need?'is-earned':'')+'"><b>'+(r.points>=b.need?'★':'☆')+' '+b.name+'</b><small>'+b.desc+'</small></article>').join('')+'</div></section><section class="dp-feature-panel"><span class="module-kicker">RECENT ACTIVITY</span><h2>Points history</h2>'+(history||'<p class="dp-muted">MCQs aur mock tests complete karne par points yahan dikhenge.</p>')+'</section><section class="dp-feature-panel"><span class="module-kicker">CLASS LEADERBOARD</span><h2>Student rankings</h2><p class="dp-muted">Global student ranking ke liye secure server-side leaderboard table aur student opt-in setup abhi pending hai. Abhi yahan sirf aapke personal points aur badges track ho rahe hain; fake ranking nahi dikhayi ja rahi.</p></section>');
+}
+function tutorPage(){
+ shell('NURSING LEARNING ASSISTANT','Nursing Tutor','Nursing concepts samajhne, revision plan banane aur MCQ explanations review karne ke liye workspace.','<section class="dp-feature-panel"><span class="module-kicker">ASK A QUESTION</span><h2>What do you want to learn today?</h2><textarea id="dpTutorQuestion" rows="4" placeholder="Example: Explain the difference between hypoxia and hypoxemia..."></textarea><button class="primary-button" id="dpTutorAsk">Get study guidance →</button><div id="dpTutorAnswer" class="dp-tutor-answer" aria-live="polite">Secure AI connection configure hone ke baad yahan personalised AI explanations milengi.</div><p class="dp-muted">AI model/API abhi connect nahi hai. Isliye ye page AI answer ka natak nahi karega aur API key browser mein expose nahi hogi. Clinical decisions ke liye approved textbook, protocol aur qualified faculty se verify karein.</p></section><section class="dp-feature-panel"><span class="module-kicker">QUICK LEARNING</span><h2>Practice-based explanations</h2><p class="dp-muted">Question Bank mein answer select karte hi verified learning explanation dekhein.</p><a class="primary-button" href="#qbank">Open Question Bank →</a></section>');
+ document.getElementById('dpTutorAsk').onclick=()=>{const q=document.getElementById('dpTutorQuestion').value.trim();const out=document.getElementById('dpTutorAnswer');out.textContent=q?'AI service abhi connect nahi hai. Aap is question ko Question Bank / Help section mein revise kar sakte hain. AI backend setup ke liye server-side API key aur Edge Function deploy karna hoga.':'Pehle apna nursing question likhein.'};
+}
+const dpOriginalRender=render;
+render=function(key){
+ if(key==='notes'){setActive('notes');moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);libraryPage();return}
+ if(['planner','rewards','tutor'].includes(key)){setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='planner')plannerPage();else if(key==='rewards')rewardsPage();else tutorPage();return}
+ dpOriginalRender(key);
+};
