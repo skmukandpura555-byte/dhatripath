@@ -1347,3 +1347,12 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
  .test-topline b{font-size:12px;line-height:1.5}
  .analysis-subject-score{width:76px}
 }
+
+/* Single-line, swipeable question navigation above the MCQ */
+.test-number-strip{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:9px 10px;margin:10px 0 12px;background:#fff;border:1px solid #e5ecea;border-radius:10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.test-number-strip .test-number{flex:0 0 34px;width:34px;height:34px;scroll-snap-align:start}
+.test-number-strip .test-number.marked{background:#fff3d8;border-color:#e8c36b;color:#8b6413}
+.test-layout{display:block}
+.test-submit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 13px;background:#fff;border:1px solid #e7eeee;border-radius:9px;font-size:11px;color:#70858d}
+.test-submit-row .submit-test-button{width:auto;margin:0}
+@media(max-width:760px){.test-number-strip{gap:6px;padding:8px}.test-number-strip .test-number{flex-basis:32px;width:32px;height:32px}.test-submit-row{position:sticky;bottom:8px;z-index:4;box-shadow:0 3px 14px #173b3018}}
