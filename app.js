@@ -387,26 +387,63 @@ function tests(){
 
 function norcet12CategoryPage(kind){
  const data={
- 'full-mock':['Full Mock Tests','30 planned tests · 100 MCQ each',['Basic Level Mock 01–10','Moderate Level Mock 11–20','Advanced Level Mock 21–30']],
- mini:['Mini Tests','20 planned tests · 20–50 MCQ',['20 MCQ Rapid Tests','30 MCQ Practice Tests','50 MCQ Exam Tests','Daily Revision Tests']],
- pyq:['Previous Year Questions','15 planned PYQ sets',['NORCET Previous Year Papers','AIIMS Nursing Officer PYQ','Memory-based Questions']],
- subject:['Subject-wise Tests','Subject and topic-wise MCQs',['Nursing Foundation','Medical Surgical Nursing','Child Health Nursing','Midwifery & OBG','Community Health Nursing','Pharmacology','Mental Health Nursing','Anatomy & Physiology','Nursing Research & Education']],
- special:['Special Practice','Clinical and application-based questions',['Case Study Questions','Clinical Scenario Test','Drug Calculation Test','ECG & Lab Values','Emergency & Critical Care','Priority Nursing Questions','Image-based MCQ']],
- daily:['Daily Challenge','Daily and weekly practice plans',['Daily 20 MCQ','Daily 50 MCQ','7-Day Revision Challenge','15-Day Revision Challenge','30-Day NORCET Challenge']]
+ 'full-mock':{title:'Full Mock Tests',meta:'30 planned tests · 100 MCQ each',groups:[
+  ['Basic Level · Test 01–10','10 tests','100 MCQ · 120 minutes'],
+  ['Moderate Level · Test 11–20','10 tests','100 MCQ · 120 minutes'],
+  ['Advanced Level · Test 21–30','10 tests','100 MCQ · 120 minutes']
+ ]},
+ mini:{title:'Mini Tests',meta:'20 planned tests · 20–50 MCQ',groups:[
+  ['Rapid Revision Tests 01–05','5 tests','20 MCQ · Quick practice'],
+  ['Concept Practice Tests 01–05','5 tests','30 MCQ · Topic revision'],
+  ['Exam Practice Tests 01–05','5 tests','50 MCQ · Timed practice'],
+  ['Daily Mixed Tests 01–05','5 tests','20–50 MCQ · Mixed subjects']
+ ]},
+ pyq:{title:'Previous Year Questions',meta:'15 planned PYQ sets',groups:[
+  ['NORCET Previous Year Papers','5 sets','Year-wise paper with answer explanations'],
+  ['AIIMS Nursing Officer PYQ','5 sets','Recall-based and available PYQ'],
+  ['Memory-based Questions','5 sets','Clearly labelled memory-based practice']
+ ]},
+ subject:{title:'Subject-wise Tests',meta:'Subject and topic-wise practice',groups:[
+  ['Nursing Foundation','5 tests','Fundamentals, procedures, vital signs, infection control'],
+  ['Medical-Surgical Nursing','10 tests','System-wise medical and surgical nursing'],
+  ['Child Health Nursing','5 tests','Growth, development, newborn and paediatric care'],
+  ['Midwifery & OBG Nursing','5 tests','Antenatal, intranatal, postnatal and gynaecology'],
+  ['Community Health Nursing','5 tests','National programmes, epidemiology and PHC'],
+  ['Pharmacology','5 tests','Drug classes, actions, adverse effects and calculations'],
+  ['Mental Health Nursing','5 tests','Psychiatric disorders and therapeutic communication'],
+  ['Anatomy & Physiology','5 tests','System-wise anatomy and physiology'],
+  ['Nursing Research & Education','3 tests','Research methods, statistics and teaching']
+ ]},
+ special:{title:'Special Practice',meta:'Clinical and application-based practice',groups:[
+  ['Case Study Questions','5 sets','Patient-based clinical cases'],
+  ['Clinical Scenario Tests','5 sets','Nursing action and decision-making'],
+  ['Drug Calculation Tests','3 sets','Dosage, IV flow rate and conversions'],
+  ['ECG & Lab Values','3 sets','ECG basics and laboratory interpretation'],
+  ['Emergency & Critical Care','5 sets','Emergency priorities and critical care'],
+  ['Priority Nursing Questions','5 sets','First action, delegation and safety'],
+  ['Image-based MCQ','3 sets','Clinical images, charts and equipment']
+ ]},
+ daily:{title:'Daily Challenge',meta:'Daily and weekly practice plans',groups:[
+  ['Daily 20 MCQ Challenge','Daily','20 mixed MCQ · Quick revision'],
+  ['Daily 50 MCQ Challenge','Daily','50 mixed MCQ · Timed practice'],
+  ['7-Day Revision Challenge','7 days','Daily subject rotation'],
+  ['15-Day Revision Challenge','15 days','Structured revision plan'],
+  ['30-Day NORCET Challenge','30 days','Daily practice and progress tracking']
+ ]}
  }[kind];
  if(!data){norcet12Page();return}
- const slug=kind==='full-mock'?'full mock':kind;
- const body='<div class="module-notice"><b>'+data[1]+'</b><p>Ye planned test structure hai. Actual test tabhi start hoga jab verified MCQ content admin se publish hoga.</p></div><div class="simple-published-list">'+data[2].map((x,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(x)+'</b><small>Content being prepared · NORCET-12</small></div><span class="badge">Coming soon</span></article>').join('')+'</div><section class="simple-test-section"><div class="simple-test-heading"><h2>Available published tests</h2><p>Is category ke live tests yahan aayenge.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
- practiceSubpage('NORCET-12 TEST SERIES',data[0],data[1],body,'norcet12');
+ const body='<div class="module-notice"><b>'+data.meta+'</b><p>Ye proposed content plan hai, official NORCET pattern nahi. Neeche har group ka topic, planned test count aur format diya hai. Actual Start Test button tab dikhega jab admin verified MCQs publish karega.</p></div>'+
+ '<div class="simple-published-list">'+data.groups.map((g,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(g[0])+'</b><small>'+escapeHistoryText(g[1])+' · '+escapeHistoryText(g[2])+'</small></div><span class="badge">Planned</span></article>').join('')+'</div>'+
+ '<section class="simple-test-section"><div class="simple-test-heading"><h2>Available published tests</h2><p>Admin se publish hue actual MCQ tests yahan dikhenge.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
+ practiceSubpage('NORCET-12 TEST SERIES',data.title,data.meta,body,'norcet12');
  const el=document.getElementById('norcet12CategoryPublished');if(!el)return;
  window.DHATRI_AUTH.listAdminTests(false).then(rows=>{
   if(!document.getElementById('norcet12CategoryPublished'))return;
-  const rx=kind==='full-mock'?/(mock|grand)/i:kind==='mini'?/(mini|rapid|daily|quick)/i:kind==='pyq'?/(pyq|previous year|past year)/i:kind==='subject'?/(nursing foundation|medical surgical|child health|midwifery|obg|community health|pharmacology|mental health|anatomy|research|education)/i:kind==='special'?/(case|clinical|calculation|ecg|lab|emergency|priority|image)/i:/(daily|challenge|revision)/i;
+  const rx=kind==='full-mock'?/(mock|grand)/i:kind==='mini'?/(mini|rapid|daily|quick|concept)/i:kind==='pyq'?/(pyq|previous year|past year|memory)/i:kind==='subject'?/(nursing foundation|medical surgical|child health|midwifery|obg|community health|pharmacology|mental health|anatomy|research|education)/i:kind==='special'?/(case|clinical|calculation|ecg|lab|emergency|priority|image)/i:/(daily|challenge|revision)/i;
   const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||'')+' '+String(t.subject||'')));
-  el.innerHTML=found.length?found.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject||'General Nursing')+' · '+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join(''):'<p>Abhi is category mein koi published test nahi hai.</p>';
- }).catch(e=>{el.textContent=e.message});
+  el.innerHTML=found.length?found.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject||'General Nursing')+' · '+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join(''):'<div class="module-notice"><b>Is category mein abhi actual test publish nahi hua.</b><p>Admin Panel mein Course = NORCET 12 select karke MCQs add/import karein aur publish karein. Publish hone ke baad test yahan automatically show hoga.</p></div>';
+ }).catch(e=>{el.textContent='Tests load nahi ho paaye: '+e.message});
 }
-
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
