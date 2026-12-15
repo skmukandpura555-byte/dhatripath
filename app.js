@@ -473,9 +473,9 @@ async function courseDetails(id,catalog){
  document.getElementById('courseBack').onclick=courses;
  try{
   const api=window.DHATRI_AUTH,adminUser=!!(api?.getUser?.()&&await api.isAdmin());
-  if(!adminUser){
+  if(!adminUser||id==='norcet12'){
    const products=await api.listCourseProducts(false),product=products.find(p=>p.course_id===id);
-   const hasAccess=await api.hasCourseAccess(id);
+   const hasAccess=adminUser&&id==='norcet12'?false:await api.hasCourseAccess(id);
    if(!hasAccess){
     let pending=[];if(api.getUser?.())pending=(await api.listCourseOrders(false)).filter(o=>o.course_id===id&&o.status==='pending');
     const activeOffer=!!(product?.offer_price&&(!product.offer_starts_at||new Date(product.offer_starts_at)<=new Date())&&(!product.offer_ends_at||new Date(product.offer_ends_at)>new Date()));
