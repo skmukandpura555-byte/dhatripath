@@ -18,6 +18,7 @@
  }
  function message(text,isError){const el=document.getElementById('authMessage');el.textContent=text;el.className='auth-message'+(isError?' error':'');el.hidden=false}
  function close(){const el=document.getElementById('dhatriAuthBackdrop');if(el)el.hidden=true}
+ let authMode='otp',pendingEmail='',pendingProfile={};
  function show(){
   ensureDialog();const wrap=document.getElementById('dhatriAuthBackdrop');wrap.hidden=false;
   const content=document.getElementById('authContent');const warning=document.getElementById('authConfigWarning');warning.hidden=configured;
@@ -25,15 +26,60 @@
   if(currentUser){
    document.getElementById('authTitle').textContent='Your student account';
    document.getElementById('authIntro').textContent='Your DHATRIPATH account is signed in.';
-   content.innerHTML='<div class="auth-user-row"><span class="avatar">✓</span><div><b>'+safe(currentUser.email)+'</b><small>Signed in</small></div></div><button class="auth-logout" id="authLogout">Sign out</button>';
+   const meta=currentUser.user_metadata||{};
+   content.innerHTML='<div class="auth-user-row"><span class="avatar">✓</span><div><b>'+safe(meta.full_name||currentUser.email)+'</b><small>'+safe(currentUser.email)+'</small></div></div><div class="auth-profile-summary"><p><b>Date of birth:</b> '+safe(meta.dob||'Not added')+'</p><p><b>Mobile:</b> '+safe(meta.mobile||'Not added')+'</p><p><b>State:</b> '+safe(meta.state||'Not added')+'</p><p><b>Qualification:</b> '+safe(meta.qualification||'Not added')+'</p><p><b>Target exam:</b> '+safe(meta.target_exam||'Not added')+'</p></div><button class="auth-logout" id="authLogout">Sign out</button>';
    document.getElementById('authLogout').onclick=async()=>{if(!client)return;const {error}=await client.auth.signOut();if(error)message(error.message,true);else{currentUser=null;updateProfile();show();message('You have signed out.',false)}};
   }else{
-   document.getElementById('authTitle').textContent='Student sign in';
-   document.getElementById('authIntro').textContent='Create an account or sign in with your email and password.';
-   content.innerHTML='<label class="auth-field"><span>Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label class="auth-field"><span>Password (minimum 6 characters)</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter password"></label><div class="auth-actions"><button class="auth-primary" id="authSignIn">Sign in</button><button class="auth-secondary" id="authSignUp">Create account</button></div>';
-   document.getElementById('authSignIn').onclick=()=>submit('signin');
-   document.getElementById('authSignUp').onclick=()=>submit('signup');
+   document.getElementById('authTitle').textContent='DHATRIPATH Login';
+   document.getElementById('authIntro').textContent='Gmail par aaya 6-digit OTP enter karke login karein.';
+   content.innerHTML='<div class="auth-profile-grid"><label class="auth-field"><span>Full name</span><input id="authFullName" type="text" autocomplete="name" placeholder="Apna poora naam"></label><label class="auth-field"><span>Date of birth (optional)</span><input id="authDob" type="date" autocomplete="bday"></label><label class="auth-field"><span>Mobile number (optional)</span><input id="authMobile" type="tel" autocomplete="tel" placeholder="10-digit mobile number"></label><label class="auth-field"><span>State (optional)</span><input id="authState" type="text" autocomplete="address-level1" placeholder="Your state"></label><label class="auth-field"><span>Nursing qualification (optional)</span><select id="authQualification"><option value="">Select qualification</option><option>ANM</option><option>GNM</option><option>B.Sc Nursing</option><option>Post Basic B.Sc Nursing</option><option>M.Sc Nursing</option><option>Other</option></select></label><label class="auth-field"><span>Target exam (optional)</span><select id="authTargetExam"><option value="">Select target exam</option><option>AIIMS NORCET</option><option>RRB Nursing</option><option>ESIC Nursing Officer</option><option>State Staff Nurse</option><option>CHO</option><option>Other</option></select></label></div><label class="auth-field"><span>Gmail / Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com" required></label><div id="authOtpEntry" hidden><label class="auth-field"><span>6-digit email OTP</span><input id="authOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP"></label></div><div class="auth-actions"><button class="auth-primary" id="authSendOtp">Send OTP</button><button class="auth-secondary" id="authVerifyOtp" hidden>Verify OTP & Login</button></div><button class="auth-text-button" id="authPasswordMode" type="button">Use existing password login</button>';
+   document.getElementById('authSendOtp').onclick=sendEmailOtp;
+   document.getElementById('authVerifyOtp').onclick=verifyEmailOtp;
+   document.getElementById('authPasswordMode').onclick=()=>showPasswordLogin();
   }
+ }
+ function showPasswordLogin(){
+  const content=document.getElementById('authContent');
+  content.innerHTML='<label class="auth-field"><span>Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter existing password"></label><div class="auth-actions"><button class="auth-primary" id="authSignIn">Sign in</button><button class="auth-secondary" id="authBackOtp">Back to email OTP</button></div>';
+  document.getElementById('authSignIn').onclick=()=>submit('signin');
+  document.getElementById('authBackOtp').onclick=show;
+ }
+ async function sendEmailOtp(){
+  if(!configured){message('Supabase connection setup pending hai.',true);return}
+  const email=document.getElementById('authEmail').value.trim();
+  const full_name=document.getElementById('authFullName').value.trim();
+  const mobile=document.getElementById('authMobile').value.trim();
+  if(!email){message('Apna Gmail / Email address enter karein.',true);return}
+  if(mobile&&!/^[0-9+() -]{7,15}$/.test(mobile)){message('Valid mobile number enter karein.',true);return}
+  pendingEmail=email;
+  pendingProfile={full_name,dob:document.getElementById('authDob').value,mobile,state:document.getElementById('authState').value.trim(),qualification:document.getElementById('authQualification').value,target_exam:document.getElementById('authTargetExam').value};
+  Object.keys(pendingProfile).forEach(k=>{if(!pendingProfile[k])delete pendingProfile[k]});
+  const btn=document.getElementById('authSendOtp');btn.disabled=true;
+  try{
+   const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:pendingProfile,emailRedirectTo:redirectUrl}});
+   if(error)throw error;
+   document.getElementById('authOtpEntry').hidden=false;
+   document.getElementById('authVerifyOtp').hidden=false;
+   btn.textContent='Resend OTP';message('OTP bhej diya gaya hai. Apna email inbox check karein.',false);
+  }catch(err){message(err.message||'OTP send nahi hua. Email settings check karein.',true)}
+  finally{btn.disabled=false}
+ }
+ async function verifyEmailOtp(){
+  const token=document.getElementById('authOtpCode').value.trim();
+  if(!pendingEmail||!/^\\d{6}$/.test(token)){message('Email par aaya 6-digit OTP enter karein.',true);return}
+  const btn=document.getElementById('authVerifyOtp');btn.disabled=true;
+  try{
+   const {data,error}=await client.auth.verifyOtp({email:pendingEmail,token,type:'email'});
+   if(error)throw error;
+   currentUser=data.user;
+   if(Object.keys(pendingProfile).length){
+    const {data:updated,error:updateError}=await client.auth.updateUser({data:{...(currentUser.user_metadata||{}),...pendingProfile}});
+    if(updateError)throw updateError;
+    currentUser=updated.user||currentUser;
+   }
+   pendingEmail='';pendingProfile={};updateProfile();show();message('Login successful! DHATRIPATH mein swagat hai.',false);
+  }catch(err){message(err.message||'OTP verify nahi hua. Code dobara check karein.',true)}
+  finally{btn.disabled=false}
  }
  async function submit(mode){
   if(!configured){message('Supabase publishable key abhi add nahi hui hai. Dashboard se key copy karke supabase-config.js mein add karni hogi.',true);return}
@@ -57,10 +103,12 @@
  }
  async function updateStudentProfile(fields){
   if(!client||!currentUser)throw new Error('Profile update ke liye sign in karein.');
-  const full_name=String(fields.full_name||'').trim();const state=String(fields.state||'').trim();const mobile=String(fields.mobile||'').trim();
-  if(!full_name)throw new Error('Full name zaroori hai.');
-  if(mobile&&!/^[0-9+() -]{7,15}$/.test(mobile))throw new Error('Valid mobile number enter karein.');
-  const {data,error}=await client.auth.updateUser({data:{...currentUser.user_metadata,full_name,state,mobile}});if(error)throw error;currentUser=data.user||currentUser;updateProfile();return currentUser;
+  const allowed=['full_name','dob','state','mobile','qualification','target_exam'];
+  const profile={...(currentUser.user_metadata||{})};
+  allowed.forEach(k=>{if(fields[k]!==undefined)profile[k]=String(fields[k]||'').trim()});
+  if(!profile.full_name)throw new Error('Full name zaroori hai.');
+  if(profile.mobile&&!/^[0-9+() -]{7,15}$/.test(profile.mobile))throw new Error('Valid mobile number enter karein.');
+  const {data,error}=await client.auth.updateUser({data:profile});if(error)throw error;currentUser=data.user||currentUser;updateProfile();return currentUser;
  }
  function updateProfile(){
   const chip=document.querySelector('.profile-chip');
