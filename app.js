@@ -366,16 +366,9 @@ function norcet12CategoryPage(kind){
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
- const items=[
-  ['🏆','Full Mock Tests','100 MCQ wale complete mock tests','norcet12-full-mock'],
-  ['⚡','Mini Tests','20–50 MCQ ke quick practice tests','norcet12-mini'],
-  ['📚','Previous Year Questions (PYQ)','NORCET aur AIIMS Nursing Officer PYQ','norcet12-pyq'],
-  ['🩺','Subject-wise Tests','Subject aur topic ke hisaab se practice','norcet12-subject'],
-  ['🎯','Special Practice','Case study, clinical scenario aur calculations','norcet12-special'],
-  ['📅','Daily Challenge','Daily aur weekly practice','norcet12-daily']
- ];
- const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>Test Series Content</h2></div><div class="simple-published-list">'+items.map((x,i)=>'<a class="admin-resource-row" href="#'+x[3]+'" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span style="font-size:20px">'+x[0]+'</span><span style="flex:1"><b>'+String(i+1)+'. '+x[1]+'</b><small style="display:block;color:var(--muted);margin-top:4px">'+x[2]+'</small></span><b style="color:var(--muted)">›</b></a>').join('')+'</div></section>';
- shell('TEST SERIES','NORCET-12 Test Series','Apni NORCET preparation ko plan ke saath test karein.',body);
+ // NORCET 12 slide now opens the existing locked course detail and payment page.
+ // Defer one microtask so the course catalog is initialized on direct page loads too.
+ Promise.resolve().then(()=>courseDetails('norcet12',catalog));
 }
 
 async function loadNorcet12Published(){
