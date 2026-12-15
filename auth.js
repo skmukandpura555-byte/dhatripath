@@ -116,6 +116,35 @@
   const {error}=await q;if(error)throw error;return true;
  }
 
+
+ async function listQuestionBank(adminMode=false,filters={}){
+  if(!client)throw new Error('Supabase connection is not configured.');
+  if(adminMode&&(!currentUser||!(await isAdmin())))throw new Error('Admin access required.');
+  let query=client.from('question_bank').select('id,question_code,course_id,subject,topic,question,options,correct_index,rationale,difficulty,target_categories,source_file_name,source_page,status,created_at,updated_at').order('created_at',{ascending:false}).limit(500);
+  if(!adminMode)query=query.eq('status','approved');
+  if(filters.status)query=query.eq('status',filters.status);
+  if(filters.subject&&filters.subject!=='All subjects')query=query.eq('subject',filters.subject);
+  if(filters.category)query=query.contains('target_categories',[filters.category]);
+  const {data,error}=await query;if(error)throw error;return data||[];
+ }
+ async function saveQuestionBankBatch(records){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!Array.isArray(records)||!records.length)throw new Error('Save karne ke liye MCQs nahi mile.');
+  const payload=records.slice(0,500).map(q=>({course_id:q.course_id||'norcet12',subject:String(q.subject||'Nursing Foundation'),topic:String(q.topic||'General'),question:String(q.question||'').trim(),options:q.options||[],correct_index:Number(q.correct_index),rationale:String(q.rationale||'').trim(),difficulty:q.difficulty||'moderate',target_categories:Array.isArray(q.target_categories)?q.target_categories:[],source_file_name:q.source_file_name||null,source_page:q.source_page||null,status:'pending',created_by:currentUser.id}));
+  if(payload.some(q=>!q.question||q.options.length!==4||q.correct_index<0||q.correct_index>3))throw new Error('Har MCQ mein question, 4 options aur correct answer hona zaroori hai.');
+  const {data,error}=await client.from('question_bank').upsert(payload,{onConflict:'duplicate_fingerprint',ignoreDuplicates:true}).select('id,question_code');
+  if(error)throw error;return {saved:(data||[]).length,duplicates:payload.length-(data||[]).length,items:data||[]};
+ }
+ async function reviewQuestionBankItem(id,status){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!['pending','approved','rejected'].includes(status))throw new Error('Invalid review status.');
+  const {error}=await client.from('question_bank').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;return true;
+ }
+ async function deleteQuestionBankItem(id){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {error}=await client.from('question_bank').delete().eq('id',id);if(error)throw error;return true;
+ }
+
  async function listAdminTests(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
   let query=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,created_at').order('created_at',{ascending:false});
@@ -233,6 +262,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
+ window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,listQuestionBank,saveQuestionBankBatch,reviewQuestionBankItem,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
