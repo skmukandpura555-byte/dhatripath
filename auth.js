@@ -55,6 +55,13 @@
   }catch(err){message(err.message||'Authentication failed. Please try again.',true)}
   finally{document.querySelectorAll('#authContent button').forEach(b=>b.disabled=false)}
  }
+ async function updateStudentProfile(fields){
+  if(!client||!currentUser)throw new Error('Profile update ke liye sign in karein.');
+  const full_name=String(fields.full_name||'').trim();const state=String(fields.state||'').trim();const mobile=String(fields.mobile||'').trim();
+  if(!full_name)throw new Error('Full name zaroori hai.');
+  if(mobile&&!/^[0-9+() -]{7,15}$/.test(mobile))throw new Error('Valid mobile number enter karein.');
+  const {data,error}=await client.auth.updateUser({data:{...currentUser.user_metadata,full_name,state,mobile}});if(error)throw error;currentUser=data.user||currentUser;updateProfile();return currentUser;
+ }
  function updateProfile(){
   const chip=document.querySelector('.profile-chip');
   if(!chip)return;
@@ -213,6 +220,6 @@
  async function listCourseCoupons(){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {data,error}=await client.from('course_coupons').select('*').order('created_at',{ascending:false});if(error)throw error;return data||[];}
  async function setCourseCouponActive(code,active){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('course_coupons').update({is_active:!!active}).eq('code',code);if(error)throw error;return true;}
  async function setCourseRefundStatus(orderId,status,note){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');if(!['approved','rejected','processed'].includes(status))throw new Error('Invalid refund status.');const {error}=await client.from('course_orders').update({refund_status:status,refund_note:String(note||'').slice(0,500),refunded_at:status==='processed'?new Date().toISOString():null}).eq('id',orderId);if(error)throw error;return true;}
- window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus};
+ window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
