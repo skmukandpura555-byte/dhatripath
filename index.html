@@ -8,7 +8,7 @@
   <title>DHATRIPATH — Nursing Career Ka Sahi Raasta</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=36">
+  <link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
 <div class="app-shell">
@@ -47,29 +47,35 @@
 
     <div class="page-content">
       <div id="moduleView" class="module-view" hidden></div>
-      <section class="welcome-row">
-        <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LEARNING SPACE</div>
-          <h1>Namaste, future nurse <span class="wave">✦</span></h1>
-          <p class="muted">Aaj ka ek focused session, kal ki badi success.</p>
+      <section class="dh-promo-carousel" aria-label="DHATRIPATH announcements">
+        <div class="dh-promo-slide promo-discount is-active">
+          <div class="promo-copy"><span class="promo-kicker">DHATRIPATH NURSING LEARNING</span><strong>BIG DISCOUNT<br><em>OFFER!</em></strong><p>Premium nursing courses par special savings.</p><span class="promo-ribbon">SPECIAL OFFER</span></div>
+          <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&amp;fit=crop&amp;w=850&amp;q=85" alt="Nursing professional" loading="eager">
         </div>
-        <a class="date-pill" href="#updates"><span>◷</span> Keep your streak going <b>→</b></a>
-      </section>
-
-      <section class="hero-panel">
-        <div class="hero-copy">
-          <div class="hero-tag">YOUR GOAL. YOUR JOURNEY.</div>
-          <h2>Dream big.<br><em>Prepare smart.</em></h2>
-          <p>Build your nursing career with structured lessons, focused practice and exam-ready preparation.</p>
-          <a class="primary-button" href="#exams">Choose your exam <span>→</span></a>
+        <div class="dh-promo-slide promo-foundation">
+          <div class="promo-copy"><span class="promo-kicker">NEW COURSE LAUNCH</span><strong>NURSING<br><em>FOUNDATION</em></strong><p>Complete notes, concepts aur MCQ practice.</p><span class="promo-ribbon">START LEARNING</span></div>
+          <img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&amp;fit=crop&amp;w=850&amp;q=85" alt="Nursing study materials" loading="lazy">
         </div>
-        <div class="hero-art hero-photo-slider" aria-label="Nursing learning and healthcare photos">
-          <img class="hero-slide hero-slide-one" src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Healthcare professionals working together">
-          <img class="hero-slide hero-slide-two" src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Nurse caring for a patient">
-          <img class="hero-slide hero-slide-three" src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Nursing professional in a hospital">
-          <div class="hero-photo-caption"><span>✚</span><b>Learn with confidence</b><small>Every day, one step closer to your dream.</small></div>
-          <div class="hero-slide-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="dh-promo-slide promo-norcet">
+          <div class="promo-copy"><span class="promo-kicker">AIIMS NURSING OFFICER</span><strong>NORCET 13<br><em>SPECIAL BATCH</em></strong><p>Study material · Mock tests · Previous year questions.</p><span class="promo-ribbon">EXPLORE BATCH</span></div>
+          <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&amp;fit=crop&amp;w=850&amp;q=85" alt="Nurse preparing for clinical work" loading="lazy">
         </div>
+        <div class="dh-promo-slide promo-tests">
+          <div class="promo-copy"><span class="promo-kicker">PRACTICE. ANALYSE. IMPROVE.</span><strong>PREMIUM<br><em>TEST SERIES</em></strong><p>20 · 50 · 100 MCQ practice tests.</p><span class="promo-ribbon">ATTEMPT TEST</span></div>
+          <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=850&amp;q=85" alt="Student taking notes" loading="lazy">
+        </div>
+        <div class="dh-promo-slide promo-limited">
+          <div class="promo-copy"><span class="promo-kicker">LIMITED TIME PROMOTION</span><strong>MEGA<br><em>DISCOUNT</em></strong><p>Apne target course ko explore karein.</p><span class="promo-ribbon">VIEW COURSES</span></div>
+          <img src="https://images.unsplash.com/photo-1526256262350-7da7584cf5eb?auto=format&amp;fit=crop&amp;w=850&amp;q=85" alt="Healthcare team" loading="lazy">
+        </div>
+        <div class="dh-promo-slide promo-success">
+          <div class="promo-copy"><span class="promo-kicker">YOUR JOURNEY. YOUR SUCCESS.</span><strong>STUDY SMART<br><em>CRACK YOUR EXAM</em></strong><p>Daily practice se apne goal ke kareeb pahunchein.</p><span class="promo-ribbon">START PREPARING</span></div>
+          <img src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&amp;fit=crop&amp;w=850&amp;q=85" alt="Healthcare professionals" loading="lazy">
+        </div>
+        <div class="dh-promo-controls" aria-label="Banner navigation">
+          <button type="button" class="promo-prev" aria-label="Previous banner">‹</button><span class="promo-count">1 / 6</span><button type="button" class="promo-next" aria-label="Next banner">›</button>
+        </div>
+        <div class="dh-promo-progress"><span></span></div>
       </section>
 
       <section class="stats-grid" aria-label="Learning overview">
@@ -151,7 +157,7 @@
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=1"></script>
-<script src="app.js?v=59"></script>
+<script src="app.js?v=60"></script>
 <script src="auth.js?v=14"></script>
 </body>
 </html>
