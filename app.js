@@ -173,24 +173,31 @@ function updateOwnTestTime(){
 }
 function selectedOwnTags(){return [...document.querySelectorAll('input[name="ownTags"]:checked')].map(x=>x.value)}
 function ownQuestionPool(subject,tags,category='All categories'){
- let pool=practiceQs.filter(q=>subject==='All subjects'||q.subject===subject);
- if(category&&category!=='All categories')pool=pool.filter(q=>Array.isArray(q.categories)&&q.categories.includes(category));
+ let pool=practiceQs.filter(q=>subject==='All subjects'||normalizeNursingSubject(q.subject)===subject);
+ if(category&&category!=='All categories')pool=pool.filter(q=>Array.isArray(q.categories)&&q.categories.some(c=>String(c).trim().toLowerCase()===category.trim().toLowerCase()));
  const active=tags.filter(t=>t!=='All Questions');
- if(active.length)pool=pool.filter(q=>Array.isArray(q.tags)&&active.some(t=>q.tags.includes(t)));
+ if(active.length)pool=pool.filter(q=>Array.isArray(q.tags)&&active.some(t=>q.tags.some(tag=>String(tag).toLowerCase()===t.toLowerCase())));
  return pool;
 }
 function updateOwnQuestionAvailability(){
  const el=document.getElementById('ownQuestionAvailability');if(!el)return;
- const subject=document.getElementById('ownSubject')?.value||'All subjects',category=document.getElementById('ownQbCategory')?.value||'All categories',tags=selectedOwnTags(),pool=ownQuestionPool(subject,tags,category);
- el.textContent='Available questions: '+pool.length+' · Selected: '+(document.getElementById('ownQuestionCount')?.value||20);
+ const subject=document.getElementById('ownSubject')?.value||'All subjects',category=document.getElementById('ownQbCategory')?.value||'All categories',tags=selectedOwnTags(),pool=ownQuestionPool(subject,tags,category),count=Number(document.getElementById('ownQuestionCount')?.value||20);
+ el.textContent='Available questions: '+pool.length+' · Selected: '+count+(pool.length<count?' · Selection badlein ya kam MCQs choose karein.':' · Test ready hai.');
 }
-function createOwnTest(e){
- e.preventDefault();const fd=new FormData(e.currentTarget),count=Number(fd.get('count')),hours=Number(fd.get('hours')),minutes=Number(fd.get('minutes')),subject=String(fd.get('subject')||'All subjects'),category=String(fd.get('category')||'All categories'),tags=selectedOwnTags(),level=String(fd.get('level')||'Mixed'),pool=ownQuestionPool(subject,tags,category);
- if(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||minutes<0||minutes>59||hours*60+minutes<1){alert('Test time sahi enter karein.');return}
- if(pool.length<count){alert('Is selection mein abhi '+pool.length+' questions available hain. '+count+' questions ke liye All Questions ya doosra subject/tag choose karein.');return}
- const name=String(fd.get('testName')||'').trim()||'Nursing Practice Test',id='NL-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
- const tests=readOwnTests();tests.unshift({id,name,count,hours,minutes,subject,category,tags,level,createdAt:new Date().toISOString()});
- try{localStorage.setItem(OWN_TESTS_KEY,JSON.stringify(tests));ownTestBuilderPage();alert('Test created successfully! Unique Test ID: '+id)}catch(err){alert('Test save nahi ho saka. Device storage check karein.')}
+async function createOwnTest(e){
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type="submit"]'),status=document.getElementById('ownQuestionAvailability');
+ if(button)button.disabled=true;
+ try{
+  if(!approvedQuestionBankLoaded&&typeof loadApprovedQuestionBank==='function')await loadApprovedQuestionBank();
+  const fd=new FormData(form),count=Number(fd.get('count')),hours=Number(fd.get('hours')),minutes=Number(fd.get('minutes')),subject=String(fd.get('subject')||'All subjects'),category=String(fd.get('category')||'All categories'),tags=selectedOwnTags(),level=String(fd.get('level')||'Mixed'),pool=ownQuestionPool(subject,tags,category);
+  if(!Number.isInteger(count)||count<1){alert('Question count sahi select karein.');return}
+  if(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||minutes<0||minutes>59||hours*60+minutes<1){alert('Test time sahi enter karein.');return}
+  if(pool.length<count){if(status)status.textContent='Is selection mein '+pool.length+' questions available hain, lekin '+count+' select kiye hain. All subjects / All categories / All Questions choose karein.';alert('Is selection mein abhi '+pool.length+' questions available hain. '+count+' questions ke liye subject, category ya tags badlein.');return}
+  const name=String(fd.get('testName')||'').trim()||'Nursing Practice Test',id='NL-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const tests=readOwnTests();tests.unshift({id,name,count,hours,minutes,subject,category,tags,level,createdAt:new Date().toISOString()});
+  localStorage.setItem(OWN_TESTS_KEY,JSON.stringify(tests));ownTestBuilderPage();alert('Test created successfully! Unique Test ID: '+id);
+ }catch(err){if(status)status.textContent='Test create nahi hua: '+(err.message||'Device storage error');alert('Test create nahi hua: '+(err.message||'Device storage check karein.'))}
+ finally{if(button&&document.getElementById('ownTestForm'))button.disabled=false}
 }
 function startOwnTest(id){
  const config=readOwnTests().find(t=>t.id===id);if(!config){alert('Test nahi mila.');return}
@@ -1032,7 +1039,7 @@ function classesPage(){
 function generic(key){const data={exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
 function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='makeown')ownTestBuilderPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='norcet12')norcet12Page();else if(key.startsWith('norcet12-'))norcet12CategoryPage(key.slice(9));else if(key==='pyqtests')testCategoryListPage('pyq');else if(key==='minitests')testCategoryListPage('mini');else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
-document.addEventListener('submit',e=>{if(e.target?.id==='ownTestForm')createOwnTest(e)});
+document.addEventListener('submit',e=>{if(e.target?.id==='ownTestForm'){e.preventDefault();createOwnTest(e)}});
 document.addEventListener('change',e=>{if(e.target?.id==='ownQuestionCount')updateOwnTestTime();if(e.target?.name==='ownTags'||e.target?.id==='ownSubject'||e.target?.id==='ownQbCategory')updateOwnQuestionAvailability()});
 document.addEventListener('click',e=>{const own=e.target.closest('[data-own-attempt]');if(own){e.preventDefault();startOwnTest(own.dataset.ownAttempt);return}});
 document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]){e.preventDefault();go(key)}else if(['start-20','start-50','start-100'].includes(key)){e.preventDefault();startTest(Number(key.split('-')[1]));window.scrollTo(0,0)}else if(key==='start-all'||key==='start-40'){e.preventDefault();startTest(9999);window.scrollTo(0,0)}else if(key==='start-norcet'){e.preventDefault();startTest(20);window.scrollTo(0,0)}else if(key.startsWith('subject-test-')){e.preventDefault();startTest(20,decodeURIComponent(key.slice(13)));window.scrollTo(0,0)}else if(key.startsWith('custom-test-')){e.preventDefault();startCustomTest(key.slice(12));window.scrollTo(0,0)}});
