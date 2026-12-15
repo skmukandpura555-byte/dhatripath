@@ -130,7 +130,7 @@
  async function listQuestionBankUploads(){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const all=[];let start=0;const pageSize=1000;
-  while(true){const {data,error}=await client.from('question_bank').select('id,question_code,course_id,subject,topic,source_file_name,status,created_at').order('created_at',{ascending:false}).range(start,start+pageSize-1);if(error)throw error;const rows=data||[];all.push(...rows);if(rows.length<pageSize)break;start+=pageSize;}
+  while(true){const {data,error}=await client.from('question_bank').select('id,question_code,course_id,subject,topic,source_file_name,status,created_at,question,options,correct_index,rationale').order('created_at',{ascending:false}).range(start,start+pageSize-1);if(error)throw error;const rows=data||[];all.push(...rows);if(rows.length<pageSize)break;start+=pageSize;}
   return all;
  }
  async function saveQuestionBankBatch(records){
