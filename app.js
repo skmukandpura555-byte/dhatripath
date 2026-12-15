@@ -3,7 +3,31 @@ const menuButton=document.getElementById('menuButton');
 const sidebar=document.getElementById('sidebar');
 const moduleView=document.getElementById('moduleView');
 const pageNames={home:'Dashboard',courses:'My courses',classes:'Classes',tests:'Test series',norcet12:'NORCET-12 Test Series', 'norcet12-full-mock':'NORCET-12 Full Mock Tests','norcet12-mini':'NORCET-12 Mini Tests','norcet12-pyq':'NORCET-12 PYQ','norcet12-subject':'NORCET-12 Subject Tests','norcet12-special':'NORCET-12 Special Practice','norcet12-daily':'NORCET-12 Daily Challenge',pyqtests:'PYQ Test List',minitests:'Mini Test List',qbank:'Practice',pyq:'PYQ Exams',practicehub:'Practice Test',livehub:'Live Test',createhub:'Create Your Test',makeown:'Make Your Own Test',mypractice:'My Practice Test',dailyround:'Daily Round Test',dailyquiz:'Daily Quiz Test',assessment:'Subject Assessment Test',custommock:'Custom Mock Test',notes:'Notes & resources',exams:'All exams',updates:'Exam updates',help:'Help & support',about:'About Nursing Learning',settings:'Settings',profile:'My profile',notifications:'Notifications',admin:'Admin panel'};
-const subjects=['All subjects','Nursing Foundation','Anatomy & Physiology','Biochemistry','Nutrition & Dietetics','Psychology','Sociology','Microbiology','Pathology & Genetics','Pharmacology','Medical-Surgical Nursing I','Medical-Surgical Nursing II','Child Health Nursing','Obstetrics & Gynaecology Nursing','Community Health Nursing I','Community Health Nursing II','Mental Health Nursing','Nursing Research & Statistics','Nursing Education','Nursing Administration','Midwifery','Critical Care Nursing','Emergency & Disaster Nursing','Oncology Nursing','Orthopaedic Nursing','Neurological Nursing','Cardiovascular Nursing','Nephrology & Urology Nursing','Geriatric Nursing','Palliative Care Nursing','Forensic Nursing','Nursing Informatics','Infection Prevention & Control','Reproductive & Child Health','Environmental Hygiene','General Nursing'];
+const subjects=['All subjects',...["Anatomy & Physiology","Biochemistry","Nursing Foundation","Medical-Surgical Nursing","Community Health Nursing","Child Health Nursing","Obstetrics & Gynaecological Nursing","Midwifery","Mental Health Nursing","Microbiology","Pharmacology","Nutrition & Dietetics","Pathology & Genetics","Psychology","Sociology","Nursing Administration","Nursing Education","Nursing Research & Statistics","Critical Care & Emergency Nursing","Geriatric Nursing","Forensic Nursing","Nursing Informatics","Infection Prevention & Control","Environmental Hygiene","Other Speciality Nursing"].sort((a,b)=>a.localeCompare(b))];
+const canonicalSubjectSet=new Set(subjects.filter(s=>s!=='All subjects'));
+function normalizeNursingSubject(value){
+ const raw=String(value||'').trim();if(!raw)return 'Other Speciality Nursing';
+ const key=raw.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const aliases={
+  'medical surgical nursing i':'Medical-Surgical Nursing','medical surgical nursing ii':'Medical-Surgical Nursing','adult health nursing':'Medical-Surgical Nursing',
+  'community health nursing i':'Community Health Nursing','community health nursing ii':'Community Health Nursing','public health nursing':'Community Health Nursing',
+  'obstetrics gynaecology nursing':'Obstetrics & Gynaecological Nursing','obstetrics and gynaecology nursing':'Obstetrics & Gynaecological Nursing','obstetrics gynecology nursing':'Obstetrics & Gynaecological Nursing','obstetrics and gynecology nursing':'Obstetrics & Gynaecological Nursing',
+  'reproductive child health':'Child Health Nursing','reproductive and child health':'Child Health Nursing','r c h':'Child Health Nursing',
+  'critical care nursing':'Critical Care & Emergency Nursing','emergency disaster nursing':'Critical Care & Emergency Nursing','emergency nursing':'Critical Care & Emergency Nursing','disaster nursing':'Critical Care & Emergency Nursing',
+  'cardiovascular nursing':'Other Speciality Nursing','cardiac nursing':'Other Speciality Nursing','oncology nursing':'Other Speciality Nursing','orthopaedic nursing':'Other Speciality Nursing','orthopedic nursing':'Other Speciality Nursing','neurological nursing':'Other Speciality Nursing','nephrology urology nursing':'Other Speciality Nursing','nephrology and urology nursing':'Other Speciality Nursing','geriatric nursing':'Geriatric Nursing','palliative care nursing':'Other Speciality Nursing','general nursing':'Other Speciality Nursing','speciality nursing':'Other Speciality Nursing','specialty nursing':'Other Speciality Nursing'
+ };
+ if(aliases[key])return aliases[key];
+ const exact=[...canonicalSubjectSet].find(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()===key);
+ if(exact)return exact;
+ if(/midwifery/.test(key))return 'Midwifery';
+ if(/obstetric|gynaec|gynecol|maternal/.test(key))return 'Obstetrics & Gynaecological Nursing';
+ if(/child|paediatric|pediatric/.test(key))return 'Child Health Nursing';
+ if(/medical surgical|med surg/.test(key))return 'Medical-Surgical Nursing';
+ if(/community health|public health/.test(key))return 'Community Health Nursing';
+ if(/critical care|intensive care|emergency|disaster/.test(key))return 'Critical Care & Emergency Nursing';
+ return 'Other Speciality Nursing';
+}
+window.DHATRI_NORMALIZE_SUBJECT=normalizeNursingSubject;
 const practiceQs=[];
 let testQs=[];
 let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false,testTitle='Nursing Mock Test',testCourseId='';
@@ -109,7 +133,7 @@ function createHubPage(){
 }
 const OWN_TESTS_KEY='nursing-learning-own-tests-v1';
 const ownTestTags=['PYQ','Image Based','Case Based','Clinical Scenario','Drug Calculation','Concept Based','Nursing Procedure','All Questions'];
-const ownTestSubjects=()=>[...new Set([...subjects.filter(s=>s!=='All subjects'),...practiceQs.map(q=>q.subject).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+const ownTestSubjects=()=>subjects.filter(s=>s!=='All subjects');
 function readOwnTests(){try{const x=JSON.parse(localStorage.getItem(OWN_TESTS_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 
 let approvedQuestionBankLoaded=false,approvedQuestionBankLoading=false;
@@ -123,7 +147,7 @@ async function loadApprovedQuestionBank(){
    if(known.has(row.question_code))return;
    const categories=Array.isArray(row.target_categories)?row.target_categories:[];
    const tags=ownTestTags.filter(tag=>tag==='All Questions'||categories.some(c=>String(c).toLowerCase().includes(tag.toLowerCase())));
-   practiceQs.push({subject:row.subject,topic:row.topic||'General',q:row.question,a:row.options||[],correct:Number(row.correct_index),why:row.rationale||'Explanation will be updated by the content team.',tags,categories,questionCode:row.question_code});
+   practiceQs.push({subject:normalizeNursingSubject(row.subject),topic:row.topic||'General',q:row.question,a:row.options||[],correct:Number(row.correct_index),why:row.rationale||'Explanation will be updated by the content team.',tags,categories,questionCode:row.question_code});
    known.add(row.question_code);
   });
   approvedQuestionBankLoaded=true;
@@ -550,7 +574,7 @@ async function admin(){
  }
  const markup='<section class="admin-form-card"><div class="admin-form-heading"><div><span class="module-kicker">STUDY LIBRARY</span><h2 id="resourceFormTitle">Add study material</h2></div><span class="admin-secure">Admin only</span></div><form id="resourceForm" class="admin-resource-form"><input id="resourceId" type="hidden"><label>Course<select id="resourceCourse" required>'+courseOpts+'</select></label><label>Subject<select id="resourceSubject" required>'+opts+'</select></label><label>Topic<input id="resourceTopic" required maxlength="100" placeholder="e.g. Vital signs"></label><label>Resource title<input id="resourceTitle" required maxlength="120" placeholder="e.g. Vital Signs - Quick Revision"></label><label>Description<textarea id="resourceDescription" rows="3" maxlength="500" placeholder="Short description for students"></textarea></label><label>PDF file (max 20 MB)<input id="resourceFile" type="file" accept="application/pdf" required></label><button type="button" class="outline-button" id="useResourcePdfForMcq" disabled>Isi PDF se MCQ test bhi banayein ↓</button><small class="muted">Ek hi PDF se notes upload aur MCQ test dono bana sakte hain.</small><label class="admin-publish-check"><input id="resourcePublished" type="checkbox" checked> Publish for students</label><div id="resourceStatus" class="resource-status" role="status"></div><div class="admin-form-actions"><button type="submit" class="primary-button">Save resource →</button><button type="button" class="outline-button" id="resourceReset">Clear form</button></div></form></section><section class="admin-list-card"><div class="section-heading"><div><span class="module-kicker">CONTENT LIBRARY</span><h2>Uploaded resources</h2></div></div><div id="adminResourceList">Loading...</div></section>';
  shell('CONTENT MANAGEMENT','Admin panel','PDF notes upload karein aur students ke liye publish/manage karein.',markup);
- const testBuilder=document.createElement('section');testBuilder.className='admin-form-card';testBuilder.innerHTML='<span class="module-kicker">TEST BUILDER</span><h2>Create MCQ Test</h2><form id="adminTestForm" class="admin-resource-form"><input id="adminTestId" type="hidden"><label>Course<select id="adminTestCourse" required>'+courseOpts+'</select></label><label>Test title<input id="adminTestTitle" required placeholder="e.g. Nursing Foundation Test"></label><label>Subject<select id="adminTestSubject" required>'+opts+'</select></label><label>Duration (minutes)<input id="adminTestDuration" type="number" min="1" max="180" value="20" required></label><label>Question<input id="newQuestion" required placeholder="Type your question"></label><label>Option A<input id="newOption0" required></label><label>Option B<input id="newOption1" required></label><label>Option C<input id="newOption2" required></label><label>Option D<input id="newOption3" required></label><label>Correct answer<select id="newCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label><label>Explanation<textarea id="newExplanation" rows="2" placeholder="Why is this answer correct?"></textarea></label><button type="button" id="addNewQuestion" class="outline-button">Add question to test</button><div id="newQuestionStatus" class="resource-status">0 questions added</div><div id="newQuestionList"></div><label class="admin-publish-check"><input id="adminTestPublished" type="checkbox" checked> Publish for students</label><div id="adminTestStatus" class="resource-status"></div><button class="primary-button" type="submit">Save test →</button></form><h2>Created tests</h2><div id="adminTestList">Loading...</div>';
+ const testBuilder=document.createElement('section');testBuilder.className='admin-form-card';testBuilder.innerHTML='<span class="module-kicker">TEST BUILDER</span><h2>Create MCQ Test</h2><form id="adminTestForm" class="admin-resource-form"><input id="adminTestId" type="hidden"><label>Course<select id="adminTestCourse" required>'+courseOpts+'</select></label><label>Test title<input id="adminTestTitle" required placeholder="e.g. Nursing Foundation Test"></label><label>Subject<select id="adminTestSubject" required>'+opts+'</select></label><label>Duration (minutes)<input id="adminTestDuration" type="number" min="1" max="600" value="20" required></label><label>Question<input id="newQuestion" required placeholder="Type your question"></label><label>Option A<input id="newOption0" required></label><label>Option B<input id="newOption1" required></label><label>Option C<input id="newOption2" required></label><label>Option D<input id="newOption3" required></label><label>Correct answer<select id="newCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label><label>Explanation<textarea id="newExplanation" rows="2" placeholder="Why is this answer correct?"></textarea></label><button type="button" id="addNewQuestion" class="outline-button">Add question to test</button><div id="newQuestionStatus" class="resource-status">0 questions added</div><div id="newQuestionList"></div><label class="admin-publish-check"><input id="adminTestPublished" type="checkbox" checked> Publish for students</label><div id="adminTestStatus" class="resource-status"></div><button class="primary-button" type="submit">Save test →</button></form><h2>Created tests</h2><div id="adminTestList">Loading...</div>';
  moduleView.appendChild(testBuilder);
 
  const paidAdmin=document.createElement('section');paidAdmin.className='admin-form-card';paidAdmin.innerHTML='<span class="module-kicker">PAID COURSES</span><h2>Course pricing & UPI settings</h2><p class="muted">Har course ka price, access validity aur UPI details yahan set karein.</p><form id="paidCourseForm" class="admin-resource-form"><label>Course<select id="paidCourseId"><option value="norcet12">NORCET 12 Test Series</option><option value="norcet13">NORCET 13 Test Series</option><option value="lmr">LMR Course</option><option value="plan-c-platinum">Plan C Platinum</option></select></label><label>Price (₹)<input id="paidCoursePrice" type="number" min="1" step="1" required placeholder="e.g. 499"></label><label>Validity (days)<input id="paidCourseDays" type="number" min="1" max="3650" required value="90"></label><label>UPI ID<input id="paidCourseUpi" required placeholder="yourname@upi"></label><label>QR image URL<input id="paidCourseQr" type="url" placeholder="Optional public image URL"></label><label>Referral discount (%)<input id="paidCourseReferralDiscount" type="number" min="0" max="90" value="0"></label><label>Limited-time offer price (₹)<input id="paidCourseOfferPrice" type="number" min="1" step="1" placeholder="Optional"></label><label>Offer starts (date/time)<input id="paidCourseOfferStart" type="datetime-local"></label><label>Offer ends (date/time)<input id="paidCourseOfferEnd" type="datetime-local"></label><label class="admin-publish-check"><input id="paidCourseDemo" type="checkbox"> Enable free demo</label><label>Demo validity (days)<input id="paidCourseDemoDays" type="number" min="1" max="30" value="3"></label><label class="admin-publish-check"><input id="paidCourseActive" type="checkbox" checked> Course available for purchase</label><div id="paidCourseStatus" class="resource-status"></div><button class="primary-button" type="submit">Save course pricing →</button></form><div id="paidCourseRows">Loading course settings...</div><h2 style="margin-top:24px">Payment requests</h2><div id="paidOrderRows">Loading payment requests...</div>';
@@ -581,7 +605,7 @@ async function admin(){
 
  const tf=document.getElementById('adminTestForm'),pendingQuestions=[];
  const drawQuestionList=()=>{document.getElementById('newQuestionStatus').textContent=pendingQuestions.length+' questions added';document.getElementById('newQuestionList').innerHTML=pendingQuestions.map((q,i)=>'<div class="admin-resource-row"><b>Q'+(i+1)+'. '+escapeHistoryText(q.question)+'</b><button type="button" class="text-button" data-remove-new-question="'+i+'">Remove</button></div>').join('')};
- document.getElementById('addNewQuestion').onclick=()=>{const question=document.getElementById('newQuestion').value.trim(),options=[0,1,2,3].map(i=>document.getElementById('newOption'+i).value.trim());if(!question||options.some(v=>!v)){document.getElementById('adminTestStatus').textContent='Question aur chaaro options bharna zaroori hai.';return}if(pendingQuestions.length>=100){document.getElementById('adminTestStatus').textContent='Maximum 100 questions allowed.';return}pendingQuestions.push({question,options,correct:Number(document.getElementById('newCorrect').value),explanation:document.getElementById('newExplanation').value.trim()});['newQuestion','newOption0','newOption1','newOption2','newOption3','newExplanation'].forEach(id=>document.getElementById(id).value='');drawQuestionList();document.getElementById('adminTestStatus').textContent='Question add ho gaya.'};
+ document.getElementById('addNewQuestion').onclick=()=>{const question=document.getElementById('newQuestion').value.trim(),options=[0,1,2,3].map(i=>document.getElementById('newOption'+i).value.trim());if(!question||options.some(v=>!v)){document.getElementById('adminTestStatus').textContent='Question aur chaaro options bharna zaroori hai.';return}if(pendingQuestions.length>=500){document.getElementById('adminTestStatus').textContent='Ek test mein maximum 500 MCQs add kar sakte hain. Zyada MCQs ke liye PDF Batch Test use karein.';return}pendingQuestions.push({question,options,correct:Number(document.getElementById('newCorrect').value),explanation:document.getElementById('newExplanation').value.trim()});['newQuestion','newOption0','newOption1','newOption2','newOption3','newExplanation'].forEach(id=>document.getElementById(id).value='');drawQuestionList();document.getElementById('adminTestStatus').textContent='Question add ho gaya.'};
  document.getElementById('newQuestionList').onclick=e=>{const btn=e.target.closest('[data-remove-new-question]');if(btn){pendingQuestions.splice(Number(btn.dataset.removeNewQuestion),1);drawQuestionList()}};
  tf.onsubmit=async e=>{e.preventDefault();const status=document.getElementById('adminTestStatus'),btn=tf.querySelector('[type=submit]');if(!pendingQuestions.length){status.textContent='Pehle kam se kam ek question add karein.';return}btn.disabled=true;try{await window.DHATRI_AUTH.saveAdminTest({id:document.getElementById('adminTestId').value||undefined,course_id:document.getElementById('adminTestCourse').value,title:document.getElementById('adminTestTitle').value.trim(),subject:document.getElementById('adminTestSubject').value,duration_minutes:Number(document.getElementById('adminTestDuration').value),questions:pendingQuestions.slice(),is_published:document.getElementById('adminTestPublished').checked});tf.reset();document.getElementById('adminTestId').value='';pendingQuestions.length=0;document.getElementById('adminTestDuration').value=20;tf.querySelector('[type=submit]').textContent='Save test →';drawQuestionList();status.textContent='Test successfully saved.';await drawAdminTests();refreshAdminInsights()}catch(err){status.textContent=err.message}finally{btn.disabled=false}};
  drawQuestionList();
@@ -801,17 +825,17 @@ async function admin(){
  document.getElementById('createPdfBatchTests').onclick=async()=>{
   const button=document.getElementById('createPdfBatchTests'),status=document.getElementById('pdfBatchStatus');
   if(!pdfQuestions.length){status.textContent='Pehle PDF upload karke MCQs extract karein.';return}
-  const choice=document.getElementById('pdfTestSize').value,size=choice==='all'?pdfQuestions.length:Number(choice);
-  if(!size||pdfQuestions.length<size){status.textContent='Selected '+size+' MCQs ka test banane ke liye PDF mein itne MCQs nahi hain.';return}
-  if(pdfQuestions.some(q=>q.correct<0)){status.textContent='Pehle sabhi extracted MCQs ke correct answers verify karein.';return}
-  const batches=[];for(let i=0;i+size<=pdfQuestions.length;i+=size)batches.push(pdfQuestions.slice(i,i+size));
-  if(!batches.length){status.textContent='Selected count ke hisaab se complete batch nahi bana.';return}
-  const remainder=pdfQuestions.length-(batches.length*size);
+  const choice=document.getElementById('pdfTestSize').value,requested=choice==='all'?pdfQuestions.length:Number(choice);
+  if(!requested||pdfQuestions.length<requested){status.textContent='Selected '+requested+' MCQs ka test banane ke liye PDF mein itne MCQs nahi hain.';return}
+  if(pdfQuestions.some(q=>q.correct<0)){status.textContent='Pehle sabhi selected MCQs ke correct answers verify karein.';return}
+  const selected=pdfQuestions.slice(0,requested),batchSize=choice==='all'?500:requested,batches=[];
+  for(let i=0;i<selected.length;i+=batchSize)batches.push(selected.slice(i,i+batchSize));
   const category=document.getElementById('pdfTestCategory').value;
   const prefix=({subject:'Subject Test','full-mock':'Full Mock Test',mini:'Mini Test',pyq:'PYQ Test',special:'Special Practice',daily:'Daily Challenge'})[category]||'Subject Test';
-  const course=document.getElementById('pdfTestCourse').value,subject=document.getElementById('pdfTestSubject').value;
+  const course=document.getElementById('pdfTestCourse').value,subject=normalizeNursingSubject(document.getElementById('pdfTestSubject').value);
   const base=(document.getElementById('pdfTestTitle').value.trim()||subject+' Practice').replace(/\s+/g,' ');
-  if(!confirm(batches.length+' '+prefix+' create honge, har ek mein '+size+' MCQs. Continue?'))return;
+  const suffix=batches.length>1?' (maximum 500 MCQs per test)':'';
+  if(!confirm(batches.length+' '+prefix+' create honge, har ek mein maximum '+batchSize+' MCQs'+suffix+'. Continue?'))return;
   button.disabled=true;let made=0;status.textContent='Tests create ho rahe hain...';
   try{
    for(let i=0;i<batches.length;i++){
@@ -819,9 +843,10 @@ async function admin(){
     await window.DHATRI_AUTH.saveAdminTest({course_id:course,title,subject,duration_minutes:+document.getElementById('pdfTestDuration').value,questions:batches[i].map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation||''})),is_published:document.getElementById('pdfTestPublished').checked});
     made++;status.textContent=made+'/'+batches.length+' tests saved...';
    }
-   status.textContent='Done: '+made+' tests create hue ('+size+' MCQs each). '+remainder+' extra MCQs bach gaye; unse alag count ka test bana sakte hain.';
+   const used=batches.reduce((n,b)=>n+b.length,0),remainder=pdfQuestions.length-used;
+   status.textContent='Done: '+made+' tests create hue ('+used+' MCQs saved). '+remainder+' MCQs select nahi hue / extra bach gaye.';
    await drawAdminTests();refreshAdminInsights();
-  }catch(err){status.textContent=made+' tests save hue. Error: '+err.message;await drawAdminTests()}
+  }catch(err){status.textContent=made+' tests save hue; baaki mein error: '+(err.message||'Unknown error');await drawAdminTests()}
   finally{button.disabled=false}
  };
  document.getElementById('savePdfToQuestionBank').onclick=async()=>{
@@ -839,13 +864,25 @@ async function admin(){
   e.preventDefault();const status=document.getElementById('pdfTestStatus'),btn=pdfForm.querySelector('[type=submit]');
   if(!pdfQuestions.length){status.textContent='Pehle PDF read karein.';return}
   const choice=document.getElementById('pdfTestSize').value,limit=choice==='all'?pdfQuestions.length:Number(choice);
-  if(pdfQuestions.length<limit){status.textContent='Is PDF mein sirf '+pdfQuestions.length+' MCQ mile. '+limit+' MCQ ka test nahi ban sakta; available count chunein.';return}
+  if(!limit||pdfQuestions.length<limit){status.textContent='Selected MCQ count ke liye PDF mein questions kam hain.';return}
   const selected=pdfQuestions.slice(0,limit);
-  if(selected.some(q=>q.correct<0)){status.textContent='Selected '+limit+' questions mein har correct answer set karein. Answer key na mile to manually select karein.';return}
-  btn.disabled=true;try{
-   const category=document.getElementById('pdfTestCategory').value,categoryPrefix=({subject:'Subject Test','full-mock':'Full Mock Test',mini:'Mini Test',pyq:'PYQ Test',special:'Special Practice',daily:'Daily Challenge'})[category]||'Subject Test';const rawTitle=document.getElementById('pdfTestTitle').value.trim();const finalTitle=rawTitle.toLowerCase().startsWith(categoryPrefix.toLowerCase())?rawTitle:categoryPrefix+' - '+rawTitle;await window.DHATRI_AUTH.saveAdminTest({course_id:document.getElementById('pdfTestCourse').value,title:finalTitle,subject:document.getElementById('pdfTestSubject').value,duration_minutes:+document.getElementById('pdfTestDuration').value,questions:selected.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation||''})),is_published:document.getElementById('pdfTestPublished').checked});
-   pdfForm.reset();pdfQuestions.length=0;document.getElementById('pdfQuestionReview').innerHTML='<p class="pdf-help">Abhi questions load nahi hue hain.</p>';document.getElementById('pdfFileInfo').textContent='Abhi koi PDF select nahi hai.';document.getElementById('pdfExtractCount').textContent='0 MCQs found';document.getElementById('pdfExtractStats').innerHTML='<span>📘 PDF se questions extract karein</span>';document.getElementById('pdfImportStatus').textContent='';document.getElementById('pdfTestSize').disabled=true;document.getElementById('pdfTestDuration').value=20;status.textContent=limit+' MCQ ka test save ho gaya.';await drawAdminTests();refreshAdminInsights()
-  }catch(err){status.textContent=err.message}finally{btn.disabled=false}
+  if(selected.some(q=>q.correct<0)){status.textContent='Selected questions mein har correct answer verify/select karein.';return}
+  const category=document.getElementById('pdfTestCategory').value,categoryPrefix=({subject:'Subject Test','full-mock':'Full Mock Test',mini:'Mini Test',pyq:'PYQ Test',special:'Special Practice',daily:'Daily Challenge'})[category]||'Subject Test';
+  const rawTitle=document.getElementById('pdfTestTitle').value.trim()||'Nursing Practice';
+  const baseTitle=rawTitle.toLowerCase().startsWith(categoryPrefix.toLowerCase())?rawTitle:categoryPrefix+' - '+rawTitle;
+  const batches=[];for(let i=0;i<selected.length;i+=500)batches.push(selected.slice(i,i+500));
+  btn.disabled=true;let made=0;
+  try{
+   for(let i=0;i<batches.length;i++){
+    const title=batches.length>1?baseTitle+' '+String(i+1).padStart(2,'0'):baseTitle;
+    await window.DHATRI_AUTH.saveAdminTest({course_id:document.getElementById('pdfTestCourse').value,title,subject:normalizeNursingSubject(document.getElementById('pdfTestSubject').value),duration_minutes:+document.getElementById('pdfTestDuration').value,questions:batches[i].map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation||''})),is_published:document.getElementById('pdfTestPublished').checked});
+    made++;status.textContent=made+'/'+batches.length+' test save ho gaye...';
+   }
+   const total=selected.length;pdfForm.reset();pdfQuestions.length=0;document.getElementById('pdfQuestionReview').innerHTML='<p class="pdf-help">Abhi questions load nahi hue hain.</p>';document.getElementById('pdfFileInfo').textContent='Abhi koi PDF select nahi hai.';document.getElementById('pdfExtractCount').textContent='0 MCQs found';document.getElementById('pdfExtractStats').innerHTML='<span>📘 PDF se questions extract karein</span>';document.getElementById('pdfImportStatus').textContent='';document.getElementById('pdfTestSize').disabled=true;document.getElementById('pdfTestDuration').value=20;
+   status.textContent=total+' MCQs se '+made+' test(s) successfully create hue. '+(document.getElementById('pdfTestPublished')?.checked?'':'Draft status mein save hue.');
+   await drawAdminTests();refreshAdminInsights()
+  }catch(err){status.textContent=made+' test(s) save hue; baaki create nahi hue: '+(err.message||'Unknown error');await drawAdminTests()}
+  finally{btn.disabled=false}
  };
  document.getElementById('autoCreateMiniTests').onclick=async()=>{
   const button=document.getElementById('autoCreateMiniTests'),status=document.getElementById('autoMiniTestStatus');
@@ -888,7 +925,7 @@ async function admin(){
  function drawMcqLibrary(filter=''){
    const box=document.getElementById('mcqUploadSummary'),stats=document.getElementById('mcqLibStats');if(!box)return;
    const query=filter.trim().toLowerCase(),subjectMap=new Map();
-   mcqLibraryRows.forEach(q=>{const subject=q.subject||'Other Subjects';if(!subjectMap.has(subject))subjectMap.set(subject,[]);subjectMap.get(subject).push(q)});
+   mcqLibraryRows.forEach(q=>{const subject=normalizeNursingSubject(q.subject);if(!subjectMap.has(subject))subjectMap.set(subject,[]);subjectMap.get(subject).push(q)});
    const folders=[...subjectMap.entries()].map(([subject,items])=>({subject,items,tests:(()=>{const m=new Map();items.forEach(q=>{const name=q.source_file_name||q.topic||'General MCQ Test';if(!m.has(name))m.set(name,[]);m.get(name).push(q)});return [...m.entries()].map(([name,qs])=>({name,qs}))})()})).filter(f=>!query||f.subject.toLowerCase().includes(query)||f.tests.some(t=>t.name.toLowerCase().includes(query)||t.qs.some(q=>(q.question||'').toLowerCase().includes(query))));
    const total=mcqLibraryRows.length,testCount=folders.reduce((n,f)=>n+f.tests.length,0);
    stats.innerHTML='<span style="background:#fff;border:1px solid #dbe5f5;border-radius:11px;padding:8px 12px;font-size:13px">📁 <b>'+folders.length+'</b> Subjects</span><span style="background:#fff;border:1px solid #dbe5f5;border-radius:11px;padding:8px 12px;font-size:13px">📝 <b>'+testCount+'</b> Folders</span><span style="background:#fff;border:1px solid #dbe5f5;border-radius:11px;padding:8px 12px;font-size:13px">❓ <b>'+total+'</b> MCQs</span>';
