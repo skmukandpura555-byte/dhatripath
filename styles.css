@@ -981,3 +981,22 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .badge-primary,.status-active,.pill-active{background:#ffe5e8!important;color:#a91f30!important}
 .admin-card button,.admin-wrap button{background:#c62838!important;color:#fff!important}
 .admin-card .course-item button{background:#fff0f1!important;color:#a91f30!important}
+
+
+/* Auto-rotating nursing photo banner */
+.hero-photo-slider{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;min-height:260px;background:#4a101b}
+.hero-photo-slider:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(45,8,15,.04) 15%,rgba(45,8,15,.15) 45%,rgba(45,8,15,.78) 100%)}
+.hero-photo-slider .hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:dhPhotoFade 18s infinite}
+.hero-photo-slider .hero-slide-one{animation-delay:0s}
+.hero-photo-slider .hero-slide-two{animation-delay:6s}
+.hero-photo-slider .hero-slide-three{animation-delay:12s}
+@keyframes dhPhotoFade{0%,30%{opacity:1}36%,96%{opacity:0}100%{opacity:1}}
+.hero-photo-caption{position:absolute;z-index:2;right:22px;bottom:35px;max-width:205px;color:#fff;display:flex;flex-direction:column;gap:7px;text-align:right;text-shadow:0 2px 12px #321018}
+.hero-photo-caption>span{font-size:27px;color:#ffd7dc}
+.hero-photo-caption b{font-size:19px}.hero-photo-caption small{font-size:11px;line-height:1.5;color:#ffe9eb}
+.hero-slide-dots{position:absolute;z-index:3;right:25px;bottom:17px;display:flex;gap:5px}
+.hero-slide-dots i{width:6px;height:6px;border-radius:50%;background:#ffffff70;animation:dhDot 18s infinite}
+.hero-slide-dots i:nth-child(2){animation-delay:6s}.hero-slide-dots i:nth-child(3){animation-delay:12s}
+@keyframes dhDot{0%,30%{background:#fff;transform:scale(1.25)}36%,96%{background:#ffffff70;transform:scale(1)}100%{background:#fff;transform:scale(1.25)}}
+@media(max-width:760px){.hero-photo-slider{min-height:190px;border-radius:16px}.hero-photo-caption{right:15px;bottom:30px;max-width:165px}.hero-photo-caption b{font-size:16px}.hero-photo-caption small{font-size:10px}.hero-slide-dots{right:18px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){.hero-photo-slider .hero-slide,.hero-slide-dots i{animation:none}.hero-photo-slider .hero-slide-one{opacity:1}.hero-photo-slider .hero-slide-two,.hero-photo-slider .hero-slide-three{opacity:0}}
