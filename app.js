@@ -323,10 +323,10 @@ function tests(){
  </div></section>
  <section class="simple-test-section"><div class="simple-test-heading"><h2>Subject-wise practice</h2><p>Apne weak subject ki practice karein</p></div><div class="simple-subject-list">${subjectCards}</div></section>
  <section class="simple-test-section"><div class="simple-test-heading"><h2>Uploaded Subject Tests</h2><p>Har subject ke uploaded tests alag folder mein.</p></div><div id="publishedSubjectTests" class="simple-published-list"><p>Subject tests load ho rahe hain...</p></div></section>
- <section class="simple-test-section" id="published-tests"><div class="simple-test-heading"><h2>Published tests</h2><p>Admin ke dwara add kiye gaye tests</p></div><div id="publishedAdminTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>
+
  <section class="simple-test-section"><div class="simple-test-heading"><h2>My test performance</h2><p>Apne previous results dekhein</p></div>${testHistoryMarkup()}<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>`;
  shell('TEST SERIES','Test Series','Apni taiyari ko regular practice se improve karein.',body);
- loadCloudTestHistory();loadPublishedAdminTests();loadPublishedSubjectTests();
+ loadCloudTestHistory();loadPublishedSubjectTests();
 }
 
 
