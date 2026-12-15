@@ -296,66 +296,29 @@ function tests(){
 
 function norcet12CategoryPage(kind){
  const data={
- 'full-mock':{title:'Full Mock Tests',meta:'30 planned tests · 100 MCQ each',groups:[
-  ['Basic Level · Test 01–10','10 tests','100 MCQ · 120 minutes'],
-  ['Moderate Level · Test 11–20','10 tests','100 MCQ · 120 minutes'],
-  ['Advanced Level · Test 21–30','10 tests','100 MCQ · 120 minutes']
- ]},
- mini:{title:'Mini Tests',meta:'Published tests · Actual MCQ count and duration shown below',groups:[]},
- pyq:{title:'Previous Year Questions',meta:'15 planned PYQ sets',groups:[
-  ['NORCET Previous Year Papers','5 sets','Year-wise paper with answer explanations'],
-  ['AIIMS Nursing Officer PYQ','5 sets','Recall-based and available PYQ'],
-  ['Memory-based Questions','5 sets','Clearly labelled memory-based practice']
- ]},
- subject:{title:'Subject-wise Tests',meta:'Subject and topic-wise practice',groups:[
-  ['Nursing Foundation','5 tests','Fundamentals, procedures, vital signs, infection control'],
-  ['Medical-Surgical Nursing','10 tests','System-wise medical and surgical nursing'],
-  ['Child Health Nursing','5 tests','Growth, development, newborn and paediatric care'],
-  ['Midwifery & OBG Nursing','5 tests','Antenatal, intranatal, postnatal and gynaecology'],
-  ['Community Health Nursing','5 tests','National programmes, epidemiology and PHC'],
-  ['Pharmacology','5 tests','Drug classes, actions, adverse effects and calculations'],
-  ['Mental Health Nursing','5 tests','Psychiatric disorders and therapeutic communication'],
-  ['Anatomy & Physiology','5 tests','System-wise anatomy and physiology'],
-  ['Nursing Research & Education','3 tests','Research methods, statistics and teaching']
- ]},
- special:{title:'Special Practice',meta:'Clinical and application-based practice',groups:[
-  ['Case Study Questions','5 sets','Patient-based clinical cases'],
-  ['Clinical Scenario Tests','5 sets','Nursing action and decision-making'],
-  ['Drug Calculation Tests','3 sets','Dosage, IV flow rate and conversions'],
-  ['ECG & Lab Values','3 sets','ECG basics and laboratory interpretation'],
-  ['Emergency & Critical Care','5 sets','Emergency priorities and critical care'],
-  ['Priority Nursing Questions','5 sets','First action, delegation and safety'],
-  ['Image-based MCQ','3 sets','Clinical images, charts and equipment']
- ]},
- daily:{title:'Daily Challenge',meta:'Daily and weekly practice plans',groups:[
-  ['Daily 20 MCQ Challenge','Daily','20 mixed MCQ · Quick revision'],
-  ['Daily 50 MCQ Challenge','Daily','50 mixed MCQ · Timed practice'],
-  ['7-Day Revision Challenge','7 days','Daily subject rotation'],
-  ['15-Day Revision Challenge','15 days','Structured revision plan'],
-  ['30-Day NORCET Challenge','30 days','Daily practice and progress tracking']
- ]}
+ 'full-mock':{title:'Full Mock Tests',meta:'Published test count · Test details are visible before unlocking'},
+ mini:{title:'Mini Tests',meta:'Published test count · Actual MCQ count and duration shown below'},
+ pyq:{title:'Previous Year Questions',meta:'Published PYQ sets · Open the folder to view available papers'},
+ subject:{title:'Subject-wise Tests',meta:'Published subject tests · Open the folder to view available tests'},
+ special:{title:'Special Practice',meta:'Published clinical and application-based tests'},
+ daily:{title:'Daily Challenge',meta:'Published daily and weekly practice tests'}
  }[kind];
  if(!data){norcet12Page();return}
- const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>Published subject tests</h2><p>Sirf admin ke publish kiye hue actual tests dikhaye gaye hain. Har test apne subject ke andar hai.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
+ const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>Available tests</h2><p>Folder sabhi students dekh sakte hain. Har test alag se lock rahega jab tak course unlock na ho.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
  practiceSubpage('NORCET-12 TEST SERIES',data.title,data.meta,body,'norcet12');
  const el=document.getElementById('norcet12CategoryPublished');if(!el)return;
  (async()=>{
   const api=window.DHATRI_AUTH;
   const signedIn=!!api?.getUser?.();
-  const admin=signedIn&&await api.isAdmin();
-  const paid=admin|| (signedIn&&await api.hasCourseAccess('norcet12'));
-  if(!paid){
-   el.innerHTML='<div class="module-notice"><b>🔒 Ye tests paid members ke liye hain</b><p>NORCET 12 Test Series purchase karne ke baad is category ke published tests unlock ho jayenge.</p><button type="button" class="primary-button" id="norcet12UnlockBuy">Buy NORCET 12 →</button></div>';
-   document.getElementById('norcet12UnlockBuy')?.addEventListener('click',()=>courses());
-   return;
-  }
+  const admin=!!(signedIn&&await api.isAdmin());
+  const paid=admin||(signedIn&&await api.hasCourseAccess('norcet12'));
   const rows=await api.listAdminTests(false);
   if(!document.getElementById('norcet12CategoryPublished'))return;
   const rx=kind==='full-mock'?/(full mock|grand test|mock test)/i:kind==='mini'?/(mini test|rapid revision|daily practice|quick test|concept test)/i:kind==='pyq'?/(pyq|previous year|past year|memory based)/i:kind==='subject'?/(subject test|nursing foundation test|medical surgical test|child health test|midwifery test|obg test|community health test|pharmacology test|mental health test|anatomy test|research test|education test)/i:kind==='special'?/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i:/(daily challenge|revision challenge)/i;
   const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||''))).sort((a,b)=>String(a.subject||'').localeCompare(String(b.subject||''),'en',{sensitivity:'base'})||String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
-  if(!found.length){el.innerHTML='<div class="module-notice"><b>Abhi koi published subject test nahi hai.</b><p>Admin Panel se verified MCQs ka test publish karte hi yahan dikhega.</p></div>';return}
+  if(!found.length){el.innerHTML='<div class="module-notice"><b>Is folder mein abhi 0 published tests hain.</b><p>Admin Panel se test publish hote hi yahan count aur test list automatically update ho jayegi.</p></div>';return}
   const bySubject=new Map();found.forEach(t=>{const sub=t.subject||'General Nursing';if(!bySubject.has(sub))bySubject.set(sub,[]);bySubject.get(sub).push(t)});
-  el.innerHTML=[...bySubject.entries()].map(([sub,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(sub)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join('')+'</section>').join('');
+  el.innerHTML='<div class="module-notice"><b>'+found.length+' tests available in this folder</b><p>'+(paid?'Admin / paid access active hai. Aap tests start kar sakte hain.':'Folder aur test details visible hain; individual tests 🔒 locked hain. Course purchase ke baad unlock honge.')+'</p></div>'+[...bySubject.entries()].map(([sub,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(sub)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div>'+(paid?'<a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a>':'<a class="outline-button" href="#norcet12">🔒 Locked · Unlock course</a>')+'</article>').join('')+'</section>').join('');
  })().catch(e=>{if(el)el.textContent='Tests load nahi ho paaye: '+e.message});
 }
 function norcet12Page(){
@@ -488,9 +451,9 @@ async function courseDetails(id,catalog,inline=false){
  document.getElementById('courseBack').onclick=()=>{if(inline){const target=document.getElementById('dashboardN12Panel');if(target){target.hidden=true;target.innerHTML='';}}else courses();};
  try{
   const api=window.DHATRI_AUTH,adminUser=!!(api?.getUser?.()&&await api.isAdmin());
-  if(!adminUser||id==='norcet12'){
+  if(!adminUser){
    const products=await api.listCourseProducts(false),product=products.find(p=>p.course_id===id);
-   const hasAccess=adminUser&&id==='norcet12'?false:await api.hasCourseAccess(id);
+   const hasAccess=await api.hasCourseAccess(id);
    if(!hasAccess){
     let pending=[];if(api.getUser?.())pending=(await api.listCourseOrders(false)).filter(o=>o.course_id===id&&o.status==='pending');
     const activeOffer=!!(product?.offer_price&&(!product.offer_starts_at||new Date(product.offer_starts_at)<=new Date())&&(!product.offer_ends_at||new Date(product.offer_ends_at)>new Date()));
@@ -521,7 +484,7 @@ async function courseDetails(id,catalog,inline=false){
    ['Special Practice','Case study, clinical scenario aur calculations','norcet12-special'],
    ['Daily Challenge','Daily aur weekly practice','norcet12-daily']
   ]:[];
-  const categoryHtml=categoryRows.length?'<h3>Test Series Content</h3><div class="course-detail-category-list">'+categoryRows.map((x,i)=>'<a class="test-category-card course-detail-category-card" href="#'+x[2]+'"><span class="course-category-number">'+(i+1)+'</span><span class="test-category-logo">'+['🏆','⚡','📚','🩺','🎯','📅'][i]+'</span><span class="course-category-copy"><b>'+x[0]+'</b><small>'+x[1]+'</small></span><span class="course-category-arrow">›</span></a>').join('')+'</div>':'';
+  const categoryKinds=['full-mock','mini','pyq','subject','special','daily'];const categoryRx=[/(full mock|grand test|mock test)/i,/(mini test|rapid revision|daily practice|quick test|concept test)/i,/(pyq|previous year|past year|memory based)/i,/(subject test|nursing foundation test|medical surgical test|child health test|midwifery test|obg test|community health test|pharmacology test|mental health test|anatomy test|research test|education test)/i,/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i,/(daily challenge|revision challenge)/i];const categoryHtml=categoryRows.length?'<h3>Test Series Content</h3><div class="course-detail-category-list">'+categoryRows.map((x,i)=>{const count=courseTests.filter(t=>categoryRx[i].test(String(t.title||''))).length;return '<a class="test-category-card course-detail-category-card" href="#'+x[2]+'"><span class="course-category-number">'+(i+1)+'</span><span class="test-category-logo">'+['🏆','⚡','📚','🩺','🎯','📅'][i]+'</span><span class="course-category-copy"><b>'+x[0]+'</b><small>'+x[1]+' · '+count+' published tests</small></span><span class="course-category-arrow">›</span></a>'}).join('')+'</div>':'';
   const pdfHtml=pdfs.length?pdfs.map(r=>'<a class="admin-resource-row" href="'+escapeHistoryText(r.file_url||'#')+'" target="_blank" rel="noopener"><div><b>'+escapeHistoryText(r.title)+'</b><small>'+escapeHistoryText(r.subject||'')+' · '+escapeHistoryText(r.topic||'')+'</small></div></a>').join(''):'<p class="course-empty-note">Abhi koi PDF content publish nahi hua.</p>';
   const target=document.getElementById('courseLiveContent');
   if(target)target.innerHTML=categoryHtml+'<h3>Study Material</h3><div class="simple-published-list">'+pdfHtml+'</div>';
