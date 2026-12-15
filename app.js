@@ -43,7 +43,7 @@ async function loadDashboardCourseCatalog(){
  }catch(error){target.innerHTML='<div class="module-notice"><b>Course prices load nahi hue.</b><p>'+escapeHistoryText(error.message||'Please refresh and try again.')+'</p></div>'}
 }
 function home(){
- shell('MY LEARNING','My Courses','Apne nursing courses, price aur available offers yahan dekhein.','<div id="dashboardCourseCatalog"><div class="module-notice">Courses load ho rahe hain...</div></div>');
+ moduleView.innerHTML='<div class="dashboard-course-only"><div id="dashboardCourseCatalog"><div class="module-notice">Courses load ho rahe hain...</div></div></div>';
  loadDashboardCourseCatalog();
 }
 window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
