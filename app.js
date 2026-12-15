@@ -522,6 +522,36 @@ async function admin(){
   }catch(err){status.textContent=err.message}finally{save.disabled=false}
  };
  try{await draw()}catch(e){document.getElementById('adminResourceList').textContent=e.message}
+
+ // Professional admin accordion: keep every existing control and its handlers intact.
+ const adminCards=[...moduleView.children].filter(el=>!el.classList.contains('module-hero'));
+ const adminGroups=[
+  {match:el=>el.querySelector('#resourceForm'),title:'PDF notes upload',desc:'Naya study material upload aur publish karein.',icon:'↑'},
+  {match:el=>el.querySelector('#adminResourceList'),title:'Uploaded resources',desc:'PDF library manage, edit, publish ya delete karein.',icon:'▤'},
+  {match:el=>el.querySelector('#adminTestForm'),title:'MCQ test builder',desc:'Manual questions add karke test banayein.',icon:'☷'},
+  {match:el=>el.querySelector('#paidCourseForm'),title:'Course pricing & payment requests',desc:'Price, validity, UPI, demo, offers aur student payments.',icon:'₹'},
+  {match:el=>el.querySelector('#courseCouponForm'),title:'Coupons & referral offers',desc:'Discount codes, referral aur purchase reports.',icon:'％'},
+  {match:el=>el.querySelector('#pdfMcqForm'),title:'PDF se MCQ test banayein',desc:'PDF import karke 20, 50, 100 ya all MCQ ka test banayein.',icon:'⇧'},
+  {match:el=>el.id==='adminInsights',title:'Admin analytics & student report',desc:'Resources, tests aur student performance overview.',icon:'▥'}
+ ];
+ const adminMenu=document.createElement('section');adminMenu.className='admin-control-list';
+ adminMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">CONTROL CENTRE</span><h2>Admin controls</h2><p>Jis control ki zaroorat ho, us par click karke section kholein.</p></div>';
+ for(const group of adminGroups){
+  const card=adminCards.find(group.match);if(!card)continue;
+  const item=document.createElement('section');item.className='admin-accordion-item';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='admin-accordion-trigger';trigger.setAttribute('aria-expanded','false');
+  trigger.innerHTML='<span class="admin-accordion-icon">'+group.icon+'</span><span class="admin-accordion-copy"><b>'+group.title+'</b><small>'+group.desc+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">›</span>';
+  const panel=document.createElement('div');panel.className='admin-accordion-panel';panel.hidden=true;
+  item.append(trigger,panel);panel.appendChild(card);adminMenu.appendChild(item);
+  trigger.addEventListener('click',()=>{
+   const willOpen=panel.hidden;
+   adminMenu.querySelectorAll('.admin-accordion-panel').forEach(p=>{p.hidden=true});
+   adminMenu.querySelectorAll('.admin-accordion-trigger').forEach(b=>{b.setAttribute('aria-expanded','false')});
+   panel.hidden=!willOpen;trigger.setAttribute('aria-expanded',String(willOpen));
+  });
+ }
+ moduleView.appendChild(adminMenu);
+
 }
 
 function generic(key){const data={exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
