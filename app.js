@@ -73,8 +73,7 @@ async function initDailyLiveTest(){
  card.href='#daily-live-test';card.setAttribute('aria-label','Open daily live test');
  if(dailyLiveCountdownTimer)clearInterval(dailyLiveCountdownTimer);
  try{
-  const rows=await window.DHATRI_AUTH.listAdminTests(false);
-  const live=rows.find(t=>t.is_daily_live&&t.is_published);
+  const live=await window.DHATRI_AUTH.listDailyLiveTest();
   if(!live){if(copy)copy.textContent='20 MCQ · 20 min';if(action)action.textContent='COMING SOON';return}
   const start=live.daily_live_starts_at?new Date(live.daily_live_starts_at).getTime():Date.now();
   const tick=()=>{const left=Math.max(0,start-Date.now());if(copy)copy.textContent=(live.questions||[]).length+' MCQ · '+Number(live.duration_minutes||20)+' min';if(action)action.textContent=left>0?'LIVE IN '+String(Math.floor(left/3600000)).padStart(2,'0')+':'+String(Math.floor(left%3600000/60000)).padStart(2,'0')+':'+String(Math.floor(left%60000/1000)).padStart(2,'0'):'START TEST →';card.classList.toggle('is-live-ready',left===0);};
@@ -420,7 +419,7 @@ async function startCustomTest(id){
  try{
   const api=window.DHATRI_AUTH;await api?.ready?.();
   const rows=await api.listAdminTests(false),r=rows.find(x=>String(x.id)===String(id));
-  if(!r){alert('Test unavailable');return}
+  if(!r){alert('Test unavailable');return}if(r.is_daily_live&&r.daily_live_starts_at&&Date.now()<new Date(r.daily_live_starts_at).getTime()){alert('Daily Live Test abhi start nahi hua hai. Countdown khatam hone ke baad hi start hoga.');go('daily-live-test');return}
   if(r.course_id&&r.course_id!=='subject-wise'&&!(api.getUser?.()&&await api.isAdmin())&&!(await api.hasCourseAccess(r.course_id))){alert('Is course test ko start karne ke liye pehle course purchase karein.');go('courses');return}
   const questions=(r.questions||[]).map(q=>({subject:q.subject||r.subject||'General Nursing',topic:q.topic||'',q:q.question,a:q.options,correct:Number(q.correct),why:q.explanation||'Explanation not added.'}));
   if(!questions.length||questions.some(q=>!q.q||!Array.isArray(q.a)||q.a.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3)){alert('Test data incomplete');return}
@@ -1116,16 +1115,16 @@ function classesPage(){
 }
 function generic(key){const data={exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
 async function dailyLiveTestPage(){
- shell('DAILY PRACTICE','Daily Live Test','Free 20-question daily test.','<div id="dailyLiveTestContent" class="daily-live-page"><div class="module-notice">Daily Live Test load ho raha hai...</div></div>');
+ moduleView.innerHTML='<div class="daily-live-page"><h1 class="daily-live-heading">Daily Live Test</h1><p class="daily-live-subheading">Free daily practice · 20 MCQ</p><div id="dailyLiveTestContent"><p class="daily-live-loading">Test load ho raha hai...</p></div></div>';
  const el=document.getElementById('dailyLiveTestContent');
  try{
   const rows=await window.DHATRI_AUTH.listAdminTests(false);
   const live=rows.find(t=>t.is_daily_live&&t.is_published);
   if(!el)return;
-  if(!live){el.innerHTML='<div class="module-notice daily-live-empty"><b>Abhi koi Daily Live Test available nahi hai.</b></div>';return}
+  if(!live){el.innerHTML='<p class="daily-live-empty">Abhi koi Daily Live Test available nahi hai.</p>';return}
   const start=live.daily_live_starts_at?new Date(live.daily_live_starts_at).getTime():Date.now();
   const ready=Date.now()>=start;
-  el.innerHTML='<article class="daily-live-published"><span class="dh-live-pill"><i></i> '+(ready?'LIVE NOW':'UPCOMING LIVE TEST')+'</span><h2>'+escapeHistoryText(live.title)+'</h2><p>'+escapeHistoryText(live.subject)+' · '+(live.questions||[]).length+' MCQ · '+Number(live.duration_minutes||20)+' min</p><div class="daily-live-countdown" id="dailyLiveCountdown"></div><button type="button" class="primary-button" id="startDailyLiveUploaded" '+(ready?'':'disabled')+'>'+(ready?'Start Daily Live Test →':'Test 12:00 AM par live hoga')+'</button></article>';
+  el.innerHTML='<article class="daily-live-published"><div class="daily-live-status">'+(ready?'● LIVE NOW':'● UPCOMING LIVE TEST')+'</div><h2>'+escapeHistoryText(live.title)+'</h2><p>'+escapeHistoryText(live.subject)+' · '+(live.questions||[]).length+' MCQ · '+Number(live.duration_minutes||20)+' min</p><div class="daily-live-countdown" id="dailyLiveCountdown"></div><button type="button" class="primary-button" id="startDailyLiveUploaded" '+(ready?'':'disabled')+'>'+(ready?'Start Test →':'Start Test · '+new Date(start).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' par')+'</button></article>';
   const button=document.getElementById('startDailyLiveUploaded'),countdown=document.getElementById('dailyLiveCountdown');
   const tick=()=>{const left=Math.max(0,start-Date.now());if(left>0){if(countdown)countdown.textContent='LIVE HONE MEIN '+String(Math.floor(left/3600000)).padStart(2,'0')+':'+String(Math.floor(left%3600000/60000)).padStart(2,'0')+':'+String(Math.floor(left%60000/1000)).padStart(2,'0')+' BAAKI';if(button){button.disabled=true;button.textContent='Test 12:00 AM par live hoga'}}else{if(countdown)countdown.textContent='TEST IS LIVE';if(button){button.disabled=false;button.textContent='Start Daily Live Test →';}}};
   tick();let timer=null;if(Date.now()<start){timer=setInterval(()=>{if(!document.getElementById('dailyLiveTestContent')){clearInterval(timer);return}tick();if(Date.now()>=start)clearInterval(timer)},1000)}
