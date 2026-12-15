@@ -246,9 +246,17 @@
 
  async function listAdminTests(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
+  const adminUser=!!(currentUser&&await isAdmin());
   let query=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,created_at').order('created_at',{ascending:false});
   if(!adminMode)query=query.eq('is_published',true);
-  const {data,error}=await query;if(error)throw error;return data||[];
+  else if(!adminUser)throw new Error('Admin access required.');
+  const {data,error}=await query;if(error)throw error;
+  const rows=data||[];
+  if(adminMode||adminUser)return rows;
+  const courseIds=[...new Set(rows.map(row=>row.course_id).filter(Boolean))];
+  const access=await Promise.all(courseIds.map(async id=>[id,await hasCourseAccess(id)]));
+  const allowed=new Set(access.filter(item=>item[1]).map(item=>item[0]));
+  return rows.filter(row=>!row.course_id||allowed.has(row.course_id));
  }
  async function saveAdminTest(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
