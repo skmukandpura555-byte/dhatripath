@@ -464,7 +464,7 @@ function drawTest(){
  '<div class="test-question-actions"><button id="markQuestion" class="outline-button '+(testMarked[testIndex]?'is-marked':'')+'">'+(testMarked[testIndex]?'★ Marked for Review':'☆ Mark for Review')+'</button><button id="clearAnswer" class="text-button" '+(testAnswers[testIndex]===null?'disabled':'')+'>Clear response</button></div>'+
  '<div class="practice-actions"><button id="testPrev" class="outline-button" '+(testIndex===0?'disabled':'')+'>← Previous</button><button id="skipQuestion" class="outline-button">Skip →</button><button id="testNext" class="primary-button">'+(testIndex===testQs.length-1?'Review & Submit':'Save & Next →')+'</button></div></section>'+
  '<div class="test-submit-row"><span>Answered: <b>'+answered+'</b> / '+testQs.length+'</span><button id="submitTest" class="primary-button submit-test-button">Submit test →</button></div>';
- shell('TIMED ASSESSMENT',testTitle,'Demo assessment · +1 correct · −⅓ incorrect · 0 unattempted',body);
+ moduleView.innerHTML=body;
  moduleView.querySelectorAll('[data-test-pick]').forEach(b=>b.onclick=()=>{testAnswers[testIndex]=Number(b.dataset.testPick);drawTest()});
  moduleView.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{testIndex=Number(b.dataset.q);drawTest()});
  document.getElementById('testPrev').onclick=()=>{if(testIndex>0){testIndex--;drawTest()}};
