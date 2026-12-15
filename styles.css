@@ -1397,3 +1397,12 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .daily-live-countdown{margin:12px 0 14px;font:900 18px Manrope,sans-serif;letter-spacing:.5px;color:#ffe36a}
 #startDailyLiveUploaded:disabled{opacity:.65;cursor:not-allowed}
 .dh-live-test-only.is-live-ready{border-color:#ffe36a;box-shadow:0 0 0 2px #ffe36a44,0 5px 14px #670d2b44}
+
+/* NORCET-12 category rows: only number, logo, title and right-side count */
+.course-detail-category-card{display:grid!important;grid-template-columns:30px 40px minmax(0,1fr) auto 14px!important;align-items:center!important;gap:10px!important;min-height:66px!important;padding:9px 12px!important}
+.course-detail-category-card .course-category-copy{min-width:0!important;flex:1!important}
+.course-detail-category-card .course-category-copy b{font-size:15px!important;line-height:1.2!important}
+.course-detail-category-card .course-category-copy small,.course-detail-category-card>small,.course-detail-category-card>p{display:none!important}
+.course-detail-category-card .course-category-count{justify-self:end;color:#a91f30;font:900 16px Manrope,sans-serif;white-space:nowrap}
+.course-detail-category-card .course-category-arrow{justify-self:end;font-size:21px!important}
+@media(max-width:520px){.course-detail-category-card{grid-template-columns:26px 34px minmax(0,1fr) auto 12px!important;gap:8px!important;min-height:60px!important;padding:8px 10px!important}.course-detail-category-card .test-category-logo{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:20px!important}.course-detail-category-card .course-category-copy b{font-size:14px!important}.course-detail-category-card .course-category-count{font-size:15px!important}}
