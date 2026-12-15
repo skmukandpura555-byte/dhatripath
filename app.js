@@ -60,11 +60,15 @@ function initDashboardPromo(){const root=document.querySelector('#moduleView .dh
  <article class="dh-dashboard-panel" id="studentPerformanceAnalysis"><b>Performance analysis</b><p>Practice data load ho raha hai...</p></article>
  <article class="dh-dashboard-panel dh-tip-panel"><h3>Study tip</h3><p>Pehle topic revise karein, phir Question Bank practice karein aur regular mock test se apni preparation check karein.</p></article>
  </section>`;
- shell('DASHBOARD','','',dashboard);
+ shell('DASHBOARD','','','<section class="dh-home-topstrip"><div class="dh-greeting-box"><span class="dh-greeting-kicker">WELCOME TO DHATRIPATH</span><h2 id="dhTimeGreeting">Good morning</h2><p id="dhGreetingDate"></p><small>Roz thoda padhein, apna goal paayein. ✨</small></div><a class="dh-live-test-box" id="dhDailyLiveTest" href="#tests"><span class="dh-live-pill"><i></i> LIVE TEST</span><b>Daily Free Test</b><p id="dhDailyLiveText">Aaj ka free nursing test load ho raha hai...</p><strong id="dhDailyLiveAction">Loading test →</strong></a></section>'+dashboard);
  initDashboardPromo();
+ initDhGreeting();
+ initDailyLiveTest();
  renderStudentPerformanceAnalysis();
  loadStudentDashboardProgress();
 }
+function initDhGreeting(){const now=new Date(),hour=now.getHours();const greeting=hour<12?'Good morning':hour<17?'Good afternoon':hour<21?'Good evening':'Good night';const title=document.getElementById('dhTimeGreeting'),date=document.getElementById('dhGreetingDate');if(title)title.textContent=greeting;if(date)date.textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});}
+async function initDailyLiveTest(){const card=document.getElementById('dhDailyLiveTest');if(!card)return;const copy=document.getElementById('dhDailyLiveText'),action=document.getElementById('dhDailyLiveAction');try{const api=window.DHATRI_AUTH;await api?.ready?.();const rows=await api.listAdminTests(false);const free=rows.filter(t=>t.is_published&&(!t.course_id||String(t.course_id).toLowerCase()==='subject-wise')&&(t.questions||[]).length);if(!free.length){copy.textContent='Aaj ka free test jald hi available hoga.';action.textContent='Test coming soon';card.href='#tests';card.classList.add('is-coming-soon');return;}const day=new Date().toISOString().slice(0,10);const seed=Array.from(day).reduce((n,c)=>n+c.charCodeAt(0),0);const chosen=free[seed%free.length];copy.textContent=chosen.title+' · '+chosen.questions.length+' MCQ · '+chosen.duration_minutes+' min';action.textContent='Start today’s free test →';card.href='#custom-test-'+encodeURIComponent(chosen.id);card.setAttribute('aria-label','Start today’s free test: '+chosen.title);}catch(e){copy.textContent='Free test abhi load nahi ho paaya. Thodi der baad try karein.';action.textContent='View tests →';card.href='#tests';}}
 window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
 async function loadStudentDashboardProgress(){
  const target=document.getElementById('studentDashboardProgress');if(!target)return;
