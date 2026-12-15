@@ -237,7 +237,7 @@
  async function saveQuestionBankBatch(records){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   if(!Array.isArray(records)||!records.length)throw new Error('Save karne ke liye MCQs nahi mile.');
-  const payload=records.slice(0,500).map(q=>({course_id:q.course_id||'norcet12',subject:String(q.subject||'Nursing Foundation'),topic:String(q.topic||'General'),question:String(q.question||'').trim(),options:q.options||[],correct_index:Number(q.correct_index),rationale:String(q.rationale||'').trim(),difficulty:q.difficulty||'moderate',target_categories:Array.isArray(q.target_categories)?q.target_categories:[],source_file_name:q.source_file_name||null,source_page:q.source_page||null,status:'pending',created_by:currentUser.id}));
+  const payload=records.slice(0,500).map(q=>({course_id:q.course_id||'norcet12',subject:String(q.subject||'Nursing Foundation'),topic:String(q.topic||'General'),question:String(q.question||'').trim(),options:q.options||[],correct_index:Number(q.correct_index),rationale:String(q.rationale||'').trim(),difficulty:q.difficulty||'moderate',target_categories:Array.isArray(q.target_categories)?q.target_categories:[],source_file_name:q.source_file_name||null,source_page:q.source_page||null,status:'approved',created_by:currentUser.id}));
   if(payload.some(q=>!q.question||q.options.length!==4||q.correct_index<0||q.correct_index>3))throw new Error('Har MCQ mein question, 4 options aur correct answer hona zaroori hai.');
   const {data,error}=await client.from('question_bank').upsert(payload,{onConflict:'duplicate_fingerprint',ignoreDuplicates:true}).select('id,question_code');
   if(error)throw error;return {saved:(data||[]).length,duplicates:payload.length-(data||[]).length,items:data||[]};
