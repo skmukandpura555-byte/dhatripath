@@ -36,7 +36,7 @@
    document.getElementById('authSignIn').onclick=()=>submit('signin');
    document.getElementById('authShowSignup').onclick=showSignupForm;
    document.getElementById('authForgotPassword').onclick=sendPasswordReset;
-
+  }
  }
  async function sendPasswordReset(){
   if(!configured){message('Supabase connection setup pending hai.',true);return}
