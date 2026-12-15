@@ -776,6 +776,18 @@ async function admin(){
    form.reset();document.getElementById('resourceId').value='';document.getElementById('resourceFile').required=true;document.getElementById('resourceFormTitle').textContent='Add study material';status.textContent='Resource successfully saved.';await draw();
   }catch(err){status.textContent=err.message}finally{save.disabled=false}
  };
+ // MCQ upload inventory grouped by original PDF and subject.
+ const mcqInventory=document.createElement('section');mcqInventory.className='admin-list-card';mcqInventory.innerHTML='<span class="module-kicker">MCQ UPLOAD RECORD</span><h2>Uploaded MCQ list</h2><p class="muted">Har PDF/import se save hue MCQs ki file-wise aur subject-wise ginti.</p><div id="mcqUploadSummary" class="resource-status">Loading uploaded MCQs...</div><button type="button" id="refreshMcqUploadSummary" class="outline-button">Refresh list ↻</button>';
+ moduleView.appendChild(mcqInventory);
+ async function drawMcqUploadSummary(){
+  const box=document.getElementById('mcqUploadSummary');if(!box)return;box.textContent='MCQs load ho rahe hain...';
+  try{const rows=await window.DHATRI_AUTH.listQuestionBankUploads();if(!rows.length){box.innerHTML='<p>Abhi Question Bank mein koi MCQ saved nahi hai.</p>';return;}
+   const groups=new Map();rows.forEach(q=>{const file=q.source_file_name||'Manual / source name nahi diya';const key=file+'|'+(q.course_id||'norcet12');if(!groups.has(key))groups.set(key,{file,course:q.course_id||'norcet12',items:[]});groups.get(key).items.push(q)});
+   const courseNames={norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR Course','plan-c-platinum':'Plan C Platinum'};
+   box.innerHTML='<div class="admin-upload-total"><b>Total saved MCQs: '+rows.length+'</b><small>Files / import groups: '+groups.size+'</small></div>'+[...groups.values()].map(g=>{const count=g.items.length,approved=g.items.filter(x=>x.status==='approved').length,pending=g.items.filter(x=>x.status==='pending').length,rejected=g.items.filter(x=>x.status==='rejected').length;const subjectsMap=new Map();g.items.forEach(q=>{const s=q.subject||'Other';subjectsMap.set(s,(subjectsMap.get(s)||0)+1)});return '<details class="admin-upload-group"><summary><span><b>'+escapeHistoryText(g.file)+'</b><small>'+(courseNames[g.course]||escapeHistoryText(g.course))+' · '+count+' MCQs</small></span><strong>'+count+'</strong></summary><div class="admin-upload-breakdown"><div><b>'+approved+'</b><small>Approved</small></div><div><b>'+pending+'</b><small>Pending</small></div><div><b>'+rejected+'</b><small>Rejected</small></div></div><div class="admin-upload-subjects">'+[...subjectsMap].sort((a,b)=>b[1]-a[1]).map(([s,n])=>'<div><span>'+escapeHistoryText(s)+'</span><b>'+n+' MCQs</b></div>').join('')+'</div></details>'}).join('');
+  }catch(e){box.innerHTML='<p>List load nahi hui: '+escapeHistoryText(e.message)+'</p>'}
+ }
+ document.getElementById('refreshMcqUploadSummary').onclick=drawMcqUploadSummary;drawMcqUploadSummary();
  // Admin menu with separate full-page views for every control.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
@@ -789,6 +801,7 @@ async function admin(){
   ['Coupons & referral offers','Coupons, discounts aur referral offers manage karein.','％'],
   ['PDF se MCQ test banayein','PDF se 20, 50, 100 ya saare MCQs import karein.','⇧'],
   ['Central MCQ Question Bank','Saved MCQs review, approve aur students ke liye release karein.','☷'],
+  ['Uploaded MCQ list','Har uploaded PDF aur subject mein kitne MCQs hain, dekhein.','▤'],
   ['Admin analytics & student report','Student attempts aur learning performance dekhein.','▥']
  ];
  const pageBack=document.createElement('button');
