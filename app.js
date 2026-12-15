@@ -693,3 +693,5 @@ render=function(key){
  if(['planner','rewards','tutor'].includes(key)){setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='planner')plannerPage();else if(key==='rewards')rewardsPage();else tutorPage();return}
  dpOriginalRender(key);
 };
+
+navigateFromHash();
