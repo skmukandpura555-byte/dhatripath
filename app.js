@@ -20,31 +20,9 @@ function dashboardPromoMarkup(){return `<section class="dh-promo-carousel" aria-
 <div class="dh-promo-slide promo-success"><div class="promo-copy"><span class="promo-kicker">YOUR JOURNEY. YOUR SUCCESS.</span><strong>STUDY SMART<br><em>CRACK YOUR EXAM</em></strong><p>Daily practice se apne goal ke kareeb pahunchein.</p><span class="promo-ribbon">START PREPARING</span></div><img src="https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=850&q=85" alt="Healthcare professionals"></div>
 <div class="dh-promo-controls"><button type="button" class="promo-prev" aria-label="Previous banner">‹</button><span class="promo-count">1 / 6</span><button type="button" class="promo-next" aria-label="Next banner">›</button></div><div class="dh-promo-progress"><span></span></div></section>`}
 function initDashboardPromo(){const root=document.querySelector('#moduleView .dh-promo-carousel');if(!root||root.dataset.ready)return;root.dataset.ready='1';const slides=[...root.querySelectorAll('.dh-promo-slide')],count=root.querySelector('.promo-count'),bar=root.querySelector('.dh-promo-progress span');let active=0,timer;const duration=5500;function show(n){active=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));count.textContent=(active+1)+' / '+slides.length;bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(()=>{bar.style.transition='width '+duration+'ms linear';bar.style.width='100%'})}function restart(){clearInterval(timer);timer=setInterval(()=>show(active+1),duration)}root.querySelector('.promo-prev').addEventListener('click',()=>{show(active-1);restart()});root.querySelector('.promo-next').addEventListener('click',()=>{show(active+1);restart()});root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);show(0);restart()}
-async function loadDashboardCourseCatalog(){
- const target=document.getElementById('dashboardCourseCatalog');if(!target)return;
- target.innerHTML='<div class="module-notice">Courses aur prices load ho rahe hain...</div>';
- try{
-  const api=window.DHATRI_AUTH;
-  const adminUser=!!(api?.getUser?.()&&await api.isAdmin());
-  const products=await api.listCourseProducts(adminUser);
-  const names={norcet12:'NORCET 12 Test Series',norcet13:'NORCET 13 Test Series',lmr:'LMR Course','plan-c-platinum':'Plan C Platinum'};
-  const tones={norcet12:'course-norcet',norcet13:'course-norcet-alt',lmr:'course-lmr','plan-c-platinum':'course-platinum'};
-  const symbols={norcet12:'✚',norcet13:'▣',lmr:'♡','plan-c-platinum':'✦'};
-  if(!products.length){target.innerHTML='<div class="module-notice"><b>Abhi koi course publish nahi hua.</b><p>Admin Panel mein Course Price & Payments se course ko active/publish karein.</p></div>';return}
-  target.innerHTML='<div class="course-product-grid dashboard-course-grid">'+products.map(p=>{
-   const base=Number(p.price)||0,now=Date.now(),offerStart=!p.offer_starts_at||new Date(p.offer_starts_at).getTime()<=now,offerEnd=!p.offer_ends_at||new Date(p.offer_ends_at).getTime()>now,offer=Number(p.offer_price)>0&&offerStart&&offerEnd&&Number(p.offer_price)<base;
-   const payable=offer?Number(p.offer_price):base,discount=offer?Math.round((base-payable)/base*100):0;
-   const price=offer?'<div class="dashboard-course-price"><del>₹'+base.toFixed(0)+'</del><b>₹'+payable.toFixed(0)+'</b><span class="dashboard-course-discount">'+discount+'% OFF</span></div>':'<div class="dashboard-course-price"><b>₹'+base.toFixed(0)+'</b><span class="dashboard-course-no-offer">No active offer</span></div>';
-   const referral=Number(p.referral_discount_percent)>0?'<small class="dashboard-course-referral">+ '+Number(p.referral_discount_percent)+'% referral discount available</small>':'';
-   const status=adminUser&&!p.is_active?'<span class="dashboard-course-status">Hidden / Inactive</span>':'';
-   return '<article class="course-product-card '+(tones[p.course_id]||'')+'"><div class="course-product-top"><span class="course-product-symbol">'+(symbols[p.course_id]||'✚')+'</span><span class="course-product-label">NURSING LEARNING · '+Number(p.validity_days||0)+' DAYS</span>'+status+'</div><h2>'+escapeHistoryText(p.title||names[p.course_id]||p.course_id)+'</h2><p>Study material, MCQ practice aur test series ek hi course mein.</p>'+price+referral+'<div class="course-product-meta"><span>↗ '+(p.is_active?'Available for students':'Not published')+'</span><span>UPI payment</span></div><button class="primary-button course-open-button" type="button" data-dashboard-course="'+escapeHistoryText(p.course_id)+'">View course & buy →</button></article>';
-  }).join('')+'</div>';
-  target.querySelectorAll('[data-dashboard-course]').forEach(button=>button.onclick=()=>{const id=button.dataset.dashboardCourse;go('courses');document.querySelector('[data-course-open="'+id+'"]')?.click()});
- }catch(error){target.innerHTML='<div class="module-notice"><b>Course prices load nahi hue.</b><p>'+escapeHistoryText(error.message||'Please refresh and try again.')+'</p></div>'}
-}
 function home(){
- moduleView.innerHTML='<div class="dashboard-course-only"><div id="dashboardCourseCatalog"><div class="module-notice">Courses load ho rahe hain...</div></div></div>';
- loadDashboardCourseCatalog();
+  shell('DASHBOARD','','',dashboardPromoMarkup()+'<div class="module-grid">'+card('My Courses','Apne enrolled nursing courses aur study material padhein.','#courses','OPEN COURSES')+card('Test Series','Timer ke saath mock test dein aur result dekhein.','#tests','START TEST')+card('Question Bank','Subject-wise MCQs aur explanations solve karein.','#qbank','START PRACTICE')+card('Notes & Resources','Revision PDFs aur saved study material.','#notes','OPEN LIBRARY')+'</div><section id="studentPerformanceAnalysis" class="module-notice dashboard-performance" style="margin:18px 0"><b>Performance analysis</b><p>Practice data analyse ho raha hai...</p></section><div class="module-notice"><b>Study tip</b><p>Pehle topic revise karein, phir Question Bank practice karein aur regular mock test se apni preparation check karein.</p></div>');
+  initDashboardPromo();renderStudentPerformanceAnalysis()
 }
 window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
 async function loadStudentDashboardProgress(){
@@ -1090,7 +1068,13 @@ saveTestHistory=function(record){
  return result;
 };
 const dpOriginalHome=home;
-home=function(){dpOriginalHome()};
+home=function(){
+ dpOriginalHome();
+ const a=dpActivity(),r=dpRead(DP_REWARDS_KEY,{points:0});
+ const panel=document.createElement('section');panel.className='dp-feature-panel dp-momentum-compact';
+ panel.innerHTML='<div class="dp-panel-heading"><div><span class="module-kicker">YOUR DAILY MOMENTUM</span><h2>Study streak & rewards</h2></div><a href="#rewards">View rewards →</a></div><div class="dp-metric-grid"><div><b>'+a.streak+'</b><small>Day streak</small></div><div><b>'+r.points+'</b><small>Learning points</small></div><div><b>'+a.days.length+'</b><small>Active study days</small></div></div><p class="dp-muted">'+(a.today?'Aaj ki study activity record ho gayi. Great work!':'Aaj kam se kam ek MCQ solve karke apni streak banayein.')+'</p>';
+ const anchor=moduleView.querySelector('.dh-promo-carousel');if(anchor)anchor.after(panel);else moduleView.prepend(panel);
+};
 
 async function libraryPage(){
  shell('SMART STUDY LIBRARY','Notes, PDFs & Bookmarks','Apne course ke available PDFs dekhein aur important resources bookmark karein.','<section class="dp-feature-panel"><div class="dp-panel-heading"><div><span class="module-kicker">MY LIBRARY</span><h2>Saved resources</h2></div></div><div id="dpSavedResources" class="dp-muted">Library load ho rahi hai...</div></section><section class="dp-feature-panel"><div class="dp-panel-heading"><div><span class="module-kicker">ALL MATERIAL</span><h2>Study resources</h2></div></div><div id="dpLibraryResources" class="dp-muted">Resources load ho rahe hain...</div></section>');
