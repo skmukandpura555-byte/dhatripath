@@ -339,7 +339,17 @@ function norcet12CategoryPage(kind){
  const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>Published subject tests</h2><p>Sirf admin ke publish kiye hue actual tests dikhaye gaye hain. Har test apne subject ke andar hai.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
  practiceSubpage('NORCET-12 TEST SERIES',data.title,data.meta,body,'norcet12');
  const el=document.getElementById('norcet12CategoryPublished');if(!el)return;
- window.DHATRI_AUTH.listAdminTests(false).then(rows=>{
+ (async()=>{
+  const api=window.DHATRI_AUTH;
+  const signedIn=!!api?.getUser?.();
+  const admin=signedIn&&await api.isAdmin();
+  const paid=admin|| (signedIn&&await api.hasCourseAccess('norcet12'));
+  if(!paid){
+   el.innerHTML='<div class="module-notice"><b>🔒 Ye tests paid members ke liye hain</b><p>NORCET 12 Test Series purchase karne ke baad is category ke published tests unlock ho jayenge.</p><button type="button" class="primary-button" id="norcet12UnlockBuy">Buy NORCET 12 →</button></div>';
+   document.getElementById('norcet12UnlockBuy')?.addEventListener('click',()=>courses());
+   return;
+  }
+  const rows=await api.listAdminTests(false);
   if(!document.getElementById('norcet12CategoryPublished'))return;
   const rx=kind==='full-mock'?/(full mock|grand test|mock test)/i:kind==='mini'?/(mini test|rapid revision|daily practice|quick test|concept test)/i:kind==='pyq'?/(pyq|previous year|past year|memory based)/i:kind==='subject'?/(subject test|nursing foundation test|medical surgical test|child health test|midwifery test|obg test|community health test|pharmacology test|mental health test|anatomy test|research test|education test)/i:kind==='special'?/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i:/(daily challenge|revision challenge)/i;
   const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||''))).sort((a,b)=>String(a.subject||'').localeCompare(String(b.subject||''),'en',{sensitivity:'base'})||String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
@@ -347,6 +357,7 @@ function norcet12CategoryPage(kind){
   const bySubject=new Map();found.forEach(t=>{const sub=t.subject||'General Nursing';if(!bySubject.has(sub))bySubject.set(sub,[]);bySubject.get(sub).push(t)});
   el.innerHTML=[...bySubject.entries()].map(([sub,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(sub)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join('')+'</section>').join('');
  }).catch(e=>{el.textContent='Tests load nahi ho paaye: '+e.message});
+ })().catch(e=>{if(el)el.textContent='Tests load nahi ho paaye: '+e.message});
 }
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
