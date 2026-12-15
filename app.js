@@ -60,7 +60,7 @@ function initDashboardPromo(){const root=document.querySelector('#moduleView .dh
  <article class="dh-dashboard-panel" id="studentPerformanceAnalysis"><b>Performance analysis</b><p>Practice data load ho raha hai...</p></article>
  <article class="dh-dashboard-panel dh-tip-panel"><h3>Study tip</h3><p>Pehle topic revise karein, phir Question Bank practice karein aur regular mock test se apni preparation check karein.</p></article>
  </section>`;
- moduleView.innerHTML='<section class="dh-red-dashboard-header"><a class="dh-live-test-box dh-live-test-only" id="dhDailyLiveTest" href="#tests"><span class="dh-live-pill"><i></i> LIVE TEST</span><b>Daily Live Test</b><p id="dhDailyLiveText">20 MCQ · 20 min</p><strong id="dhDailyLiveAction">START TEST →</strong></a></section>'+dashboard;
+ moduleView.innerHTML='<section class="dh-red-dashboard-header"><div class="dh-welcome-word">WELCOME</div><a class="dh-live-test-box dh-live-test-only" id="dhDailyLiveTest" href="#tests"><span class="dh-live-pill"><i></i> LIVE TEST</span><b>Daily Live Test</b><p id="dhDailyLiveText">20 MCQ · 20 min</p><strong id="dhDailyLiveAction">START →</strong></a></section>'+dashboard;
  initDashboardPromo();
  initDailyLiveTest();
  renderStudentPerformanceAnalysis();
