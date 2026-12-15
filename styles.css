@@ -749,3 +749,50 @@ input,select,textarea{font-size:15px!important}
  .dp-metric-grid small,.dp-muted{font-size:11px!important}
  .module-hero h1,.module-hero h2{font-size:23px!important}
 }
+
+
+/* DHATRIPATH extra-large readable type */
+body{font-size:17px}
+.welcome-row h1{font-size:34px!important}
+.hero-copy h2{font-size:40px!important}
+.hero-copy p{font-size:16px!important}
+.shortcut-card{min-height:132px;padding:20px}
+.shortcut-card b{font-size:20px!important}
+.shortcut-card em{font-size:14px!important}
+.shortcut-card small{font-size:11px!important}
+.shortcut-icon{width:54px;height:54px;font-size:27px}
+.stat-card{padding:19px 20px}
+.stat-card b{font-size:29px!important}
+.stat-card small{font-size:14px!important}
+.dp-panel-heading h2,.dp-feature-panel h2,.account-panel h2{font-size:24px!important}
+.dp-metric-grid b{font-size:34px!important}
+.dp-metric-grid small,.dp-muted{font-size:15px!important}
+.dp-resource-row b,.dp-task,.dp-badge b{font-size:17px!important}
+.dp-resource-row small,.dp-badge small{font-size:14px!important}
+.module-hero h1,.module-hero h2{font-size:31px!important}
+.module-hero p{font-size:16px!important}
+.admin-accordion-copy b{font-size:18px!important}
+.admin-accordion-copy small{font-size:14px!important}
+.account-panel p,.account-faq b,.account-faq p,.account-setting-row b,.account-setting-row small,.profile-detail-row{font-size:15px!important}
+button,.primary-button,.outline-button,.secondary-button{font-size:16px!important;padding:12px 16px}
+input,select,textarea{font-size:17px!important;padding:13px 15px}
+@media(max-width:650px){
+ .welcome-row h1{font-size:29px!important}
+ .hero-copy h2{font-size:33px!important}
+ .hero-copy p{font-size:14px!important}
+ .shortcut-card{min-height:118px;padding:14px 11px}
+ .shortcut-card b{font-size:16px!important}
+ .shortcut-card em{font-size:12px!important}
+ .shortcut-card small{font-size:9px!important}
+ .shortcut-icon{width:44px;height:44px;font-size:22px}
+ .stat-card b{font-size:23px!important}
+ .stat-card small{font-size:11px!important}
+ .dp-panel-heading h2,.dp-feature-panel h2,.account-panel h2{font-size:20px!important}
+ .dp-metric-grid b{font-size:27px!important}
+ .dp-metric-grid small,.dp-muted{font-size:12px!important}
+ .dp-resource-row b,.dp-task,.dp-badge b{font-size:15px!important}
+ .dp-resource-row small,.dp-badge small{font-size:12px!important}
+ .module-hero h1,.module-hero h2{font-size:26px!important}
+ .module-hero p{font-size:14px!important}
+ button,.primary-button,.outline-button,.secondary-button{font-size:15px!important}
+}
