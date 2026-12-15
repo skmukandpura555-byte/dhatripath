@@ -5,6 +5,8 @@
  const configured=!!(window.supabase&&config.url&&config.publishableKey&&config.publishableKey!=='PASTE_SUPABASE_PUBLISHABLE_KEY_HERE');
  const client=configured?window.supabase.createClient(config.url,config.publishableKey):null;
  let currentUser=null;
+ let authReadyResolve;
+ const authReady=new Promise(resolve=>{authReadyResolve=resolve});
  const redirectUrl='https://skmukandpura555-byte.github.io/dhatripath/';
  const safe=(value)=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  function ensureDialog(){
@@ -296,10 +298,10 @@
   const studentSpace=document.querySelector('.sidebar-footer');
   if(studentSpace){studentSpace.setAttribute('role','button');studentSpace.setAttribute('tabindex','0');studentSpace.setAttribute('aria-label','Open student account');studentSpace.style.cursor='pointer';studentSpace.addEventListener('click',show);studentSpace.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}})}
   if(client){
-   const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();
+   const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();authReadyResolve(currentUser);
    window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();
    client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();if(event==='PASSWORD_RECOVERY')showNewPasswordForm()});
-  }else updateProfile();
+  }else{updateProfile();authReadyResolve(null)}
  }
 
  async function listCourseProducts(adminMode=false){
@@ -369,6 +371,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
+ window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
