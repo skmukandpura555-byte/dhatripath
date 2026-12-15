@@ -595,6 +595,7 @@ document.addEventListener('click',e=>{if(window.innerWidth<=760&&sidebar?.classL
 const search=document.getElementById('globalSearch');search?.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=search.value.toLowerCase();const target=q.includes('test')?'tests':q.includes('exam')?'exams':q.includes('note')?'notes':q.includes('course')?'courses':'qbank';go(target)}});
 window.DHATRI_GO=go;
 navigateFromHash();
+if(window.DHATRI_AUTH?.getUser?.())dpSyncLearningState();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
 
@@ -610,6 +611,36 @@ const DP_BOOKMARK_KEY='dhatripath-bookmarks-v1';
 function dpRead(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch(e){return fallback}}
 function dpWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
 function dpToday(){return new Date().toISOString().slice(0,10)}
+let dpSyncBusy=false,dpSyncQueued=false;
+function dpLocalLearningState(){
+ return {activity:dpRead(DP_ACTIVITY_KEY,{}),rewards:dpRead(DP_REWARDS_KEY,{points:0,earned:[],events:[]}),plan:dpRead(DP_PLAN_KEY,{goal:20,tasks:[]}),bookmarks:dpRead(DP_BOOKMARK_KEY,[])};
+}
+function dpMergeLearningState(cloud,local){
+ const c=cloud&&typeof cloud==='object'?cloud:{};
+ const activity={...(c.activity||{}),...(local.activity||{})};
+ const cr=c.rewards||{},lr=local.rewards||{},earned=[...new Set([...(cr.earned||[]),...(lr.earned||[])])];
+ const eventsMap=new Map();[...(cr.events||[]),...(lr.events||[])].forEach(e=>{const k=[e.kind,e.reference,e.date].join('|');eventsMap.set(k,e)});
+ const events=[...eventsMap.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,100);
+ const rewards={points:earned.reduce((sum,id)=>sum+(id.startsWith('practice:')?2:id.startsWith('test:')?10:1),0),earned,events};
+ const plan=(c.plan&&Array.isArray(c.plan.tasks)&&c.plan.tasks.length)?c.plan:(local.plan||{goal:20,tasks:[]});
+ const bookmarks=[...new Set([...(c.bookmarks||[]),...(local.bookmarks||[])])];
+ return {activity,rewards,plan,bookmarks};
+}
+async function dpSyncLearningState(){
+ const api=window.DHATRI_AUTH;if(dpSyncBusy||!api?.getUser?.()||!api?.getStudentLearningState||!api?.saveStudentLearningState)return;
+ dpSyncBusy=true;
+ try{
+  const row=await api.getStudentLearningState(),local=dpLocalLearningState();
+  const merged=dpMergeLearningState(row?.state,local);
+  dpWrite(DP_ACTIVITY_KEY,merged.activity);dpWrite(DP_REWARDS_KEY,merged.rewards);dpWrite(DP_PLAN_KEY,merged.plan);dpWrite(DP_BOOKMARK_KEY,merged.bookmarks);
+  await api.saveStudentLearningState(merged);
+  window.dispatchEvent(new CustomEvent('dhatripath:learning-synced'));
+ }catch(e){console.warn('DHATRIPATH cloud sync:',e.message||e)}
+ finally{dpSyncBusy=false;if(dpSyncQueued){dpSyncQueued=false;dpSyncLearningState()}}
+}
+function dpQueueCloudSync(){if(!window.DHATRI_AUTH?.getUser?.())return;if(dpSyncBusy){dpSyncQueued=true;return}dpSyncLearningState()}
+window.DHATRI_REFRESH_DASHBOARD=()=>{dpSyncLearningState().then(()=>{if((location.hash||'#home')==='#home')home()})};
+
 function dpAward(kind,reference){
  const state=dpRead(DP_REWARDS_KEY,{points:0,earned:[],events:[]});
  const id=kind+':'+reference;
@@ -617,7 +648,7 @@ function dpAward(kind,reference){
  const points=kind==='practice'?2:kind==='test'?10:1;
  state.points=(Number(state.points)||0)+points;state.earned.push(id);
  state.events.unshift({kind,reference,points,date:dpToday()});state.events=state.events.slice(0,100);
- dpWrite(DP_REWARDS_KEY,state);return state;
+ dpWrite(DP_REWARDS_KEY,state);dpQueueCloudSync();return state;
 }
 function dpActivity(){
  const activity=dpRead(DP_ACTIVITY_KEY,{});
@@ -630,7 +661,7 @@ function dpActivity(){
 const dpOriginalRecordPracticeAnswer=recordPracticeAnswer;
 recordPracticeAnswer=function(q,answer){
  dpOriginalRecordPracticeAnswer(q,answer);
- const activity=dpRead(DP_ACTIVITY_KEY,{});activity[dpToday()]=true;dpWrite(DP_ACTIVITY_KEY,activity);
+ const activity=dpRead(DP_ACTIVITY_KEY,{});activity[dpToday()]=true;dpWrite(DP_ACTIVITY_KEY,activity);dpQueueCloudSync();
  dpAward('practice',q.subject+'|'+q.topic+'|'+q.q);
 };
 const dpOriginalSaveTestHistory=saveTestHistory;
@@ -663,13 +694,13 @@ async function libraryPage(){
   const renderRows=(items,empty)=>items.length?items.map(x=>'<article class="dp-resource-row"><div><b>'+escapeHistoryText(x.title)+'</b><small>'+escapeHistoryText(x.subject||'')+' · '+escapeHistoryText(x.topic||'')+'</small></div><div class="dp-resource-actions"><a class="outline-button" href="'+escapeHistoryText(x.file_url||'#')+'" target="_blank" rel="noopener">Open PDF ↗</a><button class="outline-button" data-bookmark="'+escapeHistoryText(x.id)+'">'+(marks.includes(x.id)?'★ Saved':'☆ Bookmark')+'</button></div></article>').join(''):('<p class="dp-muted">'+empty+'</p>');
   saved.innerHTML=renderRows(rows.filter(x=>marks.includes(x.id)),'Abhi koi bookmark nahi hai.');
   target.innerHTML=renderRows(rows,'Abhi koi published resource available nahi hai.');
-  moduleView.querySelectorAll('[data-bookmark]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.bookmark,now=dpRead(DP_BOOKMARK_KEY,[]),next=now.includes(id)?now.filter(x=>x!==id):[...now,id];dpWrite(DP_BOOKMARK_KEY,next);libraryPage()});
+  moduleView.querySelectorAll('[data-bookmark]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.bookmark,now=dpRead(DP_BOOKMARK_KEY,[]),next=now.includes(id)?now.filter(x=>x!==id):[...now,id];dpWrite(DP_BOOKMARK_KEY,next);dpQueueCloudSync();libraryPage()});
  }catch(e){target.textContent='Library load nahi hui: '+(e.message||'Please try again.')}
 }
 function plannerPage(){
  const plan=dpRead(DP_PLAN_KEY,{goal:20,tasks:[]});
  const tasks=plan.tasks.length?plan.tasks:[{id:'revise',title:'Revise today’s nursing topic',done:false},{id:'mcq',title:'Solve daily MCQ target',done:false},{id:'review',title:'Review incorrect answers',done:false}];
- shell('PLAN YOUR PREPARATION','Study Planner','Daily target set karein, tasks complete karein aur apni study routine track karein.','<section class="dp-feature-panel"><span class="module-kicker">DAILY GOAL</span><h2>Today\'s study plan</h2><label class="dp-goal-field">Daily MCQ target <select id="dpGoal"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label><form id="dpAddTask" class="dp-add-task"><input id="dpTaskTitle" maxlength="100" placeholder="Add a study task..." required><button class="primary-button" type="submit">Add task</button></form><div id="dpTasks" class="dp-task-list"></div><div class="dp-progress-track"><span id="dpTaskProgress"></span></div><p id="dpTaskSummary" class="dp-muted"></p><button id="dpSavePlan" class="primary-button">Save today\'s plan →</button><p class="dp-muted">Planner data abhi isi device/browser mein save hota hai. App band hone par automatic push reminder nahi bhejega.</p></section>');
+ shell('PLAN YOUR PREPARATION','Study Planner','Daily target set karein, tasks complete karein aur apni study routine track karein.','<section class="dp-feature-panel"><span class="module-kicker">DAILY GOAL</span><h2>Today\'s study plan</h2><label class="dp-goal-field">Daily MCQ target <select id="dpGoal"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label><form id="dpAddTask" class="dp-add-task"><input id="dpTaskTitle" maxlength="100" placeholder="Add a study task..." required><button class="primary-button" type="submit">Add task</button></form><div id="dpTasks" class="dp-task-list"></div><div class="dp-progress-track"><span id="dpTaskProgress"></span></div><p id="dpTaskSummary" class="dp-muted"></p><button id="dpSavePlan" class="primary-button">Save today\'s plan →</button><p class="dp-muted">Login ke baad plan account ke saath cloud mein sync hota hai. Automatic push reminder abhi available nahi hai.</p></section>');
  const goal=document.getElementById('dpGoal'),list=document.getElementById('dpTasks');goal.value=String(plan.goal||20);
  function draw(){list.innerHTML=tasks.map(t=>'<label class="dp-task"><input type="checkbox" data-task="'+escapeHistoryText(t.id)+'" '+(t.done?'checked':'')+'><span>'+escapeHistoryText(t.title)+'</span></label>').join('');const done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;document.getElementById('dpTaskProgress').style.width=pct+'%';document.getElementById('dpTaskSummary').textContent=done+' of '+tasks.length+' tasks completed · Goal: '+goal.value+' MCQs';list.querySelectorAll('input').forEach(c=>c.onchange=()=>{const t=tasks.find(x=>x.id===c.dataset.task);if(t)t.done=c.checked;draw()})}
  draw();
