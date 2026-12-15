@@ -1076,7 +1076,7 @@ home=function(){
  const a=dpActivity(),r=dpRead(DP_REWARDS_KEY,{points:0});
  const panel=document.createElement('section');panel.className='dp-feature-panel dp-momentum-compact';
  panel.innerHTML='<div class="dp-panel-heading"><div><span class="module-kicker">YOUR DAILY MOMENTUM</span><h2>Study streak & rewards</h2></div><a href="#rewards">View rewards →</a></div><div class="dp-metric-grid"><div><b>'+a.streak+'</b><small>Day streak</small></div><div><b>'+r.points+'</b><small>Learning points</small></div><div><b>'+a.days.length+'</b><small>Active study days</small></div></div><p class="dp-muted">'+(a.today?'Aaj ki study activity record ho gayi. Great work!':'Aaj kam se kam ek MCQ solve karke apni streak banayein.')+'</p>';
- const anchor=moduleView.querySelector('.dh-home-banner');if(anchor)anchor.after(panel);else moduleView.append(panel);
+ const anchor=moduleView.querySelector('.dh-course-carousel-section');if(anchor)anchor.after(panel);else moduleView.append(panel);
 };
 
 async function libraryPage(){
