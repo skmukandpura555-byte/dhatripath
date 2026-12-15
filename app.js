@@ -285,7 +285,7 @@ function norcet12CategoryPage(kind){
   ['Moderate Level · Test 11–20','10 tests','100 MCQ · 120 minutes'],
   ['Advanced Level · Test 21–30','10 tests','100 MCQ · 120 minutes']
  ]},
- mini:{title:'Mini Tests',meta:'20 planned tests · 20–50 MCQ',groups:[
+ mini:{title:'Mini Tests',meta:'Published tests · Actual MCQ count and duration shown below',groups:[],
   ['Rapid Revision Tests 01–05','5 tests','20 MCQ · Quick practice'],
   ['Concept Practice Tests 01–05','5 tests','30 MCQ · Topic revision'],
   ['Exam Practice Tests 01–05','5 tests','50 MCQ · Timed practice'],
@@ -325,15 +325,15 @@ function norcet12CategoryPage(kind){
  ]}
  }[kind];
  if(!data){norcet12Page();return}
- const body='<div class="module-notice"><b>'+data.meta+'</b><p>Ye proposed content plan hai, official NORCET pattern nahi. Neeche har group ka topic, planned test count aur format diya hai. Actual Start Test button tab dikhega jab admin verified MCQs publish karega.</p></div>'+
- '<div class="simple-published-list">'+data.groups.map((g,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(g[0])+'</b><small>'+escapeHistoryText(g[1])+' · '+escapeHistoryText(g[2])+'</small></div><span class="badge">Planned</span></article>').join('')+'</div>'+
+ const plannedMarkup=kind==='mini'?'':'<div class="module-notice"><b>'+data.meta+'</b><p>Ye proposed content plan hai, official NORCET pattern nahi. Actual Start Test button tab dikhega jab admin verified MCQs publish karega.</p></div><div class="simple-published-list">'+data.groups.map((g,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(g[0])+'</b><small>'+escapeHistoryText(g[1])+' · '+escapeHistoryText(g[2])+'</small></div><span class="badge">Planned</span></article>').join('')+'</div>';
+ const body=plannedMarkup+
  '<section class="simple-test-section"><div class="simple-test-heading"><h2>Available published tests</h2><p>Admin se publish hue actual MCQ tests yahan dikhenge.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
  practiceSubpage('NORCET-12 TEST SERIES',data.title,data.meta,body,'norcet12');
  const el=document.getElementById('norcet12CategoryPublished');if(!el)return;
  window.DHATRI_AUTH.listAdminTests(false).then(rows=>{
   if(!document.getElementById('norcet12CategoryPublished'))return;
   const rx=kind==='full-mock'?/(mock|grand)/i:kind==='mini'?/(mini|rapid|daily|quick|concept)/i:kind==='pyq'?/(pyq|previous year|past year|memory)/i:kind==='subject'?/(nursing foundation|medical surgical|child health|midwifery|obg|community health|pharmacology|mental health|anatomy|research|education)/i:kind==='special'?/(case|clinical|calculation|ecg|lab|emergency|priority|image)/i:/(daily|challenge|revision)/i;
-  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||'')+' '+String(t.subject||'')));
+  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||'')+' '+String(t.subject||''))).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
   el.innerHTML=found.length?found.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject||'General Nursing')+' · '+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join(''):'<div class="module-notice"><b>Is category mein abhi actual test publish nahi hua.</b><p>Admin Panel mein Course = NORCET 12 select karke MCQs add/import karein aur publish karein. Publish hone ke baad test yahan automatically show hoga.</p></div>';
  }).catch(e=>{el.textContent='Tests load nahi ho paaye: '+e.message});
 }
