@@ -894,48 +894,32 @@ async function admin(){
  document.getElementById('refreshMcqUploadSummary').onclick=drawMcqUploadSummary;
  document.getElementById('mcqLibSearch').addEventListener('input',e=>drawMcqLibrary(e.target.value));
  drawMcqUploadSummary();
- // Admin menu with separate full-page views for every control.
+ // Admin navigation: all sections remain visible; menu buttons jump to each section.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
- controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">DHATRIPATH ADMIN</span><h2>Admin Panel</h2><p>Jo kaam karna hai, us box par tap karein. PDF aur MCQ ke options alag-alag saaf diye gaye hain.</p></div>';
+ controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">DHATRIPATH ADMIN</span><h2>Admin Panel</h2><p>Option par tap karein aur seedha us section par jaayein. Saare sections page par visible rahenge.</p></div>';
  const adminSections=[...moduleView.children].filter(el=>!el.classList.contains('module-hero')&&el!==controlMenu);
  const sectionMeta=[
   ['PDF Upload','Study notes ki PDF upload karein aur students ke liye publish karein.','↑'],
-  ['Uploaded PDFs','Pehle upload ki hui PDFs ko dekhein, edit karein ya publish karein.','▤'],
+  ['Uploaded PDFs','Pehle upload ki hui PDFs dekhein, edit karein ya publish karein.','▤'],
   ['Manual Test Builder','Khud questions add karke MCQ test banayein.','☷'],
   ['Course Price & Payments','Course price, validity, UPI aur payment requests manage karein.','₹'],
   ['Coupons & Offers','Discount coupons aur referral offers manage karein.','％'],
-  ['PDF to MCQ Test','PDF select karke 20, 50, 100 ya saare MCQs ka test banayein.','⇧'],
+  ['PDF to MCQ Test','PDF se 20, 50, 100 ya saare MCQs ka test banayein.','⇧'],
   ['Question Bank Review','Saved MCQs check karein aur approve/reject karein.','☷'],
   ['Student Performance','Students ke test attempts aur learning report dekhein.','▥'],
   ['MCQ Folder Library','Subject → PDF/Test → har MCQ ki list dekhein.','📁']
  ];
- const pageBack=document.createElement('button');
- pageBack.type='button';pageBack.className='outline-button';pageBack.textContent='← Back to Admin Panel';
- pageBack.style.cssText='margin:0 0 14px;padding:12px 16px;font-weight:800;width:auto';
  adminSections.forEach((card,index)=>{
-  const meta=sectionMeta[index]||[card.querySelector('h2,h3,b')?.textContent?.trim()||('Admin control '+(index+1)),'Is section ke controls manage karein.','⚙'];
-  card.hidden=true;
-  const item=document.createElement('button');item.type='button';item.className='admin-accordion-trigger';item.style.cssText='width:100%;text-align:left;margin:8px 0;cursor:pointer';
-  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">›</span>';
-  item.addEventListener('click',()=>{
-   controlMenu.hidden=true;
-   adminSections.forEach(section=>section.hidden=section!==card);
-   card.insertBefore(pageBack,card.firstChild);
-   window.scrollTo({top:0,behavior:'smooth'});
-  });
+  card.hidden=false;
+  const meta=sectionMeta[index]||[card.querySelector('h2,h3,b')?.textContent?.trim()||('Admin section '+(index+1)),'Manage this section.','⚙'];
+  const item=document.createElement('button');item.type='button';item.className='admin-accordion-trigger';item.style.cssText='width:100%;text-align:left;margin:7px 0;cursor:pointer';
+  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">↓</span>';
+  item.addEventListener('click',()=>card.scrollIntoView({behavior:'smooth',block:'start'}));
   controlMenu.appendChild(item);
  });
- pageBack.addEventListener('click',()=>{
-  adminSections.forEach(section=>section.hidden=true);
-  controlMenu.hidden=false;
-  window.scrollTo({top:0,behavior:'smooth'});
- });
  moduleView.insertBefore(controlMenu,moduleView.children[1]||null);
-
-
 }
-
 
 function helpPage(){
  shell('HELP CENTRE','Help & support','Nursing Learning use karne mein madad aur common questions.','<div class="account-page-grid"><section class="account-panel"><span class="module-kicker">GETTING STARTED</span><h2>How can we help?</h2><div class="account-faq"><b>1. Course kaise open karein?</b><p>My Courses mein jaakar apna course select karein. Paid course ke liye approved access zaroori hai.</p></div><div class="account-faq"><b>2. Test kaise dein?</b><p>Test Series kholein, available test choose karein aur Start Test par tap karein.</p></div><div class="account-faq"><b>3. PDF notes kahan milenge?</b><p>Notes & Resources ya apne enrolled course ke Study Material section mein dekhein.</p></div><div class="account-faq"><b>4. Progress save nahi ho rahi?</b><p>Account mein sign in karein aur internet connection check karke page refresh karein.</p></div></section><section class="account-panel"><span class="module-kicker">ACCOUNT HELP</span><h2>Login support</h2><p class="muted">Login ya account check karne ke liye neeche button use karein.</p><button class="primary-button" id="helpAccountBtn">Open my account →</button><p class="account-note">Apna password kisi ke saath share na karein.</p></section></div>');
