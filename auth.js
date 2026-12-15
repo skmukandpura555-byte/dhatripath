@@ -140,6 +140,13 @@
   if(!['pending','approved','rejected'].includes(status))throw new Error('Invalid review status.');
   const {error}=await client.from('question_bank').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;return true;
  }
+ async function reviewQuestionBankItems(ids,status){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!['pending','approved','rejected'].includes(status))throw new Error('Invalid review status.');
+  const clean=[...new Set((ids||[]).filter(Boolean))];if(!clean.length)throw new Error('Pehle MCQs select karein.');
+  const {data,error}=await client.from('question_bank').update({status,updated_at:new Date().toISOString()}).in('id',clean).select('id');
+  if(error)throw error;if((data||[]).length!==clean.length)throw new Error('Sabhi MCQs update nahi hue. Admin permission / RLS policy check karein.');return {updated:data.length};
+ }
  async function deleteQuestionBankItem(id){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const {error}=await client.from('question_bank').delete().eq('id',id);if(error)throw error;return true;
@@ -262,6 +269,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,listQuestionBank,saveQuestionBankBatch,reviewQuestionBankItem,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
+ window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,listQuestionBank,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
