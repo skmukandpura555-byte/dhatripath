@@ -235,8 +235,8 @@ begin
   if v_code is null then
     v_code := 'DP' || upper(substr(encode(gen_random_bytes(6),'hex'),1,8));
     insert into public.referral_profiles(user_id,code) values(auth.uid(),v_code)
-    on conflict(user_id) do update set code = public.referral_profiles.code
-    returning code into v_code;
+    on conflict(user_id) do nothing;
+    select code into v_code from public.referral_profiles where user_id=auth.uid();
   end if;
   return v_code;
 end;
