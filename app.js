@@ -595,7 +595,7 @@ async function courseDetails(id,catalog,inline=false){
    ['Previous Year Questions (PYQ)','NORCET aur AIIMS Nursing Officer PYQ','norcet12-pyq'],
    ['Subject-wise Tests','Subject aur topic ke hisaab se practice','norcet12-subject'],
    ['Special Practice','Case study, clinical scenario aur calculations','norcet12-special'],
-   ['Daily Challenge','Daily aur weekly practice','norcet12-daily']
+   ['Daily Challenge','','norcet12-daily']
   ]:[];
   const categoryKinds=['full-mock','mini','pyq','subject','special','daily'];const categoryRx=[/(full mock|grand test|mock test)/i,/^NORCET 12 Mini Test\s+\d+/i,/(pyq|previous year|past year|memory based)/i,/(subject test|nursing foundation test|medical surgical test|child health test|midwifery test|obg test|community health test|pharmacology test|mental health test|anatomy test|research test|education test)/i,/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i,/(daily challenge|revision challenge)/i];const miniRxCount=/^NORCET 12 Mini Test\s+\d+/i,fullRxCount=/(full mock|grand test|mock test)/i,pyqRxCount=/(pyq|previous year|past year|memory based)/i,specialRxCount=/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i,dailyRxCount=/(daily challenge|revision challenge)/i;
   const categoryCountFor=i=>courseTests.filter(t=>{const title=String(t.title||'');if(i===0)return fullRxCount.test(title);if(i===1)return miniRxCount.test(title);if(i===2)return pyqRxCount.test(title);if(i===3)return !miniRxCount.test(title)&&!fullRxCount.test(title)&&!pyqRxCount.test(title)&&!specialRxCount.test(title)&&!dailyRxCount.test(title);if(i===4)return specialRxCount.test(title);return dailyRxCount.test(title)}).length;
