@@ -660,10 +660,9 @@ async function admin(){
 <form id="pdfMcqForm" class="pdf-body">
  <section class="pdf-card"><h3>1. PDF Upload</h3><p class="pdf-help">MCQ aur answer key wali PDF select karein. Maximum file size 20 MB.</p><div class="pdf-upload"><div class="pdf-cloud">📄</div><b>Apni Nursing PDF select karein</b><div class="pdf-help">PDF format · Max 20 MB</div><input id="mcqPdfFile" type="file" accept="application/pdf" required><div id="pdfFileInfo" class="pdf-status">Abhi koi PDF select nahi hai.</div></div><button type="button" class="pdf-action" id="parseMcqPdf">PDF se MCQs nikalein</button><div id="pdfImportStatus" class="pdf-status" role="status"></div></section>
  <section class="pdf-card"><div class="pdf-review-title"><div><h3>2. Extracted Questions</h3><p class="pdf-help">Extract hone ke baad yahan questions ki list dikhegi.</p></div><small id="pdfExtractCount">0 MCQs found</small></div><div id="pdfExtractStats" class="pdf-count"><span>📘 PDF se questions extract karein</span></div><div id="pdfQuestionReview"><p class="pdf-help">Abhi questions load nahi hue hain.</p></div></section>
- <section class="pdf-card"><h3>3. Test Settings</h3><p class="pdf-help">Test ka naam, subject, question count aur time set karein.</p><div class="pdf-grid"><label>Course<select id="pdfTestCourse" required>${courseOpts}</select></label><label>Subject<select id="pdfTestSubject" required>${opts}</select></label><label>Test Category<select id="pdfTestCategory" required><option value="subject">Subject Test</option><option value="full-mock">Full Mock Test</option><option value="mini">Mini Test</option><option value="pyq">PYQ Test</option><option value="special">Special Practice</option><option value="daily">Daily Challenge</option></select></label><label>Test Name<input id="pdfTestTitle" required placeholder="e.g. Fundamentals Test 01"></label><label>MCQ Count<select id="pdfTestSize" disabled><option value="10">10 MCQ</option><option value="20">20 MCQ</option><option value="30">30 MCQ</option><option value="50">50 MCQ</option><option value="100">100 MCQ</option><option value="all">All extracted MCQs</option></select></label><label>Time Duration (minutes)<input id="pdfTestDuration" type="number" min="1" max="180" value="20" required></label><label>Question Bank Category<select id="pdfQbCategory"><option>General Question Bank</option><option>NORCET 12</option><option>NORCET 13</option><option>ESIC Nursing Officer</option><option>RRB Nursing</option><option>DSSSB Nursing</option><option>PYQ Practice</option><option>Daily Quiz</option><option>Subject Assessment</option><option>Grand Test</option></select></label></div>
- <label class="pdf-publish"><input id="pdfTestPublished" type="checkbox"> Publish for students immediately</label><div id="pdfTestStatus" class="pdf-status"></div><button class="pdf-action" type="submit">✓ Create & Save Test</button><button class="outline-button" type="button" id="autoCreateMiniTests" style="width:100%;margin-top:10px">⚡ Automatically create 20-MCQ Mini Tests</button><div id="autoMiniTestStatus" class="pdf-status">200 MCQs hone par 10 Mini Tests automatically banenge.</div></section>
- <div class="pdf-bottom"><section class="pdf-card"><h3>Extra: Subject-wise Tests</h3><p class="pdf-help">Har subject ke 30 MCQs ka alag draft test bana sakte hain.</p><div id="pdfSubjectGroups" class="pdf-status">PDF read hone ke baad subject count yahan dikhega.</div><button type="button" class="outline-button" id="createSubjectWiseTests" disabled>Create subject-wise 30 MCQ tests</button><div id="subjectTestStatus" class="pdf-status"></div></section>
- <section class="pdf-card"><h3>Save in Question Bank</h3><p class="pdf-help">Extracted MCQs ko alag se Question Bank mein Pending Review ke liye save karein.</p><button type="button" class="outline-button" id="savePdfToQuestionBank">Save all MCQs to Question Bank</button><div id="pdfBankStatus" class="pdf-status"></div></section></div>
+ <section class="pdf-card"><h3>3. Test Settings</h3><p class="pdf-help">Test ka naam, subject, question count aur time set karein.</p><div class="pdf-grid"><label>Course<select id="pdfTestCourse" required>${courseOpts}</select></label><label>Subject<select id="pdfTestSubject" required>${opts}</select></label><label>Test Category<select id="pdfTestCategory" required><option value="subject">Subject Test</option><option value="full-mock">Full Mock Test</option><option value="mini">Mini Test</option><option value="pyq">PYQ Test</option><option value="special">Special Practice</option><option value="daily">Daily Challenge</option></select></label><label>Test Name<input id="pdfTestTitle" required placeholder="e.g. Fundamentals Test 01"></label><label>MCQ Count<select id="pdfTestSize" disabled><option value="20">20 MCQ</option><option value="25">25 MCQ</option><option value="30">30 MCQ</option><option value="50">50 MCQ</option><option value="100">100 MCQ</option><option value="200">200 MCQ</option><option value="all">All extracted MCQs</option></select></label><label>Time Duration (minutes)<input id="pdfTestDuration" type="number" min="1" max="180" value="20" required></label><label>Question Bank Category<select id="pdfQbCategory"><option>General Question Bank</option><option>NORCET 12</option><option>NORCET 13</option><option>ESIC Nursing Officer</option><option>RRB Nursing</option><option>DSSSB Nursing</option><option>PYQ Practice</option><option>Daily Quiz</option><option>Subject Assessment</option><option>Grand Test</option></select></label></div>
+ <label class="pdf-publish"><input id="pdfTestPublished" type="checkbox"> Publish for students immediately</label><div id="pdfTestStatus" class="pdf-status"></div><button class="pdf-action" type="submit">✓ Create One Test</button><button type="button" class="outline-button" id="createPdfBatchTests" style="width:100%;margin-top:10px">Create multiple tests using selected MCQ count</button><div id="pdfBatchStatus" class="pdf-status">Example: 200 MCQs + 50 select karne par 4 tests banenge. Extra MCQs bach sakte hain.</div></section>
+ <section class="pdf-card"><h3>Save in Question Bank</h3><p class="pdf-help">MCQs ko central Question Bank mein Pending Review ke liye save karein. Duplicate MCQs automatically skip honge.</p><button type="button" class="outline-button" id="savePdfToQuestionBank">Save all MCQs to Question Bank</button><div id="pdfBankStatus" class="pdf-status"></div></section>
 </form>`;
  moduleView.appendChild(pdfBuilder);
 
@@ -798,7 +797,7 @@ async function admin(){
    document.getElementById('pdfQuestionReview').querySelectorAll('[data-pdf-answer]').forEach(el=>el.onchange=()=>pdfQuestions[+el.dataset.pdfAnswer].correct=+el.value);
    document.getElementById('pdfQuestionReview').querySelectorAll('[data-pdf-rationale]').forEach(el=>el.oninput=()=>pdfQuestions[+el.dataset.pdfRationale].explanation=el.value);
    document.getElementById('pdfTestTitle').value=document.getElementById('pdfTestTitle').value||file.name.replace(/\.pdf$/i,'');
-   document.getElementById('pdfTestSize').innerHTML='<option value="10">10 MCQ</option><option value="20">20 MCQ</option><option value="30">30 MCQ</option><option value="50">50 MCQ</option><option value="100">100 MCQ</option><option value="all">PDF ke saare '+pdfQuestions.length+' MCQ</option>';
+   document.getElementById('pdfTestSize').innerHTML='<option value="20">20 MCQ</option><option value="25">25 MCQ</option><option value="30">30 MCQ</option><option value="50">50 MCQ</option><option value="100">100 MCQ</option><option value="200">200 MCQ</option><option value="all">PDF ke saare '+pdfQuestions.length+' MCQ</option>';
    document.getElementById('pdfTestSize').disabled=false;
   }catch(err){status.textContent='PDF read nahi hui: '+err.message}finally{btn.disabled=false}
  };
@@ -817,6 +816,32 @@ async function admin(){
   document.getElementById('pdfTestTitle').value=document.getElementById('resourceTitle').value.trim()||file.name.replace(/\\.pdf$/i,'');
   document.getElementById('pdfBuilder')?.scrollIntoView({behavior:'smooth',block:'start'});
   document.getElementById('parseMcqPdf').click();
+ };
+ document.getElementById('createPdfBatchTests').onclick=async()=>{
+  const button=document.getElementById('createPdfBatchTests'),status=document.getElementById('pdfBatchStatus');
+  if(!pdfQuestions.length){status.textContent='Pehle PDF upload karke MCQs extract karein.';return}
+  const choice=document.getElementById('pdfTestSize').value,size=choice==='all'?pdfQuestions.length:Number(choice);
+  if(!size||pdfQuestions.length<size){status.textContent='Selected '+size+' MCQs ka test banane ke liye PDF mein itne MCQs nahi hain.';return}
+  if(pdfQuestions.some(q=>q.correct<0)){status.textContent='Pehle sabhi extracted MCQs ke correct answers verify karein.';return}
+  const batches=[];for(let i=0;i+size<=pdfQuestions.length;i+=size)batches.push(pdfQuestions.slice(i,i+size));
+  if(!batches.length){status.textContent='Selected count ke hisaab se complete batch nahi bana.';return}
+  const remainder=pdfQuestions.length-(batches.length*size);
+  const category=document.getElementById('pdfTestCategory').value;
+  const prefix=({subject:'Subject Test','full-mock':'Full Mock Test',mini:'Mini Test',pyq:'PYQ Test',special:'Special Practice',daily:'Daily Challenge'})[category]||'Subject Test';
+  const course=document.getElementById('pdfTestCourse').value,subject=document.getElementById('pdfTestSubject').value;
+  const base=(document.getElementById('pdfTestTitle').value.trim()||subject+' Practice').replace(/\s+/g,' ');
+  if(!confirm(batches.length+' '+prefix+' create honge, har ek mein '+size+' MCQs. Continue?'))return;
+  button.disabled=true;let made=0;status.textContent='Tests create ho rahe hain...';
+  try{
+   for(let i=0;i<batches.length;i++){
+    const title=prefix+' - '+base+(batches.length>1?' '+String(i+1).padStart(2,'0'):'');
+    await window.DHATRI_AUTH.saveAdminTest({course_id:course,title,subject,duration_minutes:+document.getElementById('pdfTestDuration').value,questions:batches[i].map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation||''})),is_published:document.getElementById('pdfTestPublished').checked});
+    made++;status.textContent=made+'/'+batches.length+' tests saved...';
+   }
+   status.textContent='Done: '+made+' tests create hue ('+size+' MCQs each). '+remainder+' extra MCQs bach gaye; unse alag count ka test bana sakte hain.';
+   await drawAdminTests();refreshAdminInsights();
+  }catch(err){status.textContent=made+' tests save hue. Error: '+err.message;await drawAdminTests()}
+  finally{button.disabled=false}
  };
  document.getElementById('savePdfToQuestionBank').onclick=async()=>{
   const status=document.getElementById('pdfBankStatus'),btn=document.getElementById('savePdfToQuestionBank');
