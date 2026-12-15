@@ -220,6 +220,19 @@
  async function listCourseCoupons(){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {data,error}=await client.from('course_coupons').select('*').order('created_at',{ascending:false});if(error)throw error;return data||[];}
  async function setCourseCouponActive(code,active){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('course_coupons').update({is_active:!!active}).eq('code',code);if(error)throw error;return true;}
  async function setCourseRefundStatus(orderId,status,note){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');if(!['approved','rejected','processed'].includes(status))throw new Error('Invalid refund status.');const {error}=await client.from('course_orders').update({refund_status:status,refund_note:String(note||'').slice(0,500),refunded_at:status==='processed'?new Date().toISOString():null}).eq('id',orderId);if(error)throw error;return true;}
- window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus};
+
+ async function getStudentLearningState(){
+  if(!client||!currentUser)throw new Error('Sign in required.');
+  const {data,error}=await client.from('student_learning_state').select('state,updated_at').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;return data||null;
+ }
+ async function saveStudentLearningState(state){
+  if(!client||!currentUser)throw new Error('Sign in required.');
+  const safeState=state&&typeof state==='object'&&!Array.isArray(state)?state:{};
+  const {data,error}=await client.from('student_learning_state').upsert({user_id:currentUser.id,state:safeState,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select('updated_at').single();
+  if(error)throw error;return data;
+ }
+
+ window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
