@@ -688,3 +688,64 @@ input,select,textarea{border-radius:10px}
 @media(max-width:900px){.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.page-content{padding:20px 15px 90px}.welcome-row{align-items:flex-start;gap:8px}.welcome-row h1{font-size:22px}.date-pill{font-size:0;padding:9px}.date-pill span,.date-pill b{font-size:13px}.hero-panel{min-height:160px;padding:22px 20px}.hero-copy h2{font-size:26px}.hero-copy p{max-width:255px;font-size:10px}.hero-art{opacity:.22;right:-13%;width:55%}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat-card{padding:10px 7px;gap:7px}.stat-card b{font-size:16px}.stat-card b span{display:block;font-size:8px}.stat-card small{font-size:8px}.stat-icon{width:29px;height:29px}.home-shortcuts{gap:9px}.shortcut-card{min-height:94px;padding:12px 10px;gap:9px;border-radius:13px}.shortcut-icon{width:34px;height:34px;border-radius:10px;font-size:17px}.shortcut-card b{font-size:11px}.shortcut-card em{font-size:9px}.shortcut-card small{font-size:7px}.shortcut-card>i{font-size:14px}.module-hero{padding:18px!important}.dp-feature-panel,.account-panel{padding:14px!important}}
 @media(max-width:390px){.home-shortcuts{grid-template-columns:1fr 1fr}.shortcut-card{min-height:90px}.shortcut-card>i{display:none}}
+
+
+/* DHATRIPATH bold typography + vivid multicolour cards */
+body{font-size:15px}
+.welcome-row h1{font-size:30px!important;font-weight:900!important;letter-spacing:-.7px}
+.eyebrow,.module-kicker{font-size:12px!important;font-weight:900!important;letter-spacing:1.4px}
+.hero-copy h2{font-size:34px!important;font-weight:900!important}
+.hero-copy p{font-size:14px!important;line-height:1.65}
+.stats-grid{gap:14px}
+.stat-card{padding:17px 18px;border-radius:18px}
+.stat-card b{font-size:25px!important;font-weight:900}
+.stat-card small{font-size:12px!important}
+.stat-icon{width:44px;height:44px;font-size:21px}
+.home-shortcuts{gap:15px}
+.shortcut-card{min-height:116px;padding:18px;border-radius:19px;box-shadow:0 9px 22px rgba(30,40,70,.10)}
+.shortcut-card small{font-size:10px!important;letter-spacing:1.7px}
+.shortcut-card b{font-size:17px!important;font-weight:900}
+.shortcut-card em{font-size:12px!important;line-height:1.45}
+.shortcut-icon{width:48px;height:48px;font-size:24px;border-radius:15px;background:rgba(255,255,255,.78)}
+.shortcut-courses{background:linear-gradient(135deg,#ff4d6d,#ff8a5b);border-color:#ff7182;color:#fff}
+.shortcut-tests{background:linear-gradient(135deg,#ffb703,#ffdd57);border-color:#f5c13b;color:#593900}
+.shortcut-practice{background:linear-gradient(135deg,#06b879,#61d98d);border-color:#28c98a;color:#063f2e}
+.shortcut-library{background:linear-gradient(135deg,#7655e8,#b18cff);border-color:#9478f0;color:#fff}
+.shortcut-planner{background:linear-gradient(135deg,#168fe5,#54c7f5);border-color:#3ba9ed;color:#fff}
+.shortcut-rewards{background:linear-gradient(135deg,#f044a0,#ff83bd);border-color:#f56bb0;color:#fff}
+.dp-feature-panel,.account-panel,.course-dashboard-panel,.panel,.student-notification{padding:21px!important}
+.dp-panel-heading h2,.dp-feature-panel h2,.account-panel h2{font-size:21px!important;font-weight:900!important}
+.dp-metric-grid>div{padding:17px 12px;border-radius:15px}
+.dp-metric-grid b{font-size:29px!important;font-weight:900}
+.dp-metric-grid small,.dp-muted{font-size:13px!important;line-height:1.6}
+.dp-resource-row b,.dp-task,.dp-badge b{font-size:15px!important}
+.dp-resource-row small,.dp-badge small{font-size:12px!important}
+.dp-task{padding:15px;border-radius:14px}
+.dp-badge{padding:17px;border-radius:15px}
+.module-hero h1,.module-hero h2{font-size:27px!important;font-weight:900!important}
+.module-hero p{font-size:14px!important;line-height:1.65}
+.admin-accordion-copy b{font-size:16px!important}
+.admin-accordion-copy small{font-size:12px!important}
+.account-faq b,.profile-detail-row,.account-setting-row b{font-size:15px!important}
+.account-panel p,.account-faq p,.account-setting-row small{font-size:13px!important;line-height:1.65}
+button,.primary-button,.outline-button,.secondary-button{font-size:14px!important;font-weight:800}
+input,select,textarea{font-size:15px!important}
+@media(max-width:650px){
+ .welcome-row h1{font-size:25px!important}
+ .hero-copy h2{font-size:28px!important}
+ .hero-copy p{font-size:12px!important}
+ .stat-card{padding:12px 8px}
+ .stat-card b{font-size:20px!important}
+ .stat-card small{font-size:10px!important}
+ .home-shortcuts{gap:10px}
+ .shortcut-card{min-height:106px;padding:13px 10px;gap:9px}
+ .shortcut-card b{font-size:14px!important}
+ .shortcut-card em{font-size:10px!important}
+ .shortcut-card small{font-size:8px!important}
+ .shortcut-icon{width:38px;height:38px;font-size:19px}
+ .dp-feature-panel,.account-panel,.course-dashboard-panel,.panel{padding:15px!important}
+ .dp-panel-heading h2,.dp-feature-panel h2,.account-panel h2{font-size:18px!important}
+ .dp-metric-grid b{font-size:23px!important}
+ .dp-metric-grid small,.dp-muted{font-size:11px!important}
+ .module-hero h1,.module-hero h2{font-size:23px!important}
+}
