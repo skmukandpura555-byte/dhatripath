@@ -192,7 +192,7 @@
   if(!client||!currentUser)return false;
   const now=new Date().toISOString();
   const [orders,demos]=await Promise.all([
-   client.from('course_orders').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).eq('status','approved').gt('expires_at',now).limit(1),
+   client.from('course_orders').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).eq('status','approved').neq('refund_status','processed').gt('expires_at',now).limit(1),
    client.from('course_demo_enrollments').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).gt('expires_at',now).limit(1)
   ]);
   if(orders.error)throw orders.error;if(demos.error)throw demos.error;
