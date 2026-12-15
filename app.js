@@ -325,8 +325,8 @@ function norcet12CategoryPage(kind){
  const el=document.getElementById('norcet12CategoryPublished');if(!el)return;
  window.DHATRI_AUTH.listAdminTests(false).then(rows=>{
   if(!document.getElementById('norcet12CategoryPublished'))return;
-  const rx=kind==='full-mock'?/(mock|grand)/i:kind==='mini'?/(mini|rapid|daily|quick|concept)/i:kind==='pyq'?/(pyq|previous year|past year|memory)/i:kind==='subject'?/(nursing foundation|medical surgical|child health|midwifery|obg|community health|pharmacology|mental health|anatomy|research|education)/i:kind==='special'?/(case|clinical|calculation|ecg|lab|emergency|priority|image)/i:/(daily|challenge|revision)/i;
-  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||'')+' '+String(t.subject||''))).sort((a,b)=>String(a.subject||'').localeCompare(String(b.subject||''),'en',{sensitivity:'base'})||String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
+  const rx=kind==='full-mock'?/(full mock|grand test|mock test)/i:kind==='mini'?/(mini test|rapid revision|daily practice|quick test|concept test)/i:kind==='pyq'?/(pyq|previous year|past year|memory based)/i:kind==='subject'?/(subject test|nursing foundation test|medical surgical test|child health test|midwifery test|obg test|community health test|pharmacology test|mental health test|anatomy test|research test|education test)/i:kind==='special'?/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i:/(daily challenge|revision challenge)/i;
+  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||''))).sort((a,b)=>String(a.subject||'').localeCompare(String(b.subject||''),'en',{sensitivity:'base'})||String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
   if(!found.length){el.innerHTML='<div class="module-notice"><b>Abhi koi published subject test nahi hai.</b><p>Admin Panel se verified MCQs ka test publish karte hi yahan dikhega.</p></div>';return}
   const bySubject=new Map();found.forEach(t=>{const sub=t.subject||'General Nursing';if(!bySubject.has(sub))bySubject.set(sub,[]);bySubject.get(sub).push(t)});
   el.innerHTML=[...bySubject.entries()].map(([sub,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(sub)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join('')+'</section>').join('');
@@ -346,11 +346,11 @@ function norcet12Page(){
  const body='<section class="simple-test-intro"><div><span>DHATRIPATH • AIIMS NURSING OFFICER</span><h2>NORCET-12 Test Series</h2><p>Mock tests, PYQ, subject practice aur daily revision — sab ek jagah.</p></div></section>'+
  '<div class="module-notice"><b>Test format</b><p>Har published test mein MCQ count, duration, instructions aur Start Test option dikhega. Test select karne ke baad hi start hoga. Proposed counts hain; official notification ke hisaab se pattern update hoga.</p></div>'+
  '<div class="test-category-grid">'+groups.map(g=>'<a class="test-category-card test-tone-'+(g.id==='full-mock'?'grand':g.id==='mini'?'mini':g.id==='pyq'?'pyq':g.id==='subject'?'subject':g.id==='special'?'mock':'speed')+'" href="#norcet12-'+g.id+'"><span class="test-category-logo" aria-hidden="true">'+g.icon+'</span><b>'+g.name+'</b><small>'+g.desc+'</small><em>'+g.hint+'</em><strong>View tests →</strong></a>').join('')+'</div>'+
- '<section class="simple-test-section"><div class="simple-test-heading"><h2>Published NORCET-12 tests</h2><p>Admin se publish kiye gaye actual tests yahan dikhenge.</p></div><div id="norcet12Published" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>'+
+ 
  '<div class="module-notice"><b>Result & analysis</b><p>Har completed test ke baad score, correct/wrong/skipped, accuracy, time taken aur explanations milenge. Student data available hone par leaderboard bhi add kiya ja sakta hai.</p></div>';
  shell('TEST SERIES','NORCET-12 Test Series','Apni NORCET preparation ko plan ke saath test karein.',body);
- loadNorcet12Published();
 }
+
 async function loadNorcet12Published(){
  const el=document.getElementById('norcet12Published');if(!el)return;
  try{const rows=await window.DHATRI_AUTH.listAdminTests(false);if(!document.getElementById('norcet12Published'))return;
