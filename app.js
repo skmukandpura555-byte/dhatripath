@@ -204,40 +204,22 @@ function tests(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
  const count=practiceQs.length;
- const subjectCards=subjects.filter(x=>x!=='All subjects').map((subject,i)=>'<a class="nnl-subject-card" href="#subject-test-'+encodeURIComponent(subject)+'"><span class="nnl-subject-icon">'+(['✚','♡','◈','⌂','⚕'][i]||'✦')+'</span><span><b>'+escapeHistoryText(subject)+'</b><small>Topic-wise practice</small></span><strong>→</strong></a>').join('');
+ const subjectCards=subjects.filter(x=>x!=='All subjects').map((subject,i)=>'<a class="simple-subject-card" href="#subject-test-'+encodeURIComponent(subject)+'"><span>'+escapeHistoryText(subject)+'</span><b>Start →</b></a>').join('');
  const body=`
- <section class="nnl-test-banner">
-  <div class="nnl-banner-copy"><span class="nnl-eyebrow">DHATRIPATH • EXAM PRACTICE</span><h2>Prepare smarter.<br><em>Perform better.</em></h2><p>Real exam-style practice, focused test series aur detailed performance analysis — sab ek jagah.</p><div class="nnl-banner-pills"><span>✓ Timed tests</span><span>✓ Negative marking</span><span>✓ Result analysis</span></div></div>
-  <div class="nnl-banner-art"><div class="nnl-score-ring"><b>100%</b><small>YOUR POTENTIAL</small></div><div class="nnl-art-float nnl-float-one">✦ Daily practice</div><div class="nnl-art-float nnl-float-two">✓ Mock test ready</div></div>
- </section>
- <div class="nnl-section-head"><div><span class="nnl-eyebrow">CHOOSE YOUR TARGET</span><h2>Exam categories</h2><p>Apne target exam ke hisaab se preparation shuru karein.</p></div><span class="nnl-count-badge">06 EXAMS</span></div>
- <div class="nnl-exam-grid">
-  <a class="nnl-exam-card nnl-exam-blue" href="#exams"><span>🏥</span><b>AIIMS NORCET</b><small>Nursing Officer</small><i>Explore tests →</i></a>
-  <a class="nnl-exam-card nnl-exam-purple" href="#exams"><span>✚</span><b>ESIC</b><small>Nursing Officer</small><i>Explore tests →</i></a>
-  <a class="nnl-exam-card nnl-exam-orange" href="#exams"><span>🚆</span><b>RRB Nursing</b><small>Railway recruitment</small><i>Explore tests →</i></a>
-  <a class="nnl-exam-card nnl-exam-green" href="#exams"><span>📋</span><b>State Staff Nurse</b><small>State level exams</small><i>Explore tests →</i></a>
-  <a class="nnl-exam-card nnl-exam-pink" href="#exams"><span>🩺</span><b>CHO</b><small>Community Health</small><i>Explore tests →</i></a>
-  <a class="nnl-exam-card nnl-exam-teal" href="#exams"><span>🎓</span><b>GNM / ANM</b><small>Foundation practice</small><i>Explore tests →</i></a>
- </div>
- <div class="nnl-section-head"><div><span class="nnl-eyebrow">YOUR TEST LIBRARY</span><h2>Test series & packages</h2><p>Structured practice plans — choose and start anytime.</p></div></div>
- <div class="nnl-package-grid">
-  <article class="nnl-package-card"><div class="nnl-package-top"><span class="nnl-package-icon blue">N12</span><span class="nnl-status">PRACTICE</span></div><h3>NORCET 12</h3><p>Complete nursing officer exam practice.</p><ul><li>Full-length mock tests</li><li>Subject & chapter-wise tests</li><li>Previous year practice</li></ul><a href="#courses" class="nnl-package-link">View package <b>→</b></a></article>
-  <article class="nnl-package-card nnl-package-featured"><div class="nnl-package-top"><span class="nnl-package-icon violet">N13</span><span class="nnl-status nnl-status-featured">POPULAR</span></div><h3>NORCET 13</h3><p>Focused preparation for your next target.</p><ul><li>Grand tests & mini mocks</li><li>Daily practice sets</li><li>Performance tracking</li></ul><a href="#courses" class="nnl-package-link">View package <b>→</b></a></article>
-  <article class="nnl-package-card"><div class="nnl-package-top"><span class="nnl-package-icon orange">LMR</span><span class="nnl-status">REVISION</span></div><h3>LMR Series</h3><p>Last-minute revision with exam-focused MCQs.</p><ul><li>High-yield topics</li><li>Rapid revision tests</li><li>Mixed question sets</li></ul><a href="#courses" class="nnl-package-link">View package <b>→</b></a></article>
-  <article class="nnl-package-card"><div class="nnl-package-top"><span class="nnl-package-icon green">PC</span><span class="nnl-status">COMPLETE</span></div><h3>Plan C Platinum</h3><p>Comprehensive nursing preparation pathway.</p><ul><li>Subject-wise coverage</li><li>Full mock practice</li><li>Progress review</li></ul><a href="#courses" class="nnl-package-link">View package <b>→</b></a></article>
- </div>
- <div class="nnl-section-head"><div><span class="nnl-eyebrow">QUICK PRACTICE</span><h2>Start a mock test</h2><p>Choose question count and test your preparation.</p></div></div>
- <div class="nnl-mock-grid">
-  <a href="#start-20" class="nnl-mock-card"><span class="nnl-mock-icon blue">⚡</span><b>Quick Mock</b><strong>20 <small>MCQs</small></strong><span>20 minutes · Quick practice</span><i>Start test →</i></a>
-  <a href="#start-50" class="nnl-mock-card"><span class="nnl-mock-icon orange">◷</span><b>Standard Mock</b><strong>50 <small>MCQs</small></strong><span>50 minutes · Exam practice</span><i>Start test →</i></a>
-  <a href="#start-100" class="nnl-mock-card"><span class="nnl-mock-icon violet">🏆</span><b>Grand Mock</b><strong>100 <small>MCQs</small></strong><span>100 minutes · Full practice</span><i>Start test →</i></a>
-  <a href="#start-all" class="nnl-mock-card"><span class="nnl-mock-icon green">☷</span><b>Question Bank</b><strong>${count} <small>Available</small></strong><span>All available demo questions</span><i>Start test →</i></a>
- </div>
- <div class="nnl-section-head"><div><span class="nnl-eyebrow">FOCUSED LEARNING</span><h2>Subject-wise tests</h2><p>Har subject ko alag se strong banayein.</p></div></div>
- <div class="nnl-subject-grid">${subjectCards}</div>
- <section class="nnl-published-panel"><div class="nnl-section-head"><div><span class="nnl-eyebrow">ADMIN PUBLISHED</span><h2>Available test series</h2><p>Admin ke dwara publish kiye gaye tests yahan dikhenge.</p></div><span class="nnl-live-dot">LIVE LIBRARY</span></div><div id="publishedAdminTests" class="nnl-published-list"><p>Published tests load ho rahe hain...</p></div></section>
- <section class="nnl-history-panel"><div class="nnl-section-head"><div><span class="nnl-eyebrow">YOUR PERFORMANCE</span><h2>My test performance</h2><p>Apni practice history aur progress dekhein.</p></div></div>${testHistoryMarkup()}<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>`;
- shell('EXAM PREPARATION CENTRE','Test Series','Professional mock tests, structured nursing test packages aur performance tracking.',body);
+ <section class="simple-test-intro"><div><span>DHATRIPATH • TEST SERIES</span><h2>Practice. Test. Improve.</h2><p>Apni preparation ke hisaab se test chunein.</p></div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Exam categories</h2><p>Target exam select karein</p></div><div class="simple-exam-list">
+ <a href="#exams">AIIMS NORCET</a><a href="#exams">ESIC Nursing</a><a href="#exams">RRB Nursing</a><a href="#exams">State Staff Nurse</a><a href="#exams">CHO</a><a href="#exams">GNM / ANM</a>
+ </div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Test series</h2><p>Available preparation packages</p></div><div class="simple-package-list">
+ <a href="#courses"><b>NORCET 12</b><span>View tests →</span></a><a href="#courses"><b>NORCET 13</b><span>View tests →</span></a><a href="#courses"><b>LMR Series</b><span>View tests →</span></a><a href="#courses"><b>Plan C Platinum</b><span>View tests →</span></a>
+ </div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Start mock test</h2><p>Question count choose karein</p></div><div class="simple-mock-list">
+ <a href="#start-20"><b>20 MCQ</b><span>Quick test · 20 min</span><strong>Start →</strong></a><a href="#start-50"><b>50 MCQ</b><span>Standard test · 50 min</span><strong>Start →</strong></a><a href="#start-100"><b>100 MCQ</b><span>Grand test · 100 min</span><strong>Start →</strong></a><a href="#start-all"><b>Question Bank</b><span>${count} available questions</span><strong>Start →</strong></a>
+ </div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Subject-wise tests</h2><p>Apne weak subject ki practice karein</p></div><div class="simple-subject-list">${subjectCards}</div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Published tests</h2><p>Admin ke dwara add kiye gaye tests</p></div><div id="publishedAdminTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>My test performance</h2><p>Apne previous results dekhein</p></div>${testHistoryMarkup()}<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>`;
+ shell('TEST SERIES','Test Series','Apni taiyari ko regular practice se improve karein.',body);
  loadCloudTestHistory();loadPublishedAdminTests();
 }
 async function loadPublishedAdminTests(){const el=document.getElementById('publishedAdminTests');if(!el)return;try{const rows=await window.DHATRI_AUTH.listAdminTests(false);if(!document.getElementById('publishedAdminTests'))return;el.innerHTML=rows.length?rows.map(t=>'<article class="admin-resource-row"><div><b>'+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'})[t.course_id]||'Unassigned')+' · '+escapeHistoryText(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'})[t.course_id]||'Unassigned')+' · '+escapeHistoryText(t.subject)+' · '+t.questions.length+' questions · '+t.duration_minutes+' min</small></div><a class="primary-button" href="#custom-test-'+t.id+'">Start test →</a></article>').join(''):'<p>No published tests yet.</p>'}catch(e){el.textContent=e.message}}
