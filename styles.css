@@ -947,3 +947,37 @@ input:focus,select:focus,textarea:focus{outline:2px solid #f2c4c9;border-color:#
 .practice-actions .primary-button{background:#c62838;color:#fff}
 [style*="--primary"],[style*="--accent"]{scrollbar-color:#c62838 #fff0f1}
 @media(max-width:760px){.sidebar{box-shadow:15px 0 35px rgba(126,23,37,.12)}}
+
+/* RED BRAND OVERRIDE - highest priority across every student/admin module */
+:root{
+ --ink:#3b2025!important;--text:#3b2025!important;--muted:#8c7075!important;
+ --line:#f0dadd!important;--border:#f0dadd!important;--teal:#c62838!important;
+ --accent:#c62838!important;--deep:#791927!important;--bg:#fff7f7!important;
+ --surface:#ffffff!important;--soft-teal:#fff0f1!important;
+ --shadow:0 8px 26px rgba(128,20,38,.08)!important;
+ color-scheme:light
+}
+body{background:#fff7f7!important;color:#3b2025!important}
+a{--accent:#c62838}
+button:not(.answer-option):not(.practice-option){accent-color:#c62838}
+button.primary-button,.primary-button,button[type=submit],.btn-primary,.action-primary,.admin-primary,.save-button,.submit-button,.start-button,.login-button{background:#c62838!important;border-color:#c62838!important;color:#fff!important}
+button.primary-button:hover,.primary-button:hover,button[type=submit]:hover{background:#a91f30!important}
+.nav-link.active,.mobile-nav a.active,.tab.active,.tab-button.active,.filter-chip.active,.module-tab.active,.section-tab.active,.admin-tab.active{background:#fff0f1!important;color:#a91f30!important;border-color:#e8aeb5!important}
+.sidebar,.topbar,.mobile-nav,.app-header,.module-header{background:#fff!important;border-color:#f0dadd!important}
+.hero-panel,.module-hero,.test-topline,.admin-hero,.page-hero{background:linear-gradient(115deg,#791927,#b32637 65%,#d13a49)!important;color:#fff!important}
+.eyebrow,.module-kicker,.section-kicker,.text-link,.module-link,.link-primary,.accent-text{color:#b32637!important}
+.welcome-row h1,.page-title,.module-heading h2{color:#791927}
+.stat-card,.panel,.module-card,.course-card,.test-question-card,.test-palette,.admin-card,.resource-card,.settings-card,.profile-card,.notice-card,.question-card,.result-card,.history-card,.library-card,.shortcut-card,.feature-card{border-color:#f0dadd!important}
+.stat-icon,.panel-icon,.module-icon,.shortcut-icon,.course-thumb,.avatar{background:#fff0f1!important;color:#b32637!important}
+.exam-card,.home-course-card,.package-card,.course-tile{border-color:#f0dadd!important}
+.exam-card:nth-child(n),.home-course-card:nth-child(n){--accent:#c62838}
+.module-card:hover,.course-card:hover,.resource-card:hover{border-color:#df929b!important}
+.outline-button,.secondary-button,.btn-outline{border-color:#d98b94!important;color:#a91f30!important;background:#fff!important}
+.outline-button:hover,.secondary-button:hover,.btn-outline:hover{background:#fff0f1!important}
+input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shadow:0 0 0 3px #c6283818!important;outline:0!important}
+.test-question-card .practice-option.is-selected,.practice-option.is-selected,.answer-option.selected{background:#fff0f1!important;border-color:#c62838!important;color:#861b2a!important}
+.test-question-card .practice-option.is-selected b{background:#c62838!important;color:#fff!important}
+.test-progress span,.progress-fill,.progress-bar>span,.habit-track span{background:#c62838!important}
+.badge-primary,.status-active,.pill-active{background:#ffe5e8!important;color:#a91f30!important}
+.admin-card button,.admin-wrap button{background:#c62838!important;color:#fff!important}
+.admin-card .course-item button{background:#fff0f1!important;color:#a91f30!important}
