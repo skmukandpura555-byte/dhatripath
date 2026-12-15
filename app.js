@@ -3,7 +3,7 @@ const menuButton=document.getElementById('menuButton');
 const sidebar=document.getElementById('sidebar');
 const moduleView=document.getElementById('moduleView');
 const pageNames={home:'Dashboard',courses:'My courses',classes:'Classes',tests:'Test series',norcet12:'NORCET-12 Test Series', 'norcet12-full-mock':'NORCET-12 Full Mock Tests','norcet12-mini':'NORCET-12 Mini Tests','norcet12-pyq':'NORCET-12 PYQ','norcet12-subject':'NORCET-12 Subject Tests','norcet12-special':'NORCET-12 Special Practice','norcet12-daily':'NORCET-12 Daily Challenge',pyqtests:'PYQ Test List',minitests:'Mini Test List',qbank:'Practice',pyq:'PYQ Exams',practicehub:'Practice Test',livehub:'Live Test',createhub:'Create Your Test',makeown:'Make Your Own Test',mypractice:'My Practice Test',dailyround:'Daily Round Test',dailyquiz:'Daily Quiz Test',assessment:'Subject Assessment Test',custommock:'Custom Mock Test',notes:'Notes & resources',exams:'All exams',updates:'Exam updates',help:'Help & support',about:'About Nursing Learning',settings:'Settings',profile:'My profile',notifications:'Notifications',admin:'Admin panel'};
-const subjects=['All subjects','Nursing Foundation','Medical-Surgical Nursing','Anatomy & Physiology','Community Health Nursing','Pharmacology'];
+const subjects=['All subjects','Nursing Foundation','Anatomy & Physiology','Biochemistry','Nutrition & Dietetics','Psychology','Sociology','Microbiology','Pathology & Genetics','Pharmacology','Medical-Surgical Nursing I','Medical-Surgical Nursing II','Child Health Nursing','Obstetrics & Gynaecology Nursing','Community Health Nursing I','Community Health Nursing II','Mental Health Nursing','Nursing Research & Statistics','Nursing Education','Nursing Administration','Midwifery','Critical Care Nursing','Emergency & Disaster Nursing','Oncology Nursing','Orthopaedic Nursing','Neurological Nursing','Cardiovascular Nursing','Nephrology & Urology Nursing','Geriatric Nursing','Palliative Care Nursing','Forensic Nursing','Nursing Informatics','Infection Prevention & Control','Reproductive & Child Health','Environmental Hygiene','General Nursing'];
 const practiceQs=[];
 let testQs=[];
 let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false,testTitle='Nursing Mock Test',testCourseId='';
@@ -109,7 +109,7 @@ function createHubPage(){
 }
 const OWN_TESTS_KEY='nursing-learning-own-tests-v1';
 const ownTestTags=['PYQ','Image Based','Case Based','Clinical Scenario','Drug Calculation','Concept Based','Nursing Procedure','All Questions'];
-const ownTestSubjects=()=>[...new Set(practiceQs.map(q=>q.subject))].sort();
+const ownTestSubjects=()=>[...new Set([...subjects.filter(s=>s!=='All subjects'),...practiceQs.map(q=>q.subject).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
 function readOwnTests(){try{const x=JSON.parse(localStorage.getItem(OWN_TESTS_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 
 let approvedQuestionBankLoaded=false,approvedQuestionBankLoading=false;
@@ -681,14 +681,40 @@ async function admin(){
   const normalize=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const subjectOptions=[...(document.getElementById('pdfTestSubject')?.options||[])].map(o=>({value:o.value||o.textContent.trim(),label:o.textContent.trim()}));
   const aliases=[
-   ['Nursing Foundation',/nursing foundation|fundamentals? of nursing|fundamental nursing/i],
-   ['Medical-Surgical Nursing',/medical surgical|medical.surgical|adult health nursing/i],
-   ['Anatomy & Physiology',/anatomy\s*(?:and|&)\s*physiology|human anatomy/i],
-   ['Community Health Nursing',/community health nursing|community health|public health nursing/i],
-   ['Pharmacology',/\bpharmacology\b|drug study/i],
-   ['Child Health Nursing',/child health nursing|paediatric nursing|pediatric nursing/i],
+   ['Nursing Foundation',/nursing foundation|fundamentals? of nursing|fundamental nursing|first aid/i],
+   ['Anatomy & Physiology',/anatomy.*physiology|human anatomy/i],
+   ['Biochemistry',/biochemistry/i],
+   ['Nutrition & Dietetics',/nutrition|dietetics/i],
+   ['Psychology',/psychology/i],
+   ['Sociology',/sociology/i],
+   ['Microbiology',/microbiology/i],
+   ['Pathology & Genetics',/pathology|genetics/i],
+   ['Pharmacology',/pharmacology|drug study/i],
+   ['Medical-Surgical Nursing I',/medical surgical.*(?:i|1)|adult health nursing/i],
+   ['Medical-Surgical Nursing II',/medical surgical.*(?:ii|2)/i],
+   ['Child Health Nursing',/child health|paediatric nursing|pediatric nursing/i],
+   ['Obstetrics & Gynaecology Nursing',/obstetric.*nursing|gynaecology nursing|gynecology nursing|maternal health|midwifery/i],
+   ['Community Health Nursing I',/community health.*(?:i|1)|public health nursing/i],
+   ['Community Health Nursing II',/community health.*(?:ii|2)/i],
    ['Mental Health Nursing',/mental health nursing|psychiatric nursing/i],
-   ['Obstetrics & Gynaecology Nursing',/obstetric.*nursing|gynaecology nursing|gynecology nursing|maternal health nursing/i]
+   ['Nursing Research & Statistics',/nursing research|research methodology|statistics/i],
+   ['Nursing Education',/nursing education/i],
+   ['Nursing Administration',/nursing administration|nursing management/i],
+   ['Critical Care Nursing',/critical care|intensive care/i],
+   ['Emergency & Disaster Nursing',/emergency nursing|disaster management/i],
+   ['Oncology Nursing',/oncology nursing/i],
+   ['Orthopaedic Nursing',/orthopaedic nursing|orthopedic nursing/i],
+   ['Neurological Nursing',/neurological nursing|neuro nursing/i],
+   ['Cardiovascular Nursing',/cardiovascular nursing|cardiac nursing/i],
+   ['Nephrology & Urology Nursing',/nephrology nursing|urology nursing|renal nursing/i],
+   ['Geriatric Nursing',/geriatric nursing/i],
+   ['Palliative Care Nursing',/palliative care/i],
+   ['Forensic Nursing',/forensic nursing/i],
+   ['Nursing Informatics',/nursing informatics/i],
+   ['Infection Prevention & Control',/infection prevention|infection control/i],
+   ['Reproductive & Child Health',/reproductive.*child health|r c h/i],
+   ['Environmental Hygiene',/environmental hygiene|environmental health/i]
+
   ];
   for(const line of lines){
    if(/^page\s+\d+(?:\s+of\s+\d+)?$/i.test(line))continue;
