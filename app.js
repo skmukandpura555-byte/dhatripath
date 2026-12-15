@@ -739,7 +739,7 @@ async function admin(){
   if(!pdfQuestions.length){status.textContent='Pehle PDF read karke MCQs extract karein.';return}
   if(pdfQuestions.some(q=>q.correct<0)){status.textContent='Pehle har MCQ ka correct answer select karein.';return}
   btn.disabled=true;status.textContent='Saare MCQs Question Bank mein save ho rahe hain...';
-  try{const result=await window.DHATRI_AUTH.saveQuestionBankBatch(pdfQuestions.map(q=>({course_id:document.getElementById('pdfTestCourse').value,subject:document.getElementById('pdfTestSubject').value,topic:'PDF Import',question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation||'',difficulty:'moderate',target_categories:[document.getElementById('pdfQbCategory').value],source_file_name:document.getElementById('mcqPdfFile').files[0]?.name||null})));
+  try{const result=await window.DHATRI_AUTH.saveQuestionBankBatch(pdfQuestions.map(q=>({course_id:document.getElementById('pdfTestCourse').value,subject:q.subject||document.getElementById('pdfTestSubject').value,topic:'PDF Import',question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation||'',difficulty:'moderate',target_categories:[document.getElementById('pdfQbCategory').value],source_file_name:document.getElementById('mcqPdfFile').files[0]?.name||null})));
    status.textContent=result.saved+' MCQs saved; '+result.duplicates+' duplicate(s) skipped. Sab Pending Review mein hain. Unique code auto-generate hoga.';
    await drawQuestionBankAdmin();
   }catch(err){status.textContent=err.message}finally{btn.disabled=false}
