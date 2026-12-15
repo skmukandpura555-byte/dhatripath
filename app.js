@@ -212,20 +212,26 @@ function tests(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
  const count=practiceQs.length;
- const subjectCards=subjects.filter(x=>x!=='All subjects').map((subject,i)=>'<a class="simple-subject-card" href="#subject-test-'+encodeURIComponent(subject)+'"><span>'+escapeHistoryText(subject)+'</span><b>Start →</b></a>').join('');
+ const subjectCards=subjects.filter(x=>x!=='All subjects').map(subject=>'<a class="simple-subject-card" href="#subject-test-'+encodeURIComponent(subject)+'"><span>'+escapeHistoryText(subject)+'</span><b>Start →</b></a>').join('');
+ const categories=[
+  {icon:'🏆',name:'PYQ Practice',desc:'Previous year pattern questions',meta:'Test 01 · 20 MCQ',href:'#start-20',tone:'pyq'},
+  {icon:'⚡',name:'Mini Test',desc:'Quick daily practice',meta:'Test 02 · 20 MCQ',href:'#start-20',tone:'mini'},
+  {icon:'📚',name:'Subject Wise',desc:'Nursing subjects alag-alag',meta:'Test 03 · Subject test',href:'#subject-test-Nursing%20Foundation',tone:'subject'},
+  {icon:'🎯',name:'Grand Test',desc:'Full-length exam practice',meta:'Test 04 · 100 MCQ',href:'#start-100',tone:'grand'},
+  {icon:'📝',name:'Mock Test',desc:'Exam jaisa timed test',meta:'Test 05 · 50 MCQ',href:'#start-50',tone:'mock'},
+  {icon:'⏱️',name:'Speed Test',desc:'Time management practice',meta:'Test 06 · 20 MCQ',href:'#start-20',tone:'speed'},
+  {icon:'🧠',name:'Question Bank',desc:'Available questions se practice',meta:'Test 07 · '+count+' questions',href:'#start-all',tone:'bank'},
+  {icon:'📄',name:'Uploaded Tests',desc:'Admin ke published tests',meta:'Test 08 · View all',href:'#published-tests',tone:'upload'}
+ ];
+ const categoryCards=categories.map((c,i)=>'<a class="test-category-card test-tone-'+c.tone+'" href="'+c.href+'"><span class="test-category-number">'+String(i+1).padStart(2,'0')+'</span><span class="test-category-logo" aria-hidden="true">'+c.icon+'</span><b>'+c.name+'</b><small>'+c.desc+'</small><em>'+c.meta+'</em><strong>Open →</strong></a>').join('');
  const body=`
- <section class="simple-test-intro"><div><span>NURSING LEARNING • TEST SERIES</span><h2>Practice. Test. Improve.</h2><p>Apni preparation ke hisaab se test chunein.</p></div></section>
- <section class="simple-test-section"><div class="simple-test-heading"><h2>Exam categories</h2><p>Target exam select karein</p></div><div class="simple-exam-list">
- <a href="#exams">AIIMS NORCET</a><a href="#exams">ESIC Nursing</a><a href="#exams">RRB Nursing</a><a href="#exams">State Staff Nurse</a><a href="#exams">CHO</a><a href="#exams">GNM / ANM</a>
- </div></section>
- <section class="simple-test-section"><div class="simple-test-heading"><h2>Test series</h2><p>Available preparation packages</p></div><div class="simple-package-list">
+ <section class="simple-test-intro"><div><span>NURSING LEARNING • TEST SERIES</span><h2>Choose your test</h2><p>Apni preparation ke hisaab se category select karein.</p></div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Test categories</h2><p>Har box mein test type aur number diya gaya hai.</p></div><div class="test-category-grid">${categoryCards}</div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Test series packages</h2><p>Apne enrolled course ke tests dekhein</p></div><div class="simple-package-list">
  <a href="#courses"><b>NORCET 12</b><span>View tests →</span></a><a href="#courses"><b>NORCET 13</b><span>View tests →</span></a><a href="#courses"><b>LMR Series</b><span>View tests →</span></a><a href="#courses"><b>Plan C Platinum</b><span>View tests →</span></a>
  </div></section>
- <section class="simple-test-section"><div class="simple-test-heading"><h2>Start mock test</h2><p>Question count choose karein</p></div><div class="simple-mock-list">
- <a href="#start-20"><b>20 MCQ</b><span>Quick test · 20 min</span><strong>Start →</strong></a><a href="#start-50"><b>50 MCQ</b><span>Standard test · 50 min</span><strong>Start →</strong></a><a href="#start-100"><b>100 MCQ</b><span>Grand test · 100 min</span><strong>Start →</strong></a><a href="#start-all"><b>Question Bank</b><span>${count} available questions</span><strong>Start →</strong></a>
- </div></section>
- <section class="simple-test-section"><div class="simple-test-heading"><h2>Subject-wise tests</h2><p>Apne weak subject ki practice karein</p></div><div class="simple-subject-list">${subjectCards}</div></section>
- <section class="simple-test-section"><div class="simple-test-heading"><h2>Published tests</h2><p>Admin ke dwara add kiye gaye tests</p></div><div id="publishedAdminTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Subject-wise practice</h2><p>Apne weak subject ki practice karein</p></div><div class="simple-subject-list">${subjectCards}</div></section>
+ <section class="simple-test-section" id="published-tests"><div class="simple-test-heading"><h2>Published tests</h2><p>Admin ke dwara add kiye gaye tests</p></div><div id="publishedAdminTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>
  <section class="simple-test-section"><div class="simple-test-heading"><h2>My test performance</h2><p>Apne previous results dekhein</p></div>${testHistoryMarkup()}<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>`;
  shell('TEST SERIES','Test Series','Apni taiyari ko regular practice se improve karein.',body);
  loadCloudTestHistory();loadPublishedAdminTests();
