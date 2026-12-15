@@ -361,9 +361,13 @@ function norcet12CategoryPage(kind){
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
- // Keep the original dashboard visible and open the locked NORCET 12 details below the carousel.
- home();
- Promise.resolve().then(()=>courseDetails('norcet12',catalog,true));
+ // Open the same NORCET 12 course detail screen used by Courses > Explore course.
+ // This keeps Description, locked Content, price and payment flow identical from both entry points.
+ courses();
+ Promise.resolve().then(()=>{
+  const openButton=moduleView.querySelector('[data-course-open="norcet12"]');
+  if(openButton)openButton.click();
+ });
 }
 
 async function loadNorcet12Published(){
