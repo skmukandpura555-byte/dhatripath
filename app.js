@@ -897,18 +897,18 @@ async function admin(){
  // Admin menu with separate full-page views for every control.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
- controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">CONTROL CENTRE</span><h2>Admin controls</h2><p>Kisi option par tap karein. Har control apne alag page par khulega.</p></div>';
+ controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">DHATRIPATH ADMIN</span><h2>Admin Panel</h2><p>Jo kaam karna hai, us box par tap karein. PDF aur MCQ ke options alag-alag saaf diye gaye hain.</p></div>';
  const adminSections=[...moduleView.children].filter(el=>!el.classList.contains('module-hero')&&el!==controlMenu);
  const sectionMeta=[
-  ['PDF notes upload','Naya PDF study material upload aur publish karein.','↑'],
-  ['Uploaded resources','PDF resources edit, publish ya delete karein.','▤'],
-  ['MCQ test builder','Questions add karke test create karein.','☷'],
-  ['Course pricing & payment requests','Price, validity, UPI aur student payments manage karein.','₹'],
-  ['Coupons & referral offers','Coupons, discounts aur referral offers manage karein.','％'],
-  ['PDF se MCQ test banayein','PDF se 20, 50, 100 ya saare MCQs import karein.','⇧'],
-  ['Central MCQ Question Bank','Saved MCQs review, approve aur students ke liye release karein.','☷'],
-  ['Uploaded MCQ list','Har uploaded PDF aur subject mein kitne MCQs hain, dekhein.','▤'],
-  ['Admin analytics & student report','Student attempts aur learning performance dekhein.','▥']
+  ['PDF Upload','Study notes ki PDF upload karein aur students ke liye publish karein.','↑'],
+  ['Uploaded PDFs','Pehle upload ki hui PDFs ko dekhein, edit karein ya publish karein.','▤'],
+  ['Manual Test Builder','Khud questions add karke MCQ test banayein.','☷'],
+  ['Course Price & Payments','Course price, validity, UPI aur payment requests manage karein.','₹'],
+  ['Coupons & Offers','Discount coupons aur referral offers manage karein.','％'],
+  ['PDF to MCQ Test','PDF select karke 20, 50, 100 ya saare MCQs ka test banayein.','⇧'],
+  ['Question Bank Review','Saved MCQs check karein aur approve/reject karein.','☷'],
+  ['Student Performance','Students ke test attempts aur learning report dekhein.','▥'],
+  ['MCQ Folder Library','Subject → PDF/Test → har MCQ ki list dekhein.','📁']
  ];
  const pageBack=document.createElement('button');
  pageBack.type='button';pageBack.className='outline-button';pageBack.textContent='← Back to Admin Panel';
