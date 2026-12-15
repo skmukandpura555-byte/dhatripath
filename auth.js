@@ -184,9 +184,22 @@
  }
  async function listResources(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
+  if(adminMode&&(!currentUser||!(await isAdmin())))throw new Error('Admin access required.');
   let query=client.from('study_resources').select('id,course_id,subject,topic,title,description,file_url,file_name,is_published,created_at').order('created_at',{ascending:false});
   if(!adminMode)query=query.eq('is_published',true);
-  const {data,error}=await query;if(error)throw error;return data||[];
+  const {data,error}=await query;if(error)throw error;
+  const adminUser=!!(currentUser&&await isAdmin());
+  return await Promise.all((data||[]).map(async row=>{
+   const raw=String(row.file_url||'');let path=raw;
+   const marker='/object/public/study-resources/';
+   if(raw.includes(marker))path=raw.split(marker).pop().split('?')[0];
+   else if(raw.includes('/object/sign/study-resources/'))path=raw.split('/object/sign/study-resources/').pop().split('?')[0];
+   let allowed=adminUser;
+   if(!allowed&&currentUser&&row.course_id){try{allowed=await hasCourseAccess(row.course_id)}catch(e){allowed=false}}
+   let signed=null;
+   if(path&&allowed){const {data:signedData,error:signedError}=await client.storage.from('study-resources').createSignedUrl(path,3600);if(!signedError)signed=signedData?.signedUrl||null;}
+   return {...row,file_url:signed||null,storage_path:path};
+  }));
  }
  async function uploadResource(file){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
@@ -195,11 +208,11 @@
   const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=currentUser.id+'/'+Date.now()+'-'+clean;
   const {data,error}=await client.storage.from('study-resources').upload(path,file,{contentType:'application/pdf',upsert:false});
   if(error)throw error;
-  return {url:client.storage.from('study-resources').getPublicUrl(data.path).data.publicUrl,name:file.name};
+  return {url:data.path,name:file.name};
  }
  async function saveResource(r){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
-  const payload={course_id:r.course_id||'norcet12',subject:r.subject,topic:r.topic,title:r.title,description:r.description||'',file_url:r.file_url||null,file_name:r.file_name||null,is_published:!!r.is_published,created_by:currentUser.id};
+  const payload={course_id:r.course_id||'norcet12',subject:r.subject,topic:r.topic,title:r.title,description:r.description||'',file_url:r.storage_path||r.file_url||null,file_name:r.file_name||null,is_published:!!r.is_published,created_by:currentUser.id};
   const q=r.id?client.from('study_resources').update(payload).eq('id',r.id):client.from('study_resources').insert(payload);
   const {error}=await q;if(error)throw error;return true;
  }
