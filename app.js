@@ -521,9 +521,6 @@ async function admin(){
    form.reset();document.getElementById('resourceId').value='';document.getElementById('resourceFile').required=true;document.getElementById('resourceFormTitle').textContent='Add study material';status.textContent='Resource successfully saved.';await draw();
   }catch(err){status.textContent=err.message}finally{save.disabled=false}
  };
- try{await draw()}catch(e){document.getElementById('adminResourceList').textContent=e.message}
-
-
  // Build a reliable accordion from every top-level admin section.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
@@ -553,6 +550,10 @@ async function admin(){
   });
  });
  moduleView.insertBefore(controlMenu,moduleView.children[1]||null);
+
+ try{await draw()}catch(e){document.getElementById('adminResourceList').textContent=e.message}
+
+
 
 
 }
