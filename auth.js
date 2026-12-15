@@ -32,10 +32,31 @@
   }else{
    document.getElementById('authTitle').textContent='DHATRIPATH Login';
    document.getElementById('authIntro').textContent='Registered Gmail aur password se login karein.';
-   content.innerHTML='<label class="auth-field"><span>Gmail / Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com" required></label><label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Apna password enter karein" required></label><div class="auth-actions"><button class="auth-primary" id="authSignIn">Login</button></div><button class="auth-text-button" id="authShowSignup" type="button">Naya account banayein / Register</button>';
+   content.innerHTML='<label class="auth-field"><span>Gmail / Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com" required></label><label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Apna password enter karein" required></label><div class="auth-actions"><button class="auth-primary" id="authSignIn">Login</button></div><button class="auth-text-button" id="authForgotPassword" type="button">Forgot password? Purane account ka password set karein</button><button class="auth-text-button" id="authShowSignup" type="button">Naya account banayein / Register</button>';
    document.getElementById('authSignIn').onclick=()=>submit('signin');
    document.getElementById('authShowSignup').onclick=showSignupForm;
+   document.getElementById('authForgotPassword').onclick=sendPasswordReset;
 
+ }
+ async function sendPasswordReset(){
+  if(!configured){message('Supabase connection setup pending hai.',true);return}
+  const email=document.getElementById('authEmail').value.trim();
+  if(!email){message('Pehle apna registered Gmail enter karein.',true);return}
+  try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl});if(error)throw error;message('Password reset link Gmail par bhej diya hai. Link kholkar naya password set karein.',false)}
+  catch(err){message(err.message||'Password reset email nahi bheja gaya.',true)}
+ }
+ function showNewPasswordForm(){
+  ensureDialog();const wrap=document.getElementById('dhatriAuthBackdrop');wrap.hidden=false;
+  document.getElementById('authTitle').textContent='Set new password';
+  document.getElementById('authIntro').textContent='Purane account ke liye naya password banayein.';
+  document.getElementById('authContent').innerHTML='<label class="auth-field"><span>New password</span><input id="authNewPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label><label class="auth-field"><span>Confirm password</span><input id="authConfirmPassword" type="password" autocomplete="new-password" placeholder="Password dobara enter karein"></label><div class="auth-actions"><button class="auth-primary" id="authSaveNewPassword">Save password</button></div>';
+  document.getElementById('authSaveNewPassword').onclick=async()=>{
+   const password=document.getElementById('authNewPassword').value,confirm=document.getElementById('authConfirmPassword').value;
+   if(password.length<6){message('Password kam se kam 6 characters ka hona chahiye.',true);return}
+   if(password!==confirm){message('Dono password match nahi kar rahe.',true);return}
+   const {error}=await client.auth.updateUser({password});if(error){message(error.message,true);return}
+   message('Password set ho gaya. Ab Gmail aur password se login kar sakte hain.',false);setTimeout(()=>{close();show()},900);
+  };
  }
  function showSignupForm(){
   const content=document.getElementById('authContent');
@@ -261,7 +282,7 @@
   if(client){
    const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();
    window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();
-   client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink()});
+   client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();if(event==='PASSWORD_RECOVERY')showNewPasswordForm()});
   }else updateProfile();
  }
 
