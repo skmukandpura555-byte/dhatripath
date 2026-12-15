@@ -500,9 +500,8 @@ async function courseDetails(id,catalog){
   ]:[];
   const categoryHtml=categoryRows.length?'<h3>Test Series Content</h3><div class="course-detail-category-list">'+categoryRows.map((x,i)=>'<a class="test-category-card course-detail-category-card" href="#'+x[2]+'"><span class="course-category-number">'+(i+1)+'</span><span class="test-category-logo">'+['🏆','⚡','📚','🩺','🎯','📅'][i]+'</span><span class="course-category-copy"><b>'+x[0]+'</b><small>'+x[1]+'</small></span><span class="course-category-arrow">›</span></a>').join('')+'</div>':'';
   const pdfHtml=pdfs.length?pdfs.map(r=>'<a class="admin-resource-row" href="'+escapeHistoryText(r.file_url||'#')+'" target="_blank" rel="noopener"><div><b>'+escapeHistoryText(r.title)+'</b><small>'+escapeHistoryText(r.subject||'')+' · '+escapeHistoryText(r.topic||'')+'</small></div></a>').join(''):'<p class="course-empty-note">Abhi koi PDF content publish nahi hua.</p>';
-  const testHtml=courseTests.length?courseTests.map(t=>'<a class="admin-resource-row" href="#custom-test-'+encodeURIComponent(t.id)+'"><div><b>'+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject||'General Nursing')+' · '+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div></a>').join(''):'<p class="course-empty-note">Abhi koi MCQ test publish nahi hua.</p>';
   const target=document.getElementById('courseLiveContent');
-  if(target)target.innerHTML=categoryHtml+'<h3>Study Material</h3><div class="simple-published-list">'+pdfHtml+'</div><h3 style="margin-top:22px">Published MCQ Tests</h3><div class="simple-published-list">'+testHtml+'</div>';
+  if(target)target.innerHTML=categoryHtml+'<h3>Study Material</h3><div class="simple-published-list">'+pdfHtml+'</div>';
  }catch(err){const target=document.getElementById('courseLiveContent');if(target)target.innerHTML='<div class="module-notice">Course content load nahi hua: '+escapeHistoryText(err.message)+'</div>'}
 }
 async function notes(){
