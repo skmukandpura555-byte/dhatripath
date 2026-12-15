@@ -363,9 +363,7 @@ function norcet12CategoryPage(kind){
  })().catch(e=>{if(el)el.textContent='Tests load nahi ho paaye: '+e.message});
 }
 function norcet12SubjectFolderPage(subject){
- const key='norcet12-subject-folder-'+encodeURIComponent(subject);
- history.pushState(null,'','#'+key);
- const body='<a class="outline-button" href="#norcet12-subject">← All subject folders</a><section class="simple-test-section"><div class="simple-test-heading"><h2>'+escapeHistoryText(subject)+'</h2><p>Is subject ke published tests</p></div><div id="norcet12SubjectFolderTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
+  const body='<a class="outline-button" href="#norcet12-subject">← All subject folders</a><section class="simple-test-section"><div class="simple-test-heading"><h2>'+escapeHistoryText(subject)+'</h2><p>Is subject ke published tests</p></div><div id="norcet12SubjectFolderTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
  practiceSubpage('NORCET-12 SUBJECT FOLDERS',subject+' Tests','Sirf '+escapeHistoryText(subject)+' ke tests.',''+body,'norcet12');
  const el=document.getElementById('norcet12SubjectFolderTests');if(!el)return;
  (async()=>{
@@ -1102,7 +1100,7 @@ function navigateFromHash(){render((location.hash||'#home').slice(1))}
 document.addEventListener('submit',e=>{if(e.target?.id==='ownTestForm'){e.preventDefault();createOwnTest(e)}});
 document.addEventListener('change',e=>{if(e.target?.id==='ownQuestionCount')updateOwnTestTime();if(e.target?.name==='ownTags'||e.target?.id==='ownSubject'||e.target?.id==='ownQbCategory')updateOwnQuestionAvailability()});
 document.addEventListener('click',e=>{const own=e.target.closest('[data-own-attempt]');if(own){e.preventDefault();startOwnTest(own.dataset.ownAttempt);return}});
-document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]){e.preventDefault();go(key)}else if(['start-20','start-50','start-100'].includes(key)){e.preventDefault();startTest(Number(key.split('-')[1]));window.scrollTo(0,0)}else if(key==='start-all'||key==='start-40'){e.preventDefault();startTest(9999);window.scrollTo(0,0)}else if(key==='start-norcet'){e.preventDefault();startTest(20);window.scrollTo(0,0)}else if(key.startsWith('subject-test-')){e.preventDefault();startTest(20,decodeURIComponent(key.slice(13)));window.scrollTo(0,0)}else if(key.startsWith('custom-test-')){e.preventDefault();startCustomTest(key.slice(12));window.scrollTo(0,0)}});
+document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]||key==='norcet12-subject'||key.startsWith('norcet12-subject-folder-')){e.preventDefault();go(key)}else if(['start-20','start-50','start-100'].includes(key)){e.preventDefault();startTest(Number(key.split('-')[1]));window.scrollTo(0,0)}else if(key==='start-all'||key==='start-40'){e.preventDefault();startTest(9999);window.scrollTo(0,0)}else if(key==='start-norcet'){e.preventDefault();startTest(20);window.scrollTo(0,0)}else if(key.startsWith('subject-test-')){e.preventDefault();startTest(20,decodeURIComponent(key.slice(13)));window.scrollTo(0,0)}else if(key.startsWith('custom-test-')){e.preventDefault();startCustomTest(key.slice(12));window.scrollTo(0,0)}});
 document.querySelectorAll('[data-section]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.section)}));
 window.addEventListener('popstate',navigateFromHash);window.addEventListener('hashchange',navigateFromHash);
 menuButton?.addEventListener('click',()=>sidebar.classList.toggle('open'));
