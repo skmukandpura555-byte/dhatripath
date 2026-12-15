@@ -161,24 +161,24 @@
 
  async function listCourseProducts(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
-  let query=client.from('course_products').select('course_id,title,price,validity_days,upi_id,qr_image_url,is_active,updated_at').order('course_id');
+  let query=client.from('course_products').select('course_id,title,price,validity_days,upi_id,qr_image_url,is_active,updated_at,demo_enabled,demo_days,referral_discount_percent,offer_price,offer_starts_at,offer_ends_at').order('course_id');
   if(!adminMode)query=query.eq('is_active',true);
   const {data,error}=await query;if(error)throw error;return data||[];
  }
  async function saveCourseProduct(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
-  const payload={course_id:record.course_id,title:record.title,price:Number(record.price),validity_days:Number(record.validity_days),upi_id:record.upi_id||'',qr_image_url:record.qr_image_url||'',is_active:!!record.is_active,updated_by:currentUser.id,updated_at:new Date().toISOString()};
+  const payload={course_id:record.course_id,title:record.title,price:Number(record.price),validity_days:Number(record.validity_days),upi_id:record.upi_id||'',qr_image_url:record.qr_image_url||'',is_active:!!record.is_active,demo_enabled:!!record.demo_enabled,demo_days:Number(record.demo_days||3),referral_discount_percent:Number(record.referral_discount_percent||0),offer_price:record.offer_price?Number(record.offer_price):null,offer_starts_at:record.offer_starts_at||null,offer_ends_at:record.offer_ends_at||null,updated_by:currentUser.id,updated_at:new Date().toISOString()};
   const {error}=await client.from('course_products').upsert(payload,{onConflict:'course_id'});if(error)throw error;return true;
  }
  async function createCourseOrder(record){
   if(!client||!currentUser)throw new Error('Course purchase ke liye pehle sign in karein.');
-  const payload={user_id:currentUser.id,course_id:record.course_id,payer_name:String(record.payer_name||'').trim(),utr:String(record.utr||'').trim().toUpperCase()};
+  const payload={user_id:currentUser.id,course_id:record.course_id,payer_name:String(record.payer_name||'').trim(),utr:String(record.utr||'').trim().toUpperCase(),coupon_code:String(record.coupon_code||'').trim().toUpperCase()||null,referral_code:String(record.referral_code||'').trim().toUpperCase()||null};
   if(!payload.payer_name||!payload.utr)throw new Error('Payer name aur UTR/transaction ID zaroori hai.');
   const {data,error}=await client.from('course_orders').insert(payload).select('id,status,amount,created_at').single();if(error)throw error;return data;
  }
  async function listCourseOrders(adminMode=false){
   if(!client||!currentUser)throw new Error('Sign in required.');
-  let query=client.from('course_orders').select('id,user_id,course_id,payer_name,utr,amount,status,created_at,reviewed_at,expires_at').order('created_at',{ascending:false});
+  let query=client.from('course_orders').select('id,user_id,course_id,payer_name,utr,amount,base_amount,discount_amount,coupon_code,referral_code,status,created_at,reviewed_at,expires_at,refund_status,refund_note').order('created_at',{ascending:false});
   if(!adminMode)query=query.eq('user_id',currentUser.id);
   else if(!(await isAdmin()))throw new Error('Admin access required.');
   const {data,error}=await query;if(error)throw error;return data||[];
@@ -190,10 +190,28 @@
  }
  async function hasCourseAccess(courseId){
   if(!client||!currentUser)return false;
-  const {data,error}=await client.from('course_orders').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).eq('status','approved').gt('expires_at',new Date().toISOString()).limit(1);
-  if(error)throw error;return !!(data&&data.length);
+  const now=new Date().toISOString();
+  const [orders,demos]=await Promise.all([
+   client.from('course_orders').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).eq('status','approved').gt('expires_at',now).limit(1),
+   client.from('course_demo_enrollments').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).gt('expires_at',now).limit(1)
+  ]);
+  if(orders.error)throw orders.error;if(demos.error)throw demos.error;
+  return !!((orders.data&&orders.data.length)||(demos.data&&demos.data.length));
  }
-
- window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess};
+ async function getMyReferralCode(){if(!client||!currentUser)throw new Error('Sign in required.');const {data,error}=await client.rpc('dhatripath_my_referral_code');if(error)throw error;return data;}
+ async function enrollDemo(courseId){if(!client||!currentUser)throw new Error('Free demo ke liye sign in karein.');const {data,error}=await client.rpc('dhatripath_enroll_demo',{p_course_id:courseId});if(error)throw error;return data;}
+ async function getCourseNotifications(){if(!client||!currentUser)return [];await client.rpc('dhatripath_generate_expiry_reminders');const {data,error}=await client.from('course_notifications').select('id,type,title,message,created_at,read_at,related_order_id').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);if(error)throw error;return data||[];}
+ async function markCourseNotificationRead(id){if(!client||!currentUser)throw new Error('Sign in required.');const {error}=await client.from('course_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser.id);if(error)throw error;return true;}
+ async function requestCourseRefund(orderId,note){if(!client||!currentUser)throw new Error('Sign in required.');const {error}=await client.rpc('dhatripath_request_refund',{p_order_id:orderId,p_note:String(note||'')});if(error)throw error;return true;}
+ async function saveCourseCoupon(record){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const code=String(record.code||'').trim().toUpperCase();if(!/^[A-Z0-9_-]{3,30}$/.test(code))throw new Error('Coupon code 3-30 letters/numbers ka hona chahiye.');
+  const payload={code,discount_type:record.discount_type,discount_value:Number(record.discount_value),course_id:record.course_id||null,max_redemptions:record.max_redemptions?Number(record.max_redemptions):null,starts_at:record.starts_at||null,ends_at:record.ends_at||null,is_active:!!record.is_active,created_by:currentUser.id};
+  const {error}=await client.from('course_coupons').upsert(payload,{onConflict:'code'});if(error)throw error;return true;
+ }
+ async function listCourseCoupons(){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {data,error}=await client.from('course_coupons').select('*').order('created_at',{ascending:false});if(error)throw error;return data||[];}
+ async function setCourseCouponActive(code,active){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('course_coupons').update({is_active:!!active}).eq('code',code);if(error)throw error;return true;}
+ async function setCourseRefundStatus(orderId,status,note){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');if(!['approved','rejected','processed'].includes(status))throw new Error('Invalid refund status.');const {error}=await client.from('course_orders').update({refund_status:status,refund_note:String(note||'').slice(0,500),refunded_at:status==='processed'?new Date().toISOString():null}).eq('id',orderId);if(error)throw error;return true;}
+ window.DHATRI_AUTH={open:show,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
