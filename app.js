@@ -631,23 +631,32 @@ async function admin(){
  async function getPdfJs(){if(window.pdfjsLib)return window.pdfjsLib;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('PDF reader load nahi hua. Internet check karein.'));document.head.appendChild(script)});if(!window.pdfjsLib)throw new Error('PDF reader start nahi hua.');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}
  async function getOcr(){if(window.Tesseract)return window.Tesseract;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('OCR library load nahi hui. Internet check karein.'));document.head.appendChild(script)});return window.Tesseract}
  function extractPdfQuestions(raw){
-  const lines=raw.replace(/\u00a0/g,' ').split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),items=[];let q=null,optionIndex=-1;
+  const lines=raw.replace(/\\u00a0/g,' ').split(/\\r?\\n/).map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean),items=[];
+  let q=null,optionIndex=-1,inExplanation=false;
   for(const line of lines){
-   const qm=line.match(/^(?:Q(?:uestion)?\s*)?(\d{1,3})\s*[.)\-:]\s*(.+)$/i);
-   const om=line.match(/^\s*\(?([A-D])\)?\s*[.)\-:]\s*(.+)$/i);
-   if(qm){q={number:+qm[1],question:qm[2],options:[],correct:-1,explanation:''};items.push(q);optionIndex=-1;continue}
+   if(/^page\\s+\\d+(?:\\s+of\\s+\\d+)?$/i.test(line))continue;
+   const qm=line.match(/^(?:Q(?:uestion)?\\s*)?(\\d{1,3})\\s*[.)\\-:]\\s*(.+)$/i);
+   if(qm){
+    q={number:+qm[1],question:qm[2],options:[],correct:-1,explanation:''};
+    items.push(q);optionIndex=-1;inExplanation=false;continue;
+   }
    if(!q)continue;
-   if(om){const letter='ABCD'.indexOf(om[1].toUpperCase());if(letter<4){q.options[letter]=om[2];optionIndex=letter}continue}
-   const am=line.match(/(?:correct\s+answer|answer\s*key|answer|ans\.?)\s*[:.)\-]?\s*\(?([A-D])\)?\b/i);
+   const rationale=line.match(/^rationale(?:\\s*\\/\\s*explanation|\\s+and\\s+explanation)?\\s*[:\\-]?\\s*(.*)$/i);
+   if(rationale){inExplanation=true;optionIndex=-1;if(rationale[1])q.explanation=(q.explanation+' '+rationale[1]).trim();continue}
+   const am=line.match(/(?:correct\\s+answer|answer\\s*key|answer|ans\\.?)\\s*[:.)\\-]?\\s*\\(?([A-D])\\)?\\b/i);
    if(am){q.correct='ABCD'.indexOf(am[1].toUpperCase());continue}
-   if(optionIndex>=0&&optionIndex<4)q.options[optionIndex]+=' '+line;else q.question+=' '+line;
+   if(inExplanation){q.explanation=(q.explanation+' '+line).trim();continue}
+   const om=line.match(/^\\(?([A-D])\\)?\\s*[.)\\-:]\\s*(.+)$/i);
+   if(om){const letter='ABCD'.indexOf(om[1].toUpperCase());if(letter<4){q.options[letter]=om[2];optionIndex=letter}continue}
+   if(optionIndex>=0&&optionIndex<4)q.options[optionIndex]=(q.options[optionIndex]+' '+line).trim();
+   else q.question=(q.question+' '+line).trim();
   }
   const key=new Map();
   for(const line of lines){
-   let m;const re=/(?:^|[,;|\s])(?:Q\s*)?(\d{1,3})\s*[-:.)]\s*\(?([A-D])\)?(?=$|[,;|\s])/gi;
+   let m;const re=/(?:^|[,;|\\s])(?:Q\\s*)?(\\d{1,3})\\s*[-:.)]\\s*\\(?([A-D])\\)?(?=$|[,;|\\s])/gi;
    while((m=re.exec(line)))key.set(+m[1],'ABCD'.indexOf(m[2].toUpperCase()));
-   const compact=line.match(/^\s*(?:answer\s*key|answers?)\s*[:\-]\s*(.+)$/i);
-   if(compact){const pairs=compact[1].matchAll(/(\d{1,3})\s*[:.)\-]?\s*([A-D])/gi);for(const p of pairs)key.set(+p[1],'ABCD'.indexOf(p[2].toUpperCase()))}
+   const compact=line.match(/^\\s*(?:answer\\s*key|answers?)\\s*[:\\-]\\s*(.+)$/i);
+   if(compact){const pairs=compact[1].matchAll(/(\\d{1,3})\\s*[:.)\\-]?\\s*([A-D])/gi);for(const p of pairs)key.set(+p[1],'ABCD'.indexOf(p[2].toUpperCase()))}
   }
   return items.filter(x=>x.question&&x.options.filter(Boolean).length===4).map(x=>({...x,options:x.options.slice(0,4),correct:x.correct>=0?x.correct:(key.has(x.number)?key.get(x.number):-1)}));
  }
