@@ -1052,7 +1052,7 @@ const search=document.getElementById('globalSearch');search?.addEventListener('k
 window.DHATRI_GO=go;
 navigateFromHash();
 if(window.DHATRI_AUTH?.getUser?.())dpSyncLearningState();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=93',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=95',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 
 
 /* DHATRIPATH 1-7 feature pack: planner, rewards, library bookmarks and tutor workspace */
