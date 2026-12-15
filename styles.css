@@ -881,3 +881,69 @@ input,select,textarea{font-size:17px!important;padding:13px 15px}
  .test-topline{padding:13px}
 }
 @media(max-width:390px){.practice-actions button{padding:9px 10px}.practice-actions .primary-button{margin-left:0}.test-numbers{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* DHATRIPATH unified red theme */
+:root{--ink:#382326;--muted:#8d7478;--line:#f0dfe1;--teal:#c62838;--deep:#7f1725;--bg:#fff8f8;--white:#fff;--shadow:0 10px 28px rgba(126,23,37,.07);--brand-red:#c62838;--brand-dark:#861b2a;--brand-soft:#fff0f1;--brand-pale:#fff7f7}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:#fff;border-right-color:#f0dfe1}
+.brand{color:#382326}.brand-mark{background:linear-gradient(145deg,#a91f30,#d83b49)}.brand-mark span,.brand b span{color:#ffd9dc}
+.side-label{color:#b59a9e}
+.nav-link{color:#806b70}.nav-link:hover,.nav-link.active{background:#fff0f1;color:#b51f31}
+.sidebar-card{background:#fff4f4;border-color:#f7dfe2;color:#73313a}
+.sidebar-card-icon{background:#ffe0e3;color:#b51f31}.sidebar-card a{color:#b51f31}
+.avatar{background:#ffe5e7;color:#a91f30}
+.topbar{border-bottom-color:#f0dfe1}
+.search-box{border-color:#f0dfe1;background:#fffafa}
+.icon-button{color:#9b6870}.notification-button i{background:#c62838}
+.breadcrumb b{color:#8c2733}
+.eyebrow{color:#a85c65}.eyebrow-dot{background:#c62838}
+.welcome-row h1{color:#6f1b28}.wave{color:#c62838}
+.date-pill{border-color:#f0dfe1;color:#8b656b}.date-pill span,.date-pill b{color:#bd2939}
+.hero-panel,.module-hero{background:linear-gradient(112deg,#781725 0%,#a91f30 58%,#d13a49 100%)}
+.hero-tag,.module-hero .module-kicker{color:#ffd0d4}
+.hero-copy h2 em{color:#ffb8bf}
+.primary-button{background:#c62838;color:#fff;box-shadow:0 4px 12px rgba(160,24,42,.15)}
+.primary-button:hover{background:#a91f30;color:#fff}
+.stat-card,.panel,.course-card,.bottom-cta{border-color:#f1e3e4}
+.stat-icon.lilac,.panel-icon{background:#fff0f1;color:#b32637}
+.stat-icon.mint,.panel-icon-green{background:#fce8ea;color:#b32637}
+.stat-icon.peach{background:#fff1e9;color:#c16a3c}
+.exam-blue,.exam-green,.exam-orange,.exam-purple,.exam-teal,.exam-pink{background:#fff3f4;border-color:#f6e1e3;color:#6f2731}
+.exam-card:nth-child(3n+2){background:#fff7f2;border-color:#f5e7df}
+.course-thumb,.thumb-foundation,.thumb-medical,.thumb-community{background:#fff0f1;color:#b32637}
+.text-link,.round-arrow,.module-link{color:#b51f31}
+.round-arrow{border-color:#f0dfe1}
+.module-card{border-color:#f0dfe1;color:#54252c}
+.module-card:hover{border-color:#e9b7bd}
+.module-kicker{color:#b32637}
+.module-notice{border-color:#f0dfe1;background:#fff}
+.outline-button{border-color:#e7b6bc;color:#ad2333}
+.outline-button:hover{background:#fff0f1}
+.answer-option:hover,.answer-option.selected{border-color:#d86a76;background:#fff2f3;color:#a91f30}
+.answer-option.correct{border-color:#61b58e;background:#eff9f2}
+.answer-option.wrong{border-color:#d86a76;background:#fff0f1}
+.habit-number,.cta-symbol{background:#fff0f1;color:#b32637}
+.habit-track span{background:#c62838}
+.updates-card{background:#fff3f3;color:#79333c}
+.updates-card:after{color:#f4dfe1}.updates-top{color:#b32637}.updates-card h3{color:#70232d}.updates-card p{color:#966d72}.updates-card a{color:#b32637}
+.footer-brand{color:#8a303b}
+.mobile-nav a.active{color:#b32637}.mobile-nav a.active span{background:#fff0f1}
+.mobile-nav{border-top-color:#f0dfe1}
+button,.module-toolbar button,.practice-actions button{accent-color:#c62838}
+input:focus,select:focus,textarea:focus{outline:2px solid #f2c4c9;border-color:#c62838}
+.test-topline{background:linear-gradient(110deg,#781725,#b32637)}
+.test-status-strip span{border-color:#f0dfe1;color:#80656a}
+.test-status-strip b{color:#9e2030}
+.test-question-card{border-color:#f0dfe1;box-shadow:0 8px 24px rgba(126,23,37,.06)}
+.test-question-card h2{color:#51252d}
+.test-question-card .module-toolbar{color:#a12b3a}
+.test-progress{background:#f8e8e9}.test-progress span{background:linear-gradient(90deg,#e66a75,#a91f30)}
+.test-question-card .practice-option{border-color:#f0dfe1;background:#fffafa;color:#62434a}
+.test-question-card .practice-option b{background:#ffe8ea;color:#a91f30}
+.test-question-card .practice-option.is-selected{background:#fff0f1;border-color:#c62838;color:#7d1b29}
+.test-question-card .practice-option.is-selected b{background:#c62838;color:#fff}
+.test-palette{border-color:#f0dfe1}
+.test-number.marked{background:#fff0cf;border-color:#e6bd62}
+.practice-actions .primary-button{background:#c62838;color:#fff}
+[style*="--primary"],[style*="--accent"]{scrollbar-color:#c62838 #fff0f1}
+@media(max-width:760px){.sidebar{box-shadow:15px 0 35px rgba(126,23,37,.12)}}
