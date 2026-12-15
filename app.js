@@ -675,13 +675,15 @@ async function admin(){
   for(const line of lines){
    if(/^page\s+\d+(?:\s+of\s+\d+)?$/i.test(line))continue;
    const qm=line.match(/^(?:Q(?:uestion)?\s*)?(\d{1,3})\s*[.)\-:]\s*(.+)$/i);
-   if(qm){q={number:+qm[1],question:qm[2],options:[],correct:-1,explanation:'',subject:currentSubject};items.push(q);optionIndex=-1;inExplanation=false;continue}
-   if(!q||(!q.options.length&&!q.question)){
+   const isOption=/^\(?[A-D]\)?\s*[.)\-:]/i.test(line),isMarker=/^(?:rationale|correct\s+answer|answer\s*key)/i.test(line);
+   if(!qm&&!isOption&&!isMarker){
     const heading=subjectOptions.find(o=>normalize(line)===normalize(o.label)||normalize(line)===normalize(o.value));
-    const alias=aliases.find(x=>x[1].test(line));
-    if(heading)currentSubject=heading.value;else if(alias){const matched=subjectOptions.find(o=>normalize(o.label)===normalize(alias[0])||normalize(o.value)===normalize(alias[0]));currentSubject=matched?.value||alias[0]}
-    continue;
+    const alias=aliases.find(x=>normalize(line)===normalize(x[0])||x[1].test(line));
+    if(heading){currentSubject=heading.value;continue}
+    if(alias){const matched=subjectOptions.find(o=>normalize(o.label)===normalize(alias[0])||normalize(o.value)===normalize(alias[0]));currentSubject=matched?.value||alias[0];continue}
    }
+   if(qm){q={number:+qm[1],question:qm[2],options:[],correct:-1,explanation:'',subject:currentSubject};items.push(q);optionIndex=-1;inExplanation=false;continue}
+   if(!q)continue;
    const rationale=line.match(/^rationale(?:\s*\/\s*explanation|\s+and\s+explanation)?\s*[:\-]?\s*(.*)$/i);
    if(rationale){inExplanation=true;optionIndex=-1;if(rationale[1])q.explanation=(q.explanation+' '+rationale[1]).trim();continue}
    const am=line.match(/(?:correct\s+answer|answer\s*key|answer|ans\.?)\s*[:.)\-]?\s*\(?([A-D])\)?\b/i);
