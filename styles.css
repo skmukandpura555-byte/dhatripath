@@ -1196,3 +1196,11 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .course-category-copy b{font-size:14px;line-height:1.25}
 .course-category-copy small{font-size:11px;line-height:1.35;color:#5e6675}
 .course-category-arrow{font-size:25px;font-weight:700;opacity:.65}
+
+/* Email OTP sign-in and student profile fields */
+.auth-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.auth-field input,.auth-field select{box-sizing:border-box;width:100%;height:44px;border:1px solid #d7e3e6;border-radius:10px;padding:0 12px;font:inherit;font-size:13px;color:#173746;background:#fff;min-width:0}
+.auth-text-button{display:block;margin:13px auto 0;border:0;background:transparent;color:#087f78;font-size:12px;font-weight:750;text-decoration:underline;cursor:pointer;padding:8px}
+.auth-profile-summary{padding:10px 12px;border:1px solid #e3ecee;border-radius:11px;margin:10px 0}
+.auth-profile-summary p{margin:5px 0;font-size:11px}
+@media(max-width:480px){.auth-profile-grid{grid-template-columns:1fr 1fr}.auth-dialog{width:min(100%,430px)}}
