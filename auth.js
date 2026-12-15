@@ -66,7 +66,7 @@
  }
  async function verifyEmailOtp(){
   const token=document.getElementById('authOtpCode').value.trim();
-  if(!pendingEmail||!/^\\d{6}$/.test(token)){message('Email par aaya 6-digit OTP enter karein.',true);return}
+  if(!pendingEmail||!/^\d{6}$/.test(token)){message('Email par aaya 6-digit OTP enter karein.',true);return}
   const btn=document.getElementById('authVerifyOtp');btn.disabled=true;
   try{
    const {data,error}=await client.auth.verifyOtp({email:pendingEmail,token,type:'email'});
