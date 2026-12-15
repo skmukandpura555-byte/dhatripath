@@ -31,7 +31,7 @@ function initDashboardPromo(){const root=document.querySelector('#moduleView .dh
  if(!activity[cursor.toISOString().slice(0,10)])cursor.setDate(cursor.getDate()-1);
  while(activity[cursor.toISOString().slice(0,10)]){streak++;cursor.setDate(cursor.getDate()-1)}
  const dashboard=dashboardPromoMarkup()+`
- <section class="dh-dashboard-bottom">
+ <section class="dh-dashboard-bottom"><article class="dh-dashboard-panel" id="studentDashboardProgress"><b>My learning progress</b><p>Test results load ho rahe hain...</p></article>
  <article class="dh-dashboard-panel dh-streak-panel"><div class="eyebrow">YOUR DAILY MOMENTUM</div><h3>Study streak & rewards</h3><a href="#rewards" class="text-link">View rewards →</a><div style="display:flex;gap:22px;margin:16px 0"><div><strong>${streak}</strong><small style="display:block">Day streak</small></div><div><strong>${Number(reward.points)||0}</strong><small style="display:block">Learning points</small></div><div><strong>${days.length}</strong><small style="display:block">Active study days</small></div></div><p>${activity[new Date().toISOString().slice(0,10)]?'Aaj ki study activity record ho gayi. Great work!':'Aaj ek MCQ solve karke apni study activity record karein.'}</p></article>
  <article class="dh-dashboard-panel" id="studentPerformanceAnalysis"><b>Performance analysis</b><p>Practice data load ho raha hai...</p></article>
  <article class="dh-dashboard-panel dh-tip-panel"><h3>Study tip</h3><p>Pehle topic revise karein, phir Question Bank practice karein aur regular mock test se apni preparation check karein.</p></article>
@@ -39,6 +39,7 @@ function initDashboardPromo(){const root=document.querySelector('#moduleView .dh
  shell('DASHBOARD','','',dashboard);
  initDashboardPromo();
  renderStudentPerformanceAnalysis();
+ loadStudentDashboardProgress();
 }
 window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
 async function loadStudentDashboardProgress(){
@@ -78,10 +79,13 @@ function recordPracticeAnswer(q,answer){
 }
 function practice(){
  if(testClock){clearInterval(testClock);testClock=null}
+ if(!approvedQuestionBankLoaded&&!approvedQuestionBankLoading){
+  loadApprovedQuestionBank().then(()=>{if(location.hash==='#qbank'&&approvedQuestionBankLoaded)practice()});
+ }
  const questionCount=practiceQs.length;
  const planNames=['NORCET 12','NORCET 13','LMR Series','Plan C Platinum'];
  const planBox='<section class="practice-plan-box"><div class="practice-section-icon">🎓</div><div><small>MY SELECTED PLAN</small><b>My learning plan</b><p>Apne enrolled course aur test package ko yahan se continue karein.</p><div class="practice-plan-pills">'+planNames.map(x=>'<span>'+x+'</span>').join('')+'</div></div><a href="#courses">View plan →</a></section>';
- const conceptual='<a class="practice-concept-card" href="#conceptual-practice"><span class="practice-concept-icon">🧠</span><span><small>CONCEPTUAL TEST PRACTICE</small><b>Conceptual Test Practice</b><em>'+questionCount+' questions available · Instant explanation</em></span><strong>Open →</strong></a>';
+ const conceptual='<a class="practice-concept-card" href="#qbank"><span class="practice-concept-icon">🧠</span><span><small>CONCEPTUAL TEST PRACTICE</small><b>Conceptual Test Practice</b><em>'+questionCount+' questions available · Instant explanation</em></span><strong>Open →</strong></a>';
  const quickTiles=[['01','🌅','Daily Round Test','Roz ka mixed revision test · 20 MCQ','dailyround','tile-coral'],['02','⚡','Daily Quiz Test','Quick daily knowledge check · 20 MCQ','dailyquiz','tile-blue'],['03','📚','Subject Assessment Test','Subject choose karke assessment dein','assessment','tile-green'],['04','🏆','All PYQ Exams','AIIMS, ESIC, RRB aur anya nursing exams','pyq','tile-violet']];
  const quickPractice='<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Quick Practice</h2><p>Seedha apna practice test choose karein.</p></div><div class="practice-page-grid">'+quickTiles.map(x=>'<a href="#'+x[4]+'" class="practice-page-tile '+x[5]+'"><span class="practice-tile-number">'+x[0]+'</span><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small><strong>Open page →</strong></a>').join('')+'</div></section>';
  const body=planBox+conceptual+'<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Choose your practice mode</h2><p>Har option apne alag page par khulega.</p></div><div class="practice-mode-grid"><a href="#createhub" class="practice-mode-card practice-mode-self"><span>✍️</span><b>Create Your Test</b><small>Apna test banayein aur attempt karein</small><strong>Open page →</strong></a><a href="#livehub" class="practice-mode-card practice-mode-live"><span>🔴</span><b>Live Test</b><small>Scheduled aur published tests</small><strong>Open page →</strong></a></div></section>'+quickPractice;
@@ -1038,7 +1042,7 @@ function dpWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));
 function dpToday(){return new Date().toISOString().slice(0,10)}
 let dpSyncBusy=false,dpSyncQueued=false;
 function dpLocalLearningState(){
- return {activity:dpRead(DP_ACTIVITY_KEY,{}),rewards:dpRead(DP_REWARDS_KEY,{points:0,earned:[],events:[]}),plan:dpRead(DP_PLAN_KEY,{goal:20,tasks:[]}),bookmarks:dpRead(DP_BOOKMARK_KEY,[])};
+ return {activity:dpRead(DP_ACTIVITY_KEY,{}),rewards:dpRead(DP_REWARDS_KEY,{points:0,earned:[],events:[]}),plan:dpRead(DP_PLAN_KEY,{goal:20,tasks:[]}),bookmarks:dpRead(DP_BOOKMARK_KEY,[]),practiceProgress:dpRead(PRACTICE_PROGRESS_KEY,{})};
 }
 function dpMergeLearningState(cloud,local){
  const c=cloud&&typeof cloud==='object'?cloud:{};
@@ -1049,7 +1053,8 @@ function dpMergeLearningState(cloud,local){
  const rewards={points:earned.reduce((sum,id)=>sum+(id.startsWith('practice:')?2:id.startsWith('test:')?10:1),0),earned,events};
  const plan=(c.plan&&Array.isArray(c.plan.tasks)&&c.plan.tasks.length)?c.plan:(local.plan||{goal:20,tasks:[]});
  const bookmarks=[...new Set([...(c.bookmarks||[]),...(local.bookmarks||[])])];
- return {activity,rewards,plan,bookmarks};
+ const practiceProgress={...(c.practiceProgress||{})};Object.entries(local.practiceProgress||{}).forEach(([subject,item])=>{const old=practiceProgress[subject]||{};practiceProgress[subject]={attempts:Math.max(Number(old.attempts)||0,Number(item.attempts)||0),correct:Math.max(Number(old.correct)||0,Number(item.correct)||0)}});
+ return {activity,rewards,plan,bookmarks,practiceProgress};
 }
 async function dpSyncLearningState(){
  const api=window.DHATRI_AUTH;if(dpSyncBusy||!api?.getUser?.()||!api?.getStudentLearningState||!api?.saveStudentLearningState)return;
@@ -1057,9 +1062,9 @@ async function dpSyncLearningState(){
  try{
   const row=await api.getStudentLearningState(),local=dpLocalLearningState();
   const merged=dpMergeLearningState(row?.state,local);
-  dpWrite(DP_ACTIVITY_KEY,merged.activity);dpWrite(DP_REWARDS_KEY,merged.rewards);dpWrite(DP_PLAN_KEY,merged.plan);dpWrite(DP_BOOKMARK_KEY,merged.bookmarks);
+  dpWrite(DP_ACTIVITY_KEY,merged.activity);dpWrite(DP_REWARDS_KEY,merged.rewards);dpWrite(DP_PLAN_KEY,merged.plan);dpWrite(DP_BOOKMARK_KEY,merged.bookmarks);dpWrite(PRACTICE_PROGRESS_KEY,merged.practiceProgress||{});
   await api.saveStudentLearningState(merged);
-  window.dispatchEvent(new CustomEvent('dhatripath:learning-synced'));
+  window.dispatchEvent(new CustomEvent('dhatripath:learning-synced'));renderStudentPerformanceAnalysis();
  }catch(e){console.warn('DHATRIPATH cloud sync:',e.message||e)}
  finally{dpSyncBusy=false;if(dpSyncQueued){dpSyncQueued=false;dpSyncLearningState()}}
 }
