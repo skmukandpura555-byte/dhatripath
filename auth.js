@@ -275,7 +275,22 @@
  }
  async function saveAdminTest(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
-  const payload={course_id:record.course_id||'norcet12',title:record.title,subject:record.subject,duration_minutes:record.duration_minutes,questions:record.questions,is_published:!!record.is_published,created_by:currentUser.id};
+  const questions=Array.isArray(record.questions)?record.questions:[];
+  if(!questions.length)throw new Error('Test mein kam se kam 1 MCQ hona zaroori hai.');
+  if(questions.length>500)throw new Error('Ek test mein maximum 500 MCQs save ho sakte hain. PDF Batch Test se multiple tests banayein.');
+  const duration=Number(record.duration_minutes);
+  if(!Number.isInteger(duration)||duration<1||duration>600)throw new Error('Test duration 1 se 600 minutes ke beech honi chahiye.');
+  const cleanQuestions=questions.map((q,i)=>{
+   const options=Array.isArray(q.options)?q.options.map(v=>String(v??'').trim()):[];
+   const correct=Number(q.correct??q.correct_index);
+   if(!String(q.question||'').trim())throw new Error('MCQ '+(i+1)+' ka question blank hai.');
+   if(options.length!==4||options.some(v=>!v))throw new Error('MCQ '+(i+1)+' mein chaaron options complete karein.');
+   if(!Number.isInteger(correct)||correct<0||correct>3)throw new Error('MCQ '+(i+1)+' ka correct answer select karein.');
+   return {question:String(q.question).trim(),options,correct,explanation:String(q.explanation||q.rationale||'').trim()};
+  });
+  const subject=window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(record.subject):record.subject;
+  const payload={course_id:record.course_id||'norcet12',title:String(record.title||'').trim(),subject,duration_minutes:duration,questions:cleanQuestions,is_published:!!record.is_published,created_by:currentUser.id};
+  if(!payload.title)throw new Error('Test title likhna zaroori hai.');
   const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
   if(error)throw error;return true;
  }
