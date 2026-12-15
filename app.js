@@ -173,7 +173,9 @@ function practice(){
  const planNames=['NORCET 12','NORCET 13','LMR Series','Plan C Platinum'];
  const planBox='<section class="practice-plan-box"><div class="practice-section-icon">🎓</div><div><small>MY SELECTED PLAN</small><b>My learning plan</b><p>Apne enrolled course aur test package ko yahan se continue karein.</p><div class="practice-plan-pills">'+planNames.map(x=>'<span>'+x+'</span>').join('')+'</div></div><a href="#courses">View plan →</a></section>';
  const conceptual='<a class="practice-concept-card" href="#conceptual-practice"><span class="practice-concept-icon">🧠</span><span><small>CONCEPTUAL TEST PRACTICE</small><b>Conceptual Test Practice</b><em>'+questionCount+' questions available · Instant explanation</em></span><strong>Open →</strong></a>';
- const body=planBox+conceptual+'<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Choose your practice mode</h2><p>Har option apne alag page par khulega.</p></div><div class="practice-mode-grid"><a href="#practicehub" class="practice-mode-card practice-mode-self"><span>✍️</span><b>Practice Test</b><small>Apni speed se test aur custom practice</small><strong>Open page →</strong></a><a href="#livehub" class="practice-mode-card practice-mode-live"><span>🔴</span><b>Live Test</b><small>Scheduled aur published tests</small><strong>Open page →</strong></a></div></section>';
+ const quickTiles=[['01','🌅','Daily Round Test','Roz ka mixed revision test · 20 MCQ','dailyround','tile-coral'],['02','⚡','Daily Quiz Test','Quick daily knowledge check · 20 MCQ','dailyquiz','tile-blue'],['03','📚','Subject Assessment Test','Subject choose karke assessment dein','assessment','tile-green'],['04','🏆','All PYQ Exams','AIIMS, ESIC, RRB aur anya nursing exams','pyq','tile-violet']];
+ const quickPractice='<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Quick Practice</h2><p>Seedha apna practice test choose karein.</p></div><div class="practice-page-grid">'+quickTiles.map(x=>'<a href="#'+x[4]+'" class="practice-page-tile '+x[5]+'"><span class="practice-tile-number">'+x[0]+'</span><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small><strong>Open page →</strong></a>').join('')+'</div></section>';
+ const body=planBox+conceptual+'<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Choose your practice mode</h2><p>Har option apne alag page par khulega.</p></div><div class="practice-mode-grid"><a href="#practicehub" class="practice-mode-card practice-mode-self"><span>✍️</span><b>Practice Test</b><small>Apni speed se test aur custom practice</small><strong>Open page →</strong></a><a href="#livehub" class="practice-mode-card practice-mode-live"><span>🔴</span><b>Live Test</b><small>Scheduled aur published tests</small><strong>Open page →</strong></a></div></section>'+quickPractice;
  shell('PRACTICE CENTRE','Practice & Assessment','Apna plan dekhein aur practice ka section choose karein.',body);
 }
 function practiceSubpage(kicker,title,desc,content,back='qbank'){
@@ -188,7 +190,7 @@ function liveHubPage(){
  loadPracticeLiveTests();
 }
 function createHubPage(){
- const tiles=[['01','✍️','Make Your Own Test','Apne subject, questions aur difficulty se khud ka test banayein','makeown','tile-gold'],['02','🌅','Daily Round Test','Roz ka mixed revision test · 20 MCQ','dailyround','tile-coral'],['03','⚡','Daily Quiz Test','Quick daily knowledge check · 20 MCQ','dailyquiz','tile-blue'],['04','📚','Subject Assessment Test','Subject choose karke assessment dein','assessment','tile-green'],['05','🏆','All PYQ Exams','AIIMS, ESIC, RRB aur anya nursing exams','pyq','tile-violet'],['06','🎯','Custom Mock Test','Timed exam-style mock · 50 MCQ','custommock','tile-gold']];
+ const tiles=[['01','✍️','Make Your Own Test','Apne subject, questions aur difficulty se khud ka test banayein','makeown','tile-gold'],['02','🎯','Custom Mock Test','Timed exam-style mock · 50 MCQ','custommock','tile-gold']];
  const content='<div class="practice-page-grid">'+tiles.map(x=>'<a href="#'+x[4]+'" class="practice-page-tile '+x[5]+'"><span class="practice-tile-number">'+x[0]+'</span><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small><strong>Open page →</strong></a>').join('')+'</div>';
  practiceSubpage('BUILD YOUR TEST','Create Your Test','Apna test format choose karein ya apna custom test banayein.',content,'practicehub');
 }
@@ -277,11 +279,11 @@ function testTypePage(type){
  const c=cfg[type];
  if(!c)return;
  const content='<div class="practice-detail-hero '+c.cls+'"><span>'+c.icon+'</span><small>TEST FORMAT</small><h2>'+c.t+'</h2><p>'+c.d+'</p><div class="practice-detail-meta"><b>'+c.n+' MCQ</b><b>Timed test</b><b>Instant result</b></div></div><div class="practice-start-panel"><h3>Ready to begin?</h3><p>Test start karne par timer chalega. Submit karne ke baad result aur answer review milega.</p><a class="practice-start-button" href="#start-'+c.n+'">Start '+c.t+' →</a></div>';
- practiceSubpage(c.k,c.t,c.d,content,'createhub');
+ practiceSubpage(c.k,c.t,c.d,content,'qbank');
 }
 function assessmentPage(){
  const content='<div class="practice-subject-grid">'+subjects.filter(x=>x!=='All subjects').map((x,i)=>'<a href="#subject-test-'+encodeURIComponent(x)+'" class="practice-subject-tile"><span>'+['🩺','🏥','🧬','🌍','💊'][i]+'</span><b>'+x+'</b><small>20 MCQ assessment</small><strong>Choose subject →</strong></a>').join('')+'</div>';
- practiceSubpage('SUBJECT WISE','Subject Assessment Test','Apna subject select karein. Har subject ka assessment alag se start hoga.',content,'createhub');
+ practiceSubpage('SUBJECT WISE','Subject Assessment Test','Apna subject select karein. Har subject ka assessment alag se start hoga.',content,'qbank');
 }
 function pyqExamsPage(){
  const exams=[
