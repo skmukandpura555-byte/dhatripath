@@ -450,7 +450,9 @@ async function courseDetails(id,catalog,inline=false){
 
  document.getElementById('courseBack').onclick=()=>{if(inline){const target=document.getElementById('dashboardN12Panel');if(target){target.hidden=true;target.innerHTML='';}}else courses();};
  try{
-  const api=window.DHATRI_AUTH,adminUser=!!(api?.getUser?.()&&await api.isAdmin());
+  const api=window.DHATRI_AUTH;
+  await api?.ready?.();
+  const adminUser=!!(api?.getUser?.()&&await api.isAdmin());
   if(!adminUser){
    const products=await api.listCourseProducts(false),product=products.find(p=>p.course_id===id);
    const hasAccess=await api.hasCourseAccess(id);
@@ -510,6 +512,7 @@ async function notes(){
  }catch(e){shell('STUDY LIBRARY','Notes & Resources','Notes load nahi ho paaye.','<div class="module-notice">'+escapeHistoryText(e.message)+'</div>')}
 }
 async function admin(){
+ await window.DHATRI_AUTH?.ready?.();
  const allowed=await window.DHATRI_AUTH?.isAdmin?.();
  if(!window.DHATRI_AUTH?.getUser?.()){
   shell('ADMINISTRATION','Admin panel','Admin access ke liye pehle sign in karein.','<div class="module-notice"><b>Sign in required</b><p>Profile par tap karke authorised admin account se login karein.</p><button class="primary-button" id="adminLogin">Sign in →</button></div>');
