@@ -30,12 +30,7 @@ function initDashboardPromo(){const root=document.querySelector('#moduleView .dh
  let streak=0,cursor=new Date(new Date().toISOString().slice(0,10)+'T00:00:00');
  if(!activity[cursor.toISOString().slice(0,10)])cursor.setDate(cursor.getDate()-1);
  while(activity[cursor.toISOString().slice(0,10)]){streak++;cursor.setDate(cursor.getDate()-1)}
- const dashboard='<section class="dh-quick-posters" aria-label="Quick access">'+
- '<a class="dh-quick-poster poster-courses" href="#courses"><span>📚</span><b>My Courses</b><small>Study & learn</small></a>'+
- '<a class="dh-quick-poster poster-tests" href="#tests"><span>📝</span><b>Test Series</b><small>Practice tests</small></a>'+
- '<a class="dh-quick-poster poster-qbank" href="#qbank"><span>🧠</span><b>Question Bank</b><small>MCQ practice</small></a>'+
- '<a class="dh-quick-poster poster-notes" href="#notes"><span>📖</span><b>Notes & Resources</b><small>PDF study material</small></a>'+
- '</section>'+dashboardPromoMarkup()+`
+ const dashboard=dashboardPromoMarkup()+`
  <section class="dh-dashboard-bottom">
  <article class="dh-dashboard-panel dh-streak-panel"><div class="eyebrow">YOUR DAILY MOMENTUM</div><h3>Study streak & rewards</h3><a href="#rewards" class="text-link">View rewards →</a><div style="display:flex;gap:22px;margin:16px 0"><div><strong>${streak}</strong><small style="display:block">Day streak</small></div><div><strong>${Number(reward.points)||0}</strong><small style="display:block">Learning points</small></div><div><strong>${days.length}</strong><small style="display:block">Active study days</small></div></div><p>${activity[new Date().toISOString().slice(0,10)]?'Aaj ki study activity record ho gayi. Great work!':'Aaj ek MCQ solve karke apni study activity record karein.'}</p></article>
  <article class="dh-dashboard-panel" id="studentPerformanceAnalysis"><b>Performance analysis</b><p>Practice data load ho raha hai...</p></article>
