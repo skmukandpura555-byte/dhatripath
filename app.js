@@ -356,7 +356,6 @@ function norcet12CategoryPage(kind){
   if(!found.length){el.innerHTML='<div class="module-notice"><b>Abhi koi published subject test nahi hai.</b><p>Admin Panel se verified MCQs ka test publish karte hi yahan dikhega.</p></div>';return}
   const bySubject=new Map();found.forEach(t=>{const sub=t.subject||'General Nursing';if(!bySubject.has(sub))bySubject.set(sub,[]);bySubject.get(sub).push(t)});
   el.innerHTML=[...bySubject.entries()].map(([sub,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(sub)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join('')+'</section>').join('');
- }).catch(e=>{el.textContent='Tests load nahi ho paaye: '+e.message});
  })().catch(e=>{if(el)el.textContent='Tests load nahi ho paaye: '+e.message});
 }
 function norcet12Page(){
