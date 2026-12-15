@@ -1028,3 +1028,45 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .dh-promo-progress span{display:block;width:0;height:100%;background:#ffdc48}
 @media(max-width:600px){.dh-promo-carousel{height:205px;border-radius:14px;margin-bottom:17px}.dh-promo-slide img{width:53%;opacity:.72}.dh-promo-slide:before{background:linear-gradient(90deg,rgba(79,8,20,.97),rgba(122,15,32,.82) 58%,rgba(122,15,32,.25))}.dh-promo-slide .promo-copy{width:79%;padding:18px 15px;gap:6px}.promo-kicker{font-size:8px;letter-spacing:1px}.promo-copy strong{font-size:25px}.promo-copy p{font-size:10px;max-width:230px}.promo-ribbon{font-size:9px;padding:6px 10px}.dh-promo-controls{right:10px;bottom:10px;gap:6px}.dh-promo-controls button{width:25px;height:25px;font-size:18px}.promo-count{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.dh-promo-slide{transition:none}}
+
+
+/* Dashboard hierarchy refresh: clearer cards, compact momentum, progress inside Practice */
+.module-grid{gap:15px;margin:18px 0 22px}
+.module-card{min-height:150px;padding:20px!important;border-radius:17px!important;box-shadow:0 7px 20px rgba(128,20,38,.07)!important;background:linear-gradient(145deg,#fff 0%,#fff7f7 100%)!important}
+.module-card:nth-child(2){background:linear-gradient(145deg,#fff,#fff5ed)!important}
+.module-card:nth-child(3){background:linear-gradient(145deg,#fff,#f4f8ff)!important}
+.module-card:nth-child(4){background:linear-gradient(145deg,#fff,#f5fbf7)!important}
+.module-card>b{display:block;font-size:19px!important;line-height:1.3;margin:8px 0}
+.module-card p{font-size:14px!important;line-height:1.55!important}
+.module-card .module-kicker{font-size:11px!important;font-weight:800}
+.module-link{font-size:13px!important;font-weight:850}
+.dashboard-performance{margin-top:24px!important;padding:20px!important}
+.dashboard-performance>b,.dashboard-performance>div>b{font-size:19px!important}
+.dashboard-performance p{font-size:14px!important;line-height:1.6}
+.dp-feature-panel.dp-momentum-compact{padding:13px 16px!important;margin:12px 0 18px!important;border-radius:13px!important}
+.dp-momentum-compact .dp-panel-heading{align-items:center;gap:8px}
+.dp-momentum-compact .dp-panel-heading h2{font-size:17px!important;margin:2px 0!important}
+.dp-momentum-compact .dp-panel-heading .module-kicker{font-size:10px!important}
+.dp-momentum-compact .dp-metric-grid{gap:8px!important;margin:9px 0!important}
+.dp-momentum-compact .dp-metric-grid>div{padding:8px 10px!important;border-radius:10px!important}
+.dp-momentum-compact .dp-metric-grid b{font-size:21px!important}
+.dp-momentum-compact .dp-metric-grid small{font-size:12px!important}
+.dp-momentum-compact .dp-muted{font-size:13px!important;margin:6px 0 0!important;line-height:1.45}
+.practice-learning-progress{margin:0 0 17px!important;padding:18px!important}
+.practice-learning-progress>b{display:block;font-size:20px!important;margin-bottom:5px}
+.practice-learning-progress p{font-size:14px!important;line-height:1.55}
+.practice-learning-progress .test-info-card b{font-size:25px!important}
+.practice-learning-progress .test-info-card small{font-size:13px!important}
+@media(max-width:600px){
+ .module-grid{gap:10px!important;margin:14px 0 18px!important}
+ .module-card{min-height:145px;padding:15px 13px!important}
+ .module-card>b{font-size:17px!important}
+ .module-card p{font-size:13px!important}
+ .module-link{font-size:12px!important}
+ .dp-feature-panel.dp-momentum-compact{padding:11px 12px!important}
+ .dp-momentum-compact .dp-panel-heading h2{font-size:16px!important}
+ .dp-momentum-compact .dp-metric-grid>div{padding:7px!important}
+ .dp-momentum-compact .dp-metric-grid b{font-size:19px!important}
+ .dp-momentum-compact .dp-metric-grid small{font-size:11px!important}
+ .practice-learning-progress{padding:15px!important}
+}
