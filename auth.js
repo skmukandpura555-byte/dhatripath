@@ -268,10 +268,18 @@
   const {data,error}=await query;if(error)throw error;
   const rows=(data||[]).map(row=>({...row,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(row.subject):row.subject}));
   if(adminMode||adminUser)return rows;
-  const courseIds=[...new Set(rows.map(row=>row.course_id).filter(Boolean))];
+  const now=Date.now();
+  const visibleRows=rows.filter(row=>!row.is_daily_live||!row.daily_live_starts_at||now>=new Date(row.daily_live_starts_at).getTime());
+  const courseIds=[...new Set(visibleRows.map(row=>row.course_id).filter(Boolean))];
   const access=await Promise.all(courseIds.map(async id=>[id,await hasCourseAccess(id)]));
   const allowed=new Set(access.filter(item=>item[1]).map(item=>item[0]));
-  return rows.filter(row=>row.is_daily_live||!row.course_id||allowed.has(row.course_id));
+  return visibleRows.filter(row=>!row.course_id||allowed.has(row.course_id));
+ }
+ async function listDailyLiveTest(){
+  if(!client)throw new Error('Supabase connection is not configured.');
+  const {data,error}=await client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,is_daily_live,daily_live_starts_at,created_at').eq('is_daily_live',true).eq('is_published',true).order('created_at',{ascending:false}).limit(1);
+  if(error)throw error;
+  const row=(data||[])[0];return row?{...row,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(row.subject):row.subject}:null;
  }
  async function saveAdminTest(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
@@ -400,6 +408,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
+ window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
