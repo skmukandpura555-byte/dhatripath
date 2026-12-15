@@ -167,7 +167,35 @@ function recordPracticeAnswer(q,answer){
  progress[q.subject]=item;practiceSessionAnswers[key]=answer;
  try{localStorage.setItem(PRACTICE_PROGRESS_KEY,JSON.stringify(progress))}catch(e){}
 }
-function practice(){pIndex=0;pAnswers=[];practiceSessionAnswers={};practiceSubject='All subjects';practiceTopic='All topics';practicePool=practiceQs.slice();renderPractice()}
+function practice(){
+ if(testClock){clearInterval(testClock);testClock=null}
+ const questionCount=practiceQs.length;
+ const history=getTestHistory();
+ const planNames=['NORCET 12','NORCET 13','LMR Series','Plan C Platinum'];
+ const planBox='<section class="practice-plan-box"><div class="practice-section-icon">🎓</div><div><small>MY SELECTED PLAN</small><b>My learning plan</b><p>Apne enrolled course aur test package ko yahan se continue karein.</p><div class="practice-plan-pills">'+planNames.map(x=>'<span>'+x+'</span>').join('')+'</div></div><a href="#courses">View plan →</a></section>';
+ const conceptual='<a class="practice-concept-card" href="#conceptual-practice"><span class="practice-concept-icon">🧠</span><span><small>CONCEPTUAL TEST PRACTICE</small><b>Conceptual Test Practice</b><em>'+questionCount+' questions available · Instant explanation</em></span><strong>Start →</strong></a>';
+ const body=planBox+conceptual+
+ '<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Choose your practice mode</h2><p>Practice Test ya Live Test select karein.</p></div><div class="practice-mode-grid"><a href="#practice-mode" class="practice-mode-card practice-mode-self"><span>✍️</span><b>Practice Test</b><small>Apni speed se test solve karein</small><strong>Open Practice →</strong></a><a href="#live-mode" class="practice-mode-card practice-mode-live"><span>🔴</span><b>Live Test</b><small>Scheduled aur published tests</small><strong>View Live Tests →</strong></a></div></section>'+
+ '<section class="practice-hub-section" id="practice-mode"><div class="practice-hub-heading"><h2>Practice Test</h2><p>Apna test banayein ya pehle ki practice dekhein.</p></div><div class="practice-action-grid"><a href="#create-your-test" class="practice-action-card"><span>🛠️</span><b>Create Your Test</b><small>Test type aur questions choose karein</small><strong>Create Test →</strong></a><a href="#my-practice-test" class="practice-action-card"><span>📊</span><b>My Practice Test</b><small>'+history.length+' saved attempts · Score & progress</small><strong>View History →</strong></a></div></section>'+
+ '<section class="practice-hub-section" id="create-your-test"><div class="practice-hub-heading"><h2>Create Your Test</h2><p>Daily aur exam-wise practice ke liye test choose karein.</p></div><div class="practice-choice-grid">'+
+ '<a href="#start-20" class="practice-choice-card choice-daily"><span class="practice-choice-number">01</span><i>🌅</i><b>Daily Round Test</b><small>Roz ka mixed revision test</small><strong>20 MCQ · Start →</strong></a>'+
+ '<a href="#start-20" class="practice-choice-card choice-quiz"><span class="practice-choice-number">02</span><i>⚡</i><b>Daily Quiz Test</b><small>Quick daily knowledge check</small><strong>20 MCQ · Start →</strong></a>'+
+ '<a href="#subject-test-Nursing%20Foundation" class="practice-choice-card choice-assess"><span class="practice-choice-number">03</span><i>📚</i><b>Subject Assessment Test</b><small>Ek subject ka assessment</small><strong>Choose subject →</strong></a>'+
+ '<a href="#start-20" class="practice-choice-card choice-pyq"><span class="practice-choice-number">04</span><i>🏆</i><b>All PYQ NORCET Test</b><small>NORCET pattern practice</small><strong>20 MCQ · Start →</strong></a>'+
+ '<a href="#start-50" class="practice-choice-card choice-custom"><span class="practice-choice-number">05</span><i>🎯</i><b>Custom Mock Test</b><small>Timed exam-style mock</small><strong>50 MCQ · Start →</strong></a>'+
+ '</div></section>'+
+ '<section class="practice-hub-section" id="my-practice-test"><div class="practice-hub-heading"><h2>My Practice Test</h2><p>Aapke saved test results.</p></div>'+testHistoryMarkup()+'<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>'+
+ '<section class="practice-hub-section" id="live-mode"><div class="practice-hub-heading"><h2>Live Test</h2><p>Admin ke dwara publish kiye gaye tests yahan milenge.</p></div><div id="practiceLiveTests" class="simple-published-list"><p>Live tests load ho rahe hain...</p></div></section>';
+ shell('PRACTICE CENTRE','Practice & Assessment','Apna plan dekhein, daily practice karein aur apni performance track karein.',body);
+ loadCloudTestHistory();loadPracticeLiveTests();
+ moduleView.querySelectorAll('a[href="#conceptual-practice"]').forEach(a=>a.onclick=e=>{e.preventDefault();pIndex=0;pAnswers=[];practiceSessionAnswers={};practiceSubject='All subjects';practiceTopic='All topics';practicePool=practiceQs.slice();renderPractice();window.scrollTo(0,0)});
+ moduleView.querySelectorAll('a[href="#my-practice-test"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('my-practice-test')?.scrollIntoView({behavior:'smooth'})});
+ moduleView.querySelectorAll('a[href="#create-your-test"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('create-your-test')?.scrollIntoView({behavior:'smooth'})});
+ moduleView.querySelectorAll('a[href="#practice-mode"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('practice-mode')?.scrollIntoView({behavior:'smooth'})});
+ moduleView.querySelectorAll('a[href="#live-mode"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('live-mode')?.scrollIntoView({behavior:'smooth'})});
+}
+async function loadPracticeLiveTests(){const el=document.getElementById('practiceLiveTests');if(!el)return;try{const rows=await window.DHATRI_AUTH.listAdminTests(false);if(!document.getElementById('practiceLiveTests'))return;el.innerHTML=rows.length?rows.map(t=>'<article class="admin-resource-row"><div><b>'+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject)+' · '+t.questions.length+' MCQ · '+t.duration_minutes+' min</small></div><a class="primary-button" href="#custom-test-'+t.id+'">Join test →</a></article>').join(''):'<div class="module-notice"><b>Abhi koi live test scheduled nahi hai</b><p>Jab admin test publish karega, woh yahan dikh jayega.</p></div>'}catch(e){el.textContent=e.message}}
+
 function renderPractice(){
 const q=practicePool[pIndex];
 const topicList=['All topics',...new Set(practiceQs.filter(x=>practiceSubject==='All subjects'||x.subject===practiceSubject).map(x=>x.topic))];
