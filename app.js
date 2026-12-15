@@ -889,10 +889,10 @@ async function admin(){
  document.getElementById('refreshMcqUploadSummary').onclick=drawMcqUploadSummary;
  document.getElementById('mcqLibSearch').addEventListener('input',e=>drawMcqLibrary(e.target.value));
  drawMcqUploadSummary();
- // Admin navigation: all sections remain visible; menu buttons jump to each section.
+ // Admin navigation: open one section at a time, like separate pages.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
- controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">DHATRIPATH ADMIN</span><h2>Admin Panel</h2><p>Option par tap karein aur seedha us section par jaayein. Saare sections page par visible rahenge.</p></div>';
+ controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">DHATRIPATH ADMIN</span><h2>Admin Panel</h2><p>Jis section par kaam karna hai, us par tap karein. Ek baar mein sirf wahi section khulega.</p></div>';
  const adminSections=[...moduleView.children].filter(el=>!el.classList.contains('module-hero')&&el!==controlMenu);
  const sectionMeta=[
   ['PDF Upload','Study notes ki PDF upload karein aur students ke liye publish karein.','↑'],
@@ -905,15 +905,30 @@ async function admin(){
   ['Student Performance','Students ke test attempts aur learning report dekhein.','▥'],
   ['MCQ Folder Library','Subject → PDF/Test → har MCQ ki list dekhein.','📁']
  ];
+ const backButton=document.createElement('button');backButton.type='button';backButton.className='outline-button';backButton.textContent='← Back to Admin Panel';backButton.style.cssText='width:100%;margin:0 0 14px';
+ function showAdminMenu(){
+  controlMenu.style.display='';
+  backButton.remove();
+  adminSections.forEach(card=>{card.style.display='none'});
+  controlMenu.querySelectorAll('[data-admin-open]').forEach(btn=>btn.setAttribute('aria-expanded','false'));
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ backButton.addEventListener('click',showAdminMenu);
  adminSections.forEach((card,index)=>{
-  card.hidden=false;
+  card.style.display='none';
   const meta=sectionMeta[index]||[card.querySelector('h2,h3,b')?.textContent?.trim()||('Admin section '+(index+1)),'Manage this section.','⚙'];
-  const item=document.createElement('button');item.type='button';item.className='admin-accordion-trigger';item.style.cssText='width:100%;text-align:left;margin:7px 0;cursor:pointer';
-  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">↓</span>';
-  item.addEventListener('click',()=>card.scrollIntoView({behavior:'smooth',block:'start'}));
+  const item=document.createElement('button');item.type='button';item.className='admin-accordion-trigger';item.dataset.adminOpen=String(index);item.style.cssText='width:100%;text-align:left;margin:7px 0;cursor:pointer';
+  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">→</span>';
+  item.addEventListener('click',()=>{
+   controlMenu.style.display='none';
+   adminSections.forEach(section=>{section.style.display=section===card?'':'none'});
+   card.insertBefore(backButton,card.firstChild);item.setAttribute('aria-expanded','true');
+   window.scrollTo({top:0,behavior:'smooth'});
+  });
   controlMenu.appendChild(item);
  });
  moduleView.insertBefore(controlMenu,moduleView.children[1]||null);
+ showAdminMenu();
 }
 
 function helpPage(){
