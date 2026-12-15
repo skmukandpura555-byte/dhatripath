@@ -876,6 +876,7 @@ async function admin(){
      }).join('')+'</div></details>';
    }).join('')+'</div></details>';
   }).join('');
+  box.querySelectorAll('[data-mcq-destination]').forEach(select=>{const target=mcqLibrarySendTargets[Number(select.dataset.mcqDestination)];if(target?.courseId)select.value=target.courseId});
  }
  async function drawMcqUploadSummary(){
   const box=document.getElementById('mcqUploadSummary');if(!box)return;box.textContent='MCQ library load ho rahi hai...';
