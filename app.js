@@ -1118,8 +1118,7 @@ async function dailyLiveTestPage(){
  moduleView.innerHTML='<div class="daily-live-page"><h1 class="daily-live-heading">Daily Live Test</h1><p class="daily-live-subheading">Free daily practice · 20 MCQ</p><div id="dailyLiveTestContent"><p class="daily-live-loading">Test load ho raha hai...</p></div></div>';
  const el=document.getElementById('dailyLiveTestContent');
  try{
-  const rows=await window.DHATRI_AUTH.listAdminTests(false);
-  const live=rows.find(t=>t.is_daily_live&&t.is_published);
+  const live=await window.DHATRI_AUTH.listDailyLiveTest();
   if(!el)return;
   if(!live){el.innerHTML='<p class="daily-live-empty">Abhi koi Daily Live Test available nahi hai.</p>';return}
   const start=live.daily_live_starts_at?new Date(live.daily_live_starts_at).getTime():Date.now();
