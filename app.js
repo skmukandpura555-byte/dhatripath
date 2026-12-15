@@ -524,35 +524,34 @@ async function admin(){
  try{await draw()}catch(e){document.getElementById('adminResourceList').textContent=e.message}
 
 
- // Build the admin control centre as soon as all admin sections exist.
- const controlDefs=[
-  ['resourceForm','PDF notes upload','Naya study material upload aur publish karein.','↑'],
-  ['adminResourceList','Uploaded resources','PDF library manage, edit, publish ya delete karein.','▤'],
-  ['adminTestForm','MCQ test builder','Manual questions add karke test banayein.','☷'],
-  ['paidCourseForm','Course pricing & payment requests','Price, validity, UPI, demo, offers aur student payments.','₹'],
-  ['courseCouponForm','Coupons & referral offers','Discount codes, referral aur purchase reports.','％'],
-  ['pdfMcqForm','PDF se MCQ test banayein','PDF import karke 20, 50, 100 ya all MCQ ka test banayein.','⇧'],
-  ['adminInsights','Admin analytics & student report','Resources, tests aur student performance overview.','▥']
+ // Build a reliable accordion from every top-level admin section.
+ const controlMenu=document.createElement('section');
+ controlMenu.className='admin-control-list';
+ controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">CONTROL CENTRE</span><h2>Admin controls</h2><p>Kisi bhi control par tap karke uske options kholein.</p></div>';
+ const adminSections=[...moduleView.children].filter(el=>!el.classList.contains('module-hero'));
+ const sectionMeta=[
+  ['PDF notes upload','Naya PDF study material upload aur publish karein.','↑'],
+  ['Uploaded resources','PDF resources edit, publish ya delete karein.','▤'],
+  ['MCQ test builder','Questions add karke test create karein.','☷'],
+  ['Course pricing & payment requests','Price, validity, UPI aur student payments manage karein.','₹'],
+  ['Coupons & referral offers','Coupons, discounts aur referral offers manage karein.','％'],
+  ['PDF se MCQ test banayein','PDF se 20, 50, 100 ya saare MCQs import karein.','⇧'],
+  ['Admin analytics & student report','Student attempts aur learning performance dekhein.','▥']
  ];
- const controlMenu=document.createElement('section');controlMenu.className='admin-control-list';
- controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">CONTROL CENTRE</span><h2>Admin controls</h2><p>Jis control ki zaroorat ho, us par click karke section kholein.</p></div>';
- for(const [target,title,desc,icon] of controlDefs){
-  const node=document.getElementById(target);
-  const card=node?.closest('section');
-  if(!card||card.dataset.accordionMoved==='yes')continue;
-  card.dataset.accordionMoved='yes';
+ adminSections.forEach((card,index)=>{
+  const meta=sectionMeta[index]||[card.querySelector('h2,h3,b')?.textContent?.trim()||('Admin control '+(index+1)),'Is section ke controls manage karein.','⚙'];
   const item=document.createElement('section');item.className='admin-accordion-item';
   const trigger=document.createElement('button');trigger.type='button';trigger.className='admin-accordion-trigger';trigger.setAttribute('aria-expanded','false');
-  trigger.innerHTML='<span class="admin-accordion-icon">'+icon+'</span><span class="admin-accordion-copy"><b>'+title+'</b><small>'+desc+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">›</span>';
+  trigger.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">›</span>';
   const panel=document.createElement('div');panel.className='admin-accordion-panel';panel.hidden=true;
   item.append(trigger,panel);panel.appendChild(card);controlMenu.appendChild(item);
   trigger.addEventListener('click',()=>{
-   const open=panel.hidden;
+   const shouldOpen=panel.hidden;
    controlMenu.querySelectorAll('.admin-accordion-panel').forEach(p=>p.hidden=true);
    controlMenu.querySelectorAll('.admin-accordion-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));
-   panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));
+   panel.hidden=!shouldOpen;trigger.setAttribute('aria-expanded',String(shouldOpen));
   });
- }
+ });
  moduleView.insertBefore(controlMenu,moduleView.children[1]||null);
 
 
