@@ -537,7 +537,7 @@ body .page-content .welcome-row h1 .wave{color:#dc3545!important}
 .admin-accordion-arrow{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--teal);font-size:24px;line-height:1;transition:transform .2s,background .2s}
 .admin-accordion-trigger[aria-expanded="true"] .admin-accordion-arrow{transform:rotate(90deg);background:#e9f5f2;border-color:#cde5df}
 .admin-accordion-panel{padding:0 14px 14px;border-top:1px solid #edf2f2}
-.admin-accordion-panel[hidden]{display:none}
+.admin-accordion-panel[hidden]{display:none!important}
 .admin-accordion-panel>.admin-form-card,.admin-accordion-panel>.admin-list-card,.admin-accordion-panel>.module-notice{margin:14px 0 0;box-shadow:none}
 .admin-accordion-panel .admin-form-card{padding:17px;border:0}
 .admin-accordion-panel .admin-list-card{padding:17px;border:0}
