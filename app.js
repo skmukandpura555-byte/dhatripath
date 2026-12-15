@@ -748,7 +748,7 @@ async function admin(){
     const heading=subjectOptions.find(o=>normalize(line)===normalize(o.label)||normalize(line)===normalize(o.value));
     const alias=aliases.find(x=>normalize(line)===normalize(x[0])||x[1].test(line));
     if(heading){currentSubject=heading.value;continue}
-    if(alias){const matched=subjectOptions.find(o=>normalize(o.label)===normalize(alias[0])||normalize(o.value)===normalize(alias[0]));currentSubject=matched?.value||alias[0];continue}
+    if(alias){const matched=subjectOptions.find(o=>normalize(o.label)===normalize(alias[0])||normalize(o.value)===normalize(alias[0]));currentSubject=matched?.value||normalizeNursingSubject(alias[0]);continue}
    }
    if(qm){q={number:+qm[1],question:qm[2],options:[],correct:-1,explanation:'',subject:currentSubject};items.push(q);optionIndex=-1;inExplanation=false;continue}
    if(!q)continue;
