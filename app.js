@@ -22,7 +22,7 @@ function dashboardPromoMarkup(){return `<section class="dh-home-banner" aria-lab
  <article class="dh-course-slide dh-norcet13"><span class="dh-course-tag">TEST SERIES</span><span class="dh-course-symbol">🗓️</span><h3>NORCET 13</h3><h4>Test Series</h4><p>New test series is being prepared.</p><span class="dh-coming-soon">Coming Soon</span></article>
  <article class="dh-course-slide dh-lmr"><span class="dh-course-tag">COURSE</span><span class="dh-course-symbol">▶</span><h3>LMR Course</h3><h4>Complete Classes</h4><p>Lectures · Notes · Revision</p><span class="dh-coming-soon">Coming Soon</span></article>
  <article class="dh-course-slide dh-planc"><span class="dh-course-tag">PREMIUM</span><span class="dh-course-symbol">👑</span><h3>Plan C</h3><h4>Platinum</h4><p>Premium learning programme.</p><span class="dh-coming-soon">Coming Soon</span></article>
- </div><button class="dh-course-arrow next" type="button" aria-label="Next courses">›</button></div><div class="dh-course-dots" aria-hidden="true"><span class="active"></span><span></span><span></span><span></span></div></section>`}
+ </div><button class="dh-course-arrow next" type="button" aria-label="Next courses">›</button></div><div class="dh-course-dots" aria-hidden="true"><span class="active"></span><span></span><span></span><span></span></div></section><section id="dashboardN12Panel" class="dh-n12-inline-panel" hidden></section>`}
 function initDashboardPromo(){const root=document.querySelector('#moduleView .dh-course-carousel');if(!root||root.dataset.ready)return;root.dataset.ready='1';const track=root.querySelector('.dh-course-track'),original=[...track.children],dots=[...document.querySelectorAll('.dh-course-dots span')];original.forEach(card=>track.appendChild(card.cloneNode(true)));let index=0,timer;function show(n){index=n;const width=original[0].getBoundingClientRect().width+12;track.style.transition='transform .65s cubic-bezier(.2,.75,.25,1)';track.style.transform='translateX(-'+(index*width)+'px)';dots.forEach((d,i)=>d.classList.toggle('active',i===index%original.length));if(index===original.length){window.setTimeout(()=>{track.style.transition='none';index=0;track.style.transform='translateX(0px)'},680)}}function restart(){clearInterval(timer);timer=setInterval(()=>show(index+1),4200)}root.querySelector('.prev').addEventListener('click',()=>{if(index===0){track.style.transition='none';index=original.length;track.style.transform='translateX(-'+(index*(original[0].getBoundingClientRect().width+12))+'px)'}show(Math.max(0,index-1));restart()});root.querySelector('.next').addEventListener('click',()=>{show(index+1);restart()});root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);root.addEventListener('touchstart',()=>clearInterval(timer),{passive:true});root.addEventListener('touchend',restart,{passive:true});window.addEventListener('resize',()=>{track.style.transition='none';index=0;track.style.transform='translateX(0px)'});show(0);restart()}function home(){
  const activity=(()=>{try{return JSON.parse(localStorage.getItem('dhatripath-activity-v1')||'{}')}catch(e){return {}}})();
  const reward=(()=>{try{return JSON.parse(localStorage.getItem('dhatripath-rewards-v1')||'{}')}catch(e){return {}}})();
@@ -366,9 +366,9 @@ function norcet12CategoryPage(kind){
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
- // NORCET 12 slide now opens the existing locked course detail and payment page.
- // Defer one microtask so the course catalog is initialized on direct page loads too.
- Promise.resolve().then(()=>courseDetails('norcet12',catalog));
+ // Keep the original dashboard visible and open the locked NORCET 12 details below the carousel.
+ home();
+ Promise.resolve().then(()=>courseDetails('norcet12',catalog,true));
 }
 
 async function loadNorcet12Published(){
@@ -481,12 +481,12 @@ function courses(){
  shell('YOUR LEARNING PATHS','Courses & Test Series','Apna preparation programme chunein. Har course ke andar included study aur practice sections dekhein.','<div class="course-product-grid">'+cards+'</div><div class="module-notice course-note"><b>Course content</b><p>PDF notes aur additional questions Admin Panel se add hone par students ko yahin available honge.</p></div>');
  moduleView.querySelectorAll('[data-course-open]').forEach(button=>button.onclick=()=>courseDetails(button.dataset.courseOpen,catalog));
 }
-async function courseDetails(id,catalog){
+async function courseDetails(id,catalog,inline=false){
  const course=catalog.find(item=>item.id===id);if(!course)return courses();
  const labels={norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'};
- shell(course.eyebrow,course.name,course.desc,'<button class="course-back-button" id="courseBack">← All courses</button><section class="course-detail-banner"><span class="course-detail-symbol">'+course.symbol+'</span><div><span class="module-kicker">WHAT IS INCLUDED</span><h2>'+course.name+'</h2><p>Is course ke liye admin dwara publish kiya gaya material aur tests.</p></div></section><div id="courseLiveContent" class="course-feature-list"><div class="module-notice">Course content load ho raha hai...</div></div>');
+ if(inline){const target=document.getElementById('dashboardN12Panel');if(!target)return;target.hidden=false;target.innerHTML='<div class="n12-inline-heading"><div><span class="module-kicker">NORCET 12 TEST SERIES</span><h2>'+escapeHistoryText(course.name)+'</h2><p>'+escapeHistoryText(course.desc)+'</p></div><button type="button" class="outline-button" id="courseBack">✕ Close</button></div><div id="courseLiveContent" class="course-feature-list"><div class="module-notice">Course content load ho raha hai...</div></div>';target.scrollIntoView({behavior:'smooth',block:'start'});}else{shell(course.eyebrow,course.name,course.desc,'<button class="course-back-button" id="courseBack">← All courses</button><section class="course-detail-banner"><span class="course-detail-symbol">'+course.symbol+'</span><div><span class="module-kicker">WHAT IS INCLUDED</span><h2>'+course.name+'</h2><p>Is course ke liye admin dwara publish kiya gaya material aur tests.</p></div></section><div id="courseLiveContent" class="course-feature-list"><div class="module-notice">Course content load ho raha hai...</div></div>');}
 
- document.getElementById('courseBack').onclick=courses;
+ document.getElementById('courseBack').onclick=()=>{if(inline){const target=document.getElementById('dashboardN12Panel');if(target){target.hidden=true;target.innerHTML='';}}else courses();};
  try{
   const api=window.DHATRI_AUTH,adminUser=!!(api?.getUser?.()&&await api.isAdmin());
   if(!adminUser||id==='norcet12'){
