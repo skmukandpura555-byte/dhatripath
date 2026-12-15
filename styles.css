@@ -1185,3 +1185,14 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .own-availability{padding:10px 12px;border-radius:9px;background:#eff8f2;color:#286343;font-size:11px;font-weight:800;margin:12px 0}.own-create-button{width:100%;border:0;border-radius:11px;padding:14px;background:linear-gradient(110deg,#bd2637,#e04a50);color:#fff;font-size:14px;font-weight:900;cursor:pointer;margin-top:8px}
 .own-saved-tests{margin:20px 0}.own-saved-heading{justify-content:space-between}.own-saved-heading>span{font-size:25px}.own-test-saved-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #e5e9ef;border-radius:13px;background:#fff;margin:9px 0}.own-test-saved-card>div{min-width:0}.own-test-saved-card small{display:block;color:#8a6a2b;font-size:9px;font-weight:900;letter-spacing:.6px}.own-test-saved-card b{display:block;margin:5px 0;font-size:14px;color:#293448}.own-test-saved-card p{margin:0;color:#778194;font-size:10px;line-height:1.5}.own-test-attempt{flex:none;border:0;border-radius:9px;background:#253c61;color:white;padding:10px 12px;font-size:11px;font-weight:850;cursor:pointer}.own-empty-state{padding:18px;border:1px dashed #dce2eb;border-radius:12px;color:#788397;font-size:12px;text-align:center}
 @media(max-width:600px){.own-test-form{padding:14px}.own-form-grid{grid-template-columns:1fr}.own-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.own-test-saved-card{align-items:flex-start;flex-direction:column}.own-test-attempt{width:100%}}
+
+
+/* NORCET course categories: clean numbered vertical list */
+.course-detail-category-list{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0 22px}
+.course-detail-category-card{min-height:76px;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border-radius:13px}
+.course-detail-category-card .course-category-number{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#fff;color:#344054;font-size:14px;font-weight:900}
+.course-detail-category-card .test-category-logo{width:40px;height:40px;flex:0 0 40px}
+.course-category-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.course-category-copy b{font-size:14px;line-height:1.25}
+.course-category-copy small{font-size:11px;line-height:1.35;color:#5e6675}
+.course-category-arrow{font-size:25px;font-weight:700;opacity:.65}
