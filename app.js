@@ -351,8 +351,16 @@ function norcet12CategoryPage(kind){
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
- const course={id:'norcet12',name:'NORCET 12 Test Series',eyebrow:'AIIMS NURSING OFFICER',desc:'NORCET 12 ke liye structured practice aur exam preparation.',tone:'course-norcet',symbol:'✚',items:[['Study Material','Subject-wise PDF notes aur revision material.','notes'],['Subject-wise Practice','Nursing subjects ke topic-wise MCQs aur explanations.','qbank'],['Mock Test Series','20, 50 aur 100 MCQ practice tests.','tests'],['Previous Year Questions','PYQ practice section; verified questions admin add karega.','qbank'],['Performance & Results','Completed tests, marks aur accuracy tracking.','tests']]};
- courseDetails('norcet12',[course]);
+ const items=[
+  ['🏆','Full Mock Tests','100 MCQ wale complete mock tests','norcet12-full-mock'],
+  ['⚡','Mini Tests','20–50 MCQ ke quick practice tests','norcet12-mini'],
+  ['📚','Previous Year Questions (PYQ)','NORCET aur AIIMS Nursing Officer PYQ','norcet12-pyq'],
+  ['🩺','Subject-wise Tests','Subject aur topic ke hisaab se practice','norcet12-subject'],
+  ['🎯','Special Practice','Case study, clinical scenario aur calculations','norcet12-special'],
+  ['📅','Daily Challenge','Daily aur weekly practice','norcet12-daily']
+ ];
+ const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>Test Series Content</h2></div><div class="simple-published-list">'+items.map((x,i)=>'<a class="admin-resource-row" href="#'+x[3]+'" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span style="font-size:20px">'+x[0]+'</span><span style="flex:1"><b>'+String(i+1)+'. '+x[1]+'</b><small style="display:block;color:var(--muted);margin-top:4px">'+x[2]+'</small></span><b style="color:var(--muted)">›</b></a>').join('')+'</div></section>';
+ shell('TEST SERIES','NORCET-12 Test Series','Apni NORCET preparation ko plan ke saath test karein.',body);
 }
 
 async function loadNorcet12Published(){
