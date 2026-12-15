@@ -590,11 +590,11 @@ async function courseDetails(id,catalog,inline=false){
   const pdfs=resources.filter(r=>r.course_id===id);
   const courseTests=tests.filter(t=>t.course_id===id);
   const categoryRows=id==='norcet12'?[
-   ['Full Mock Tests','100 MCQ wale complete mock tests','norcet12-full-mock'],
-   ['Mini Tests','20–50 MCQ ke quick practice tests','norcet12-mini'],
-   ['Previous Year Questions (PYQ)','NORCET aur AIIMS Nursing Officer PYQ','norcet12-pyq'],
+   ['Full Mock Tests','','norcet12-full-mock'],
+   ['Mini Tests','','norcet12-mini'],
+   ['Previous Year Questions (PYQ)','','norcet12-pyq'],
    ['Subject-wise Tests','Subject aur topic ke hisaab se practice','norcet12-subject'],
-   ['Special Practice','Case study, clinical scenario aur calculations','norcet12-special'],
+   ['Special Practice','','norcet12-special'],
    ['Daily Challenge','','norcet12-daily']
   ]:[];
   const categoryKinds=['full-mock','mini','pyq','subject','special','daily'];const categoryRx=[/(full mock|grand test|mock test)/i,/^NORCET 12 Mini Test\s+\d+/i,/(pyq|previous year|past year|memory based)/i,/(subject test|nursing foundation test|medical surgical test|child health test|midwifery test|obg test|community health test|pharmacology test|mental health test|anatomy test|research test|education test)/i,/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i,/(daily challenge|revision challenge)/i];const miniRxCount=/^NORCET 12 Mini Test\s+\d+/i,fullRxCount=/(full mock|grand test|mock test)/i,pyqRxCount=/(pyq|previous year|past year|memory based)/i,specialRxCount=/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i,dailyRxCount=/(daily challenge|revision challenge)/i;
