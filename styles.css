@@ -575,3 +575,16 @@ body .page-content .welcome-row h1 .wave{color:#dc3545!important}
 .profile-detail-row span{color:var(--muted)}
 .profile-detail-row b{color:var(--ink)}
 @media(max-width:650px){.account-page-grid{grid-template-columns:1fr}.about-feature-grid{grid-template-columns:1fr}.account-panel{padding:16px}}
+
+/* Student profile editing and notification centre */
+.profile-edit-form{display:grid;gap:12px;margin:18px 0}
+.profile-edit-form .account-field input{display:block;width:100%;margin-top:7px;padding:12px 14px;border:1px solid var(--line,#dce5e9);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}
+.profile-edit-form button:disabled{opacity:.55;cursor:not-allowed}
+.notification-list{display:grid;gap:12px}
+.student-notification{padding:16px;border:1px solid var(--line,#dce5e9);border-radius:14px;background:var(--surface,#fff)}
+.student-notification.is-unread{border-left:4px solid var(--accent,#1b8b83)}
+.notification-item-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.notification-item-top small{color:var(--muted,#71808a);font-size:12px}
+.student-notification p{margin:9px 0 12px;color:var(--muted,#5e6b73);line-height:1.55}
+.notification-read-btn{padding:8px 12px}
+@media(max-width:600px){.notification-item-top{display:grid}.student-notification{padding:13px}}
