@@ -351,20 +351,8 @@ function norcet12CategoryPage(kind){
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
- const groups=[
-  {id:'full-mock',icon:'🏆',name:'Full Mock Tests',desc:'30 planned tests · 100 MCQ each',items:Array.from({length:30},(_,i)=>'NORCET-12 Full Mock Test '+String(i+1).padStart(2,'0')),hint:'Basic → Moderate → Advanced'},
-  {id:'mini',icon:'⚡',name:'Mini Tests',desc:'20 planned tests · 20–50 MCQ',items:['Rapid Revision Test 01','Rapid Revision Test 02','Daily Practice Test 01','Daily Practice Test 02','50 MCQ Exam Practice 01'],hint:'Quick practice and revision'},
-  {id:'pyq',icon:'📚',name:'Previous Year Questions',desc:'15 planned PYQ sets',items:['NORCET Previous Year Paper 01','NORCET Previous Year Paper 02','AIIMS Nursing Officer PYQ 01','Memory Based Questions 01'],hint:'Year and source will be shown with each paper'},
-  {id:'subject',icon:'🩺',name:'Subject-wise Tests',desc:'Subject and topic-wise practice',items:['Nursing Foundation Test 01','Medical Surgical Nursing Test 01','Child Health Nursing Test 01','Midwifery & OBG Test 01','Community Health Nursing Test 01','Pharmacology Test 01','Mental Health Nursing Test 01','Anatomy & Physiology Test 01'],hint:'Includes nursing core and supporting subjects'},
-  {id:'special',icon:'🎯',name:'Special Practice',desc:'Clinical and image-based question sets',items:['Case Study Test 01','Clinical Scenario Test 01','Drug Calculation Test 01','ECG & Lab Values Test 01','Emergency & Critical Care Test 01','Priority Nursing Questions 01'],hint:'Case-based, calculation and clinical reasoning'},
-  {id:'daily',icon:'📅',name:'Daily Challenge',desc:'Daily and weekly practice plans',items:['Daily 20 MCQ Challenge','Daily 50 MCQ Challenge','7-Day Revision Challenge','15-Day Revision Challenge','30-Day NORCET Challenge'],hint:'Build a consistent practice routine'}
- ];
- const body='<section class="simple-test-intro"><div><span>DHATRIPATH • AIIMS NURSING OFFICER</span><h2>NORCET-12 Test Series</h2><p>Mock tests, PYQ, subject practice aur daily revision — sab ek jagah.</p></div></section>'+
- '<div class="module-notice"><b>Test format</b><p>Har published test mein MCQ count, duration, instructions aur Start Test option dikhega. Test select karne ke baad hi start hoga. Proposed counts hain; official notification ke hisaab se pattern update hoga.</p></div>'+
- '<div class="test-category-grid">'+groups.map(g=>'<a class="test-category-card test-tone-'+(g.id==='full-mock'?'grand':g.id==='mini'?'mini':g.id==='pyq'?'pyq':g.id==='subject'?'subject':g.id==='special'?'mock':'speed')+'" href="#norcet12-'+g.id+'"><span class="test-category-logo" aria-hidden="true">'+g.icon+'</span><b>'+g.name+'</b><small>'+g.desc+'</small><em>'+g.hint+'</em><strong>View tests →</strong></a>').join('')+'</div>'+
- 
- '<div class="module-notice"><b>Result & analysis</b><p>Har completed test ke baad score, correct/wrong/skipped, accuracy, time taken aur explanations milenge. Student data available hone par leaderboard bhi add kiya ja sakta hai.</p></div>';
- shell('TEST SERIES','NORCET-12 Test Series','Apni NORCET preparation ko plan ke saath test karein.',body);
+ const course={id:'norcet12',name:'NORCET 12 Test Series',eyebrow:'AIIMS NURSING OFFICER',desc:'NORCET 12 ke liye structured practice aur exam preparation.',tone:'course-norcet',symbol:'✚',items:[['Study Material','Subject-wise PDF notes aur revision material.','notes'],['Subject-wise Practice','Nursing subjects ke topic-wise MCQs aur explanations.','qbank'],['Mock Test Series','20, 50 aur 100 MCQ practice tests.','tests'],['Previous Year Questions','PYQ practice section; verified questions admin add karega.','qbank'],['Performance & Results','Completed tests, marks aur accuracy tracking.','tests']]};
+ courseDetails('norcet12',[course]);
 }
 
 async function loadNorcet12Published(){
