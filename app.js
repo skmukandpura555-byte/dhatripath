@@ -285,12 +285,7 @@ function norcet12CategoryPage(kind){
   ['Moderate Level · Test 11–20','10 tests','100 MCQ · 120 minutes'],
   ['Advanced Level · Test 21–30','10 tests','100 MCQ · 120 minutes']
  ]},
- mini:{title:'Mini Tests',meta:'Published tests · Actual MCQ count and duration shown below',groups:[],
-  ['Rapid Revision Tests 01–05','5 tests','20 MCQ · Quick practice'],
-  ['Concept Practice Tests 01–05','5 tests','30 MCQ · Topic revision'],
-  ['Exam Practice Tests 01–05','5 tests','50 MCQ · Timed practice'],
-  ['Daily Mixed Tests 01–05','5 tests','20–50 MCQ · Mixed subjects']
- ]},
+ mini:{title:'Mini Tests',meta:'Published tests · Actual MCQ count and duration shown below',groups:[]},
  pyq:{title:'Previous Year Questions',meta:'15 planned PYQ sets',groups:[
   ['NORCET Previous Year Papers','5 sets','Year-wise paper with answer explanations'],
   ['AIIMS Nursing Officer PYQ','5 sets','Recall-based and available PYQ'],
