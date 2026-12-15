@@ -39,7 +39,7 @@
  }
  function showPasswordLogin(){
   const content=document.getElementById('authContent');
-  content.innerHTML='<label class="auth-field"><span>Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter existing password"></label><div class="auth-actions"><button class="auth-primary" id="authSignIn">Sign in</button><button class="auth-secondary" id="authBackOtp">Back to email OTP</button></div>';
+  content.innerHTML='<label class="auth-field"><span>Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter existing password"></label><div class="auth-actions"><button class="auth-primary" id="authSignIn">Sign in</button><button class="auth-secondary" id="authBackOtp">Back to email sign-in link</button></div>';
   document.getElementById('authSignIn').onclick=()=>submit('signin');
   document.getElementById('authBackOtp').onclick=show;
  }
