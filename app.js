@@ -776,11 +776,11 @@ async function admin(){
    form.reset();document.getElementById('resourceId').value='';document.getElementById('resourceFile').required=true;document.getElementById('resourceFormTitle').textContent='Add study material';status.textContent='Resource successfully saved.';await draw();
   }catch(err){status.textContent=err.message}finally{save.disabled=false}
  };
- // Build a reliable accordion from every top-level admin section.
+ // Admin menu with separate full-page views for every control.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
- controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">CONTROL CENTRE</span><h2>Admin controls</h2><p>Kisi bhi control par tap karke uske options kholein.</p></div>';
- const adminSections=[...moduleView.children].filter(el=>!el.classList.contains('module-hero'));
+ controlMenu.innerHTML='<div class="admin-control-list-head"><span class="module-kicker">CONTROL CENTRE</span><h2>Admin controls</h2><p>Kisi option par tap karein. Har control apne alag page par khulega.</p></div>';
+ const adminSections=[...moduleView.children].filter(el=>!el.classList.contains('module-hero')&&el!==controlMenu);
  const sectionMeta=[
   ['PDF notes upload','Naya PDF study material upload aur publish karein.','↑'],
   ['Uploaded resources','PDF resources edit, publish ya delete karein.','▤'],
@@ -791,25 +791,28 @@ async function admin(){
   ['Central MCQ Question Bank','Saved MCQs review, approve aur students ke liye release karein.','☷'],
   ['Admin analytics & student report','Student attempts aur learning performance dekhein.','▥']
  ];
+ const pageBack=document.createElement('button');
+ pageBack.type='button';pageBack.className='outline-button';pageBack.textContent='← Back to Admin Panel';
+ pageBack.style.cssText='margin:0 0 14px;padding:12px 16px;font-weight:800;width:auto';
  adminSections.forEach((card,index)=>{
   const meta=sectionMeta[index]||[card.querySelector('h2,h3,b')?.textContent?.trim()||('Admin control '+(index+1)),'Is section ke controls manage karein.','⚙'];
-  const item=document.createElement('section');item.className='admin-accordion-item';
-  const trigger=document.createElement('button');trigger.type='button';trigger.className='admin-accordion-trigger';trigger.setAttribute('aria-expanded','false');
-  trigger.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">›</span>';
-  const panel=document.createElement('div');panel.className='admin-accordion-panel';panel.hidden=true;
-  item.append(trigger,panel);panel.appendChild(card);controlMenu.appendChild(item);
-  trigger.addEventListener('click',()=>{
-   const shouldOpen=panel.hidden;
-   controlMenu.querySelectorAll('.admin-accordion-panel').forEach(p=>p.hidden=true);
-   controlMenu.querySelectorAll('.admin-accordion-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));
-   panel.hidden=!shouldOpen;trigger.setAttribute('aria-expanded',String(shouldOpen));
+  card.hidden=true;
+  const item=document.createElement('button');item.type='button';item.className='admin-accordion-trigger';item.style.cssText='width:100%;text-align:left;margin:8px 0;cursor:pointer';
+  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">›</span>';
+  item.addEventListener('click',()=>{
+   controlMenu.hidden=true;
+   adminSections.forEach(section=>section.hidden=section!==card);
+   card.insertBefore(pageBack,card.firstChild);
+   window.scrollTo({top:0,behavior:'smooth'});
   });
+  controlMenu.appendChild(item);
+ });
+ pageBack.addEventListener('click',()=>{
+  adminSections.forEach(section=>section.hidden=true);
+  controlMenu.hidden=false;
+  window.scrollTo({top:0,behavior:'smooth'});
  });
  moduleView.insertBefore(controlMenu,moduleView.children[1]||null);
-
- try{await draw()}catch(e){document.getElementById('adminResourceList').textContent=e.message}
-
-
 
 
 }
