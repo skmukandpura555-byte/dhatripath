@@ -196,6 +196,26 @@ const OWN_TESTS_KEY='nursing-learning-own-tests-v1';
 const ownTestTags=['PYQ','Image Based','Case Based','Clinical Scenario','Drug Calculation','Concept Based','Nursing Procedure','All Questions'];
 const ownTestSubjects=()=>[...new Set(practiceQs.map(q=>q.subject))].sort();
 function readOwnTests(){try{const x=JSON.parse(localStorage.getItem(OWN_TESTS_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+
+let approvedQuestionBankLoaded=false,approvedQuestionBankLoading=false;
+async function loadApprovedQuestionBank(){
+ if(approvedQuestionBankLoaded||approvedQuestionBankLoading||!window.DHATRI_AUTH?.listQuestionBank)return;
+ approvedQuestionBankLoading=true;
+ try{
+  const rows=await window.DHATRI_AUTH.listQuestionBank(false);
+  const known=new Set(practiceQs.map(q=>q.questionCode).filter(Boolean));
+  rows.forEach(row=>{
+   if(known.has(row.question_code))return;
+   const categories=Array.isArray(row.target_categories)?row.target_categories:[];
+   const tags=ownTestTags.filter(tag=>tag==='All Questions'||categories.some(c=>String(c).toLowerCase().includes(tag.toLowerCase())));
+   practiceQs.push({subject:row.subject,topic:row.topic||'General',q:row.question,a:row.options||[],correct:Number(row.correct_index),why:row.rationale||'Explanation will be updated by the content team.',tags,questionCode:row.question_code});
+   known.add(row.question_code);
+  });
+  approvedQuestionBankLoaded=true;
+ }catch(err){console.warn('Approved Question Bank could not be loaded:',err.message)}
+ finally{approvedQuestionBankLoading=false}
+}
+
 function ownTestBuilderPage(){
  const tests=readOwnTests();
  const subjectOptions=ownTestSubjects().map(s=>'<option value="'+escapeHistoryText(s)+'">'+escapeHistoryText(s)+'</option>').join('');
