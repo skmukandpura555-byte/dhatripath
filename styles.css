@@ -1070,3 +1070,17 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
  .dp-momentum-compact .dp-metric-grid small{font-size:11px!important}
  .practice-learning-progress{padding:15px!important}
 }
+
+/* Banner-style quick access cards */
+.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 30px}
+.shortcut-card{position:relative;min-height:142px;overflow:hidden;padding:18px 16px;border-radius:17px}
+.shortcut-copy{position:relative;z-index:2;display:grid;gap:6px;max-width:58%}
+.shortcut-card img{position:absolute;right:0;bottom:0;width:58%;height:100%;object-fit:contain;object-position:right bottom;z-index:1;pointer-events:none}
+.shortcut-card>i{position:absolute;right:13px;top:12px;z-index:3}
+.shortcut-card b{font-size:17px!important;line-height:1.2}
+.shortcut-card em{font-size:11px!important;max-width:180px}
+.shortcut-courses{background:linear-gradient(110deg,#fff0ed,#ffd7ce);color:#742f2b}
+.shortcut-tests{background:linear-gradient(110deg,#fff8df,#ffe7a6);color:#76500b}
+.shortcut-practice{background:linear-gradient(110deg,#e8f8ee,#c8f0d5);color:#17603d}
+.shortcut-library{background:linear-gradient(110deg,#f3edff,#dfd1ff);color:#54378b}
+@media(max-width:650px){.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shortcut-card{min-height:125px;padding:13px 11px}.shortcut-copy{max-width:65%}.shortcut-card img{width:62%;opacity:.95}.shortcut-card b{font-size:14px!important}.shortcut-card em{font-size:9px!important}}
