@@ -127,6 +127,12 @@
   if(filters.category)query=query.contains('target_categories',[filters.category]);
   const {data,error}=await query;if(error)throw error;return data||[];
  }
+ async function listQuestionBankUploads(){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const all=[];let start=0;const pageSize=1000;
+  while(true){const {data,error}=await client.from('question_bank').select('id,question_code,course_id,subject,topic,source_file_name,status,created_at').order('created_at',{ascending:false}).range(start,start+pageSize-1);if(error)throw error;const rows=data||[];all.push(...rows);if(rows.length<pageSize)break;start+=pageSize;}
+  return all;
+ }
  async function saveQuestionBankBatch(records){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   if(!Array.isArray(records)||!records.length)throw new Error('Save karne ke liye MCQs nahi mile.');
@@ -269,6 +275,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,listQuestionBank,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
+ window.DHATRI_AUTH={open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
