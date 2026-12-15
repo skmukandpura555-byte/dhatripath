@@ -747,9 +747,10 @@ async function admin(){
 
  const reusePdfButton=document.getElementById('useResourcePdfForMcq');
  const resourcePdfInput=document.getElementById('resourceFile');
- resourcePdfInput.addEventListener('change',()=>{reusePdfButton.disabled=!(resourcePdfInput.files&&resourcePdfInput.files[0]);});
+ let selectedResourcePdf=null;
+ resourcePdfInput.addEventListener('change',()=>{selectedResourcePdf=resourcePdfInput.files?.[0]||null;reusePdfButton.disabled=!selectedResourcePdf;});
  reusePdfButton.onclick=()=>{
-  const file=resourcePdfInput.files?.[0];
+  const file=resourcePdfInput.files?.[0]||selectedResourcePdf;
   if(!file){document.getElementById('resourceStatus').textContent='Pehle PDF select karein.';return}
   if(file.type!=='application/pdf'||file.size>20*1024*1024){document.getElementById('resourceStatus').textContent='PDF format aur 20 MB limit check karein.';return}
   const transfer=new DataTransfer();transfer.items.add(file);document.getElementById('mcqPdfFile').files=transfer.files;
@@ -783,7 +784,7 @@ async function admin(){
   }catch(err){status.textContent=err.message}finally{btn.disabled=false}
  };
  const form=document.getElementById('resourceForm'),status=document.getElementById('resourceStatus');
- document.getElementById('resourceReset').onclick=()=>{form.reset();reusePdfButton.disabled=true;document.getElementById('resourceId').value='';document.getElementById('resourceFile').required=true;document.getElementById('resourceFormTitle').textContent='Add study material';status.textContent=''};
+ document.getElementById('resourceReset').onclick=()=>{form.reset();selectedResourcePdf=null;reusePdfButton.disabled=true;document.getElementById('resourceId').value='';document.getElementById('resourceFile').required=true;document.getElementById('resourceFormTitle').textContent='Add study material';status.textContent=''};
  form.onsubmit=async e=>{
   e.preventDefault();const save=form.querySelector('[type=submit]');save.disabled=true;status.textContent='Saving...';
   try{
