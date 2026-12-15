@@ -98,7 +98,7 @@
   const buttons=document.querySelectorAll('#authContent button');buttons.forEach(b=>b.disabled=true);
   try{
    if(mode==='signup'){
-    const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl}});
+    const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl,data:pendingProfile}});
     if(error)throw error;
     if(data.session){currentUser=data.user;updateProfile();show();message('Account create ho gaya. Aap sign in hain.',false)}
     else message('Signup request successful. Email inbox mein confirmation link check karein, phir sign in karein.',false);
