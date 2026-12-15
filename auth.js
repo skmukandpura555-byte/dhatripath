@@ -296,11 +296,12 @@
  }
  async function deleteAdminTest(id){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
-  const {error}=await client.from('admin_tests').delete().eq('id',id);if(error)throw error;return true;
+  const {data,error}=await client.from('admin_tests').delete().eq('id',id).select('id').maybeSingle();
+  if(error)throw error;if(!data?.id)throw new Error('Database ne test delete nahi kiya. Admin permission ya test ID check karein.');return true;
  }
 
  async function setResourcePublished(id,published){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('study_resources').update({is_published:!!published}).eq('id',id);if(error)throw error;return true}
- async function setAdminTestPublished(id,published){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('admin_tests').update({is_published:!!published}).eq('id',id);if(error)throw error;return true}
+ async function setAdminTestPublished(id,published){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {data,error}=await client.from('admin_tests').update({is_published:!!published}).eq('id',id).select('id,is_published').maybeSingle();if(error)throw error;if(!data?.id)throw new Error('Database ne test ka status update nahi kiya. Admin permission ya test ID check karein.');return data.is_published}
  async function deleteResource(id){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const {error}=await client.from('study_resources').delete().eq('id',id);if(error)throw error;return true;
