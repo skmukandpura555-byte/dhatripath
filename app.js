@@ -2,7 +2,7 @@
 const menuButton=document.getElementById('menuButton');
 const sidebar=document.getElementById('sidebar');
 const moduleView=document.getElementById('moduleView');
-const pageNames={home:'Dashboard',courses:'My courses',classes:'Classes',tests:'Test series',qbank:'Practice',pyq:'PYQ Exams',practicehub:'Practice Test',livehub:'Live Test',createhub:'Create Your Test',mypractice:'My Practice Test',dailyround:'Daily Round Test',dailyquiz:'Daily Quiz Test',assessment:'Subject Assessment Test',custommock:'Custom Mock Test',notes:'Notes & resources',exams:'All exams',updates:'Exam updates',help:'Help & support',about:'About Nursing Learning',settings:'Settings',profile:'My profile',notifications:'Notifications',admin:'Admin panel'};
+const pageNames={home:'Dashboard',courses:'My courses',classes:'Classes',tests:'Test series',qbank:'Practice',pyq:'PYQ Exams',practicehub:'Practice Test',livehub:'Live Test',createhub:'Create Your Test',makeown:'Make Your Own Test',mypractice:'My Practice Test',dailyround:'Daily Round Test',dailyquiz:'Daily Quiz Test',assessment:'Subject Assessment Test',custommock:'Custom Mock Test',notes:'Notes & resources',exams:'All exams',updates:'Exam updates',help:'Help & support',about:'About Nursing Learning',settings:'Settings',profile:'My profile',notifications:'Notifications',admin:'Admin panel'};
 const subjects=['All subjects','Nursing Foundation','Medical-Surgical Nursing','Anatomy & Physiology','Community Health Nursing','Pharmacology'];
 const practiceQs=[
 {subject:'Nursing Foundation',topic:'Vital signs',q:'Which range is generally accepted as the normal resting pulse rate for a healthy adult?',a:['40–60 beats/min','60–100 beats/min','100–120 beats/min','120–140 beats/min'],correct:1,why:'A typical adult resting pulse rate is 60–100 beats per minute. Interpret readings with the person’s condition and clinical context.'},
@@ -188,9 +188,56 @@ function liveHubPage(){
  loadPracticeLiveTests();
 }
 function createHubPage(){
- const tiles=[['01','🌅','Daily Round Test','Roz ka mixed revision test · 20 MCQ','dailyround','tile-coral'],['02','⚡','Daily Quiz Test','Quick daily knowledge check · 20 MCQ','dailyquiz','tile-blue'],['03','📚','Subject Assessment Test','Subject choose karke assessment dein','assessment','tile-green'],['04','🏆','All PYQ Exams','AIIMS, ESIC, RRB aur anya nursing exams','pyq','tile-violet'],['05','🎯','Custom Mock Test','Timed exam-style mock · 50 MCQ','custommock','tile-gold']];
+ const tiles=[['01','✍️','Make Your Own Test','Apne subject, questions aur difficulty se khud ka test banayein','makeown','tile-gold'],['02','🌅','Daily Round Test','Roz ka mixed revision test · 20 MCQ','dailyround','tile-coral'],['03','⚡','Daily Quiz Test','Quick daily knowledge check · 20 MCQ','dailyquiz','tile-blue'],['04','📚','Subject Assessment Test','Subject choose karke assessment dein','assessment','tile-green'],['05','🏆','All PYQ Exams','AIIMS, ESIC, RRB aur anya nursing exams','pyq','tile-violet'],['06','🎯','Custom Mock Test','Timed exam-style mock · 50 MCQ','custommock','tile-gold']];
  const content='<div class="practice-page-grid">'+tiles.map(x=>'<a href="#'+x[4]+'" class="practice-page-tile '+x[5]+'"><span class="practice-tile-number">'+x[0]+'</span><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small><strong>Open page →</strong></a>').join('')+'</div>';
- practiceSubpage('BUILD YOUR TEST','Create Your Test','Daily practice, subject assessment, PYQ aur mock test ke liye option choose karein.',content,'practicehub');
+ practiceSubpage('BUILD YOUR TEST','Create Your Test','Apna test format choose karein ya apna custom test banayein.',content,'practicehub');
+}
+const OWN_TESTS_KEY='nursing-learning-own-tests-v1';
+const ownTestTags=['PYQ','Image Based','Case Based','Clinical Scenario','Drug Calculation','Concept Based','Nursing Procedure','All Questions'];
+const ownTestSubjects=()=>[...new Set(practiceQs.map(q=>q.subject))].sort();
+function readOwnTests(){try{const x=JSON.parse(localStorage.getItem(OWN_TESTS_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function ownTestBuilderPage(){
+ const tests=readOwnTests();
+ const subjectOptions=ownTestSubjects().map(s=>'<option value="'+escapeHistoryText(s)+'">'+escapeHistoryText(s)+'</option>').join('');
+ const tagOptions=ownTestTags.map(t=>'<label class="own-tag-option"><input type="checkbox" name="ownTags" value="'+escapeHistoryText(t)+'" '+(t==='All Questions'?'checked':'')+'><span>'+escapeHistoryText(t)+'</span></label>').join('');
+ const saved=tests.length?tests.map(t=>'<article class="own-test-saved-card"><div><small>TEST ID · '+escapeHistoryText(t.id)+'</small><b>'+escapeHistoryText(t.name)+'</b><p>'+t.count+' MCQ · '+t.hours+' hr '+t.minutes+' min · '+escapeHistoryText(t.level)+' · '+escapeHistoryText(t.subject)+'</p></div><button type="button" class="own-test-attempt" data-own-attempt="'+escapeHistoryText(t.id)+'">Attempt Test →</button></article>').join(''):'<p class="own-empty-state">Abhi koi custom test nahi bana hai. Upar form fill karke pehla test banayein.</p>';
+ const body='<a class="practice-back-link" href="#createhub">← Back to Create Your Test</a><form id="ownTestForm" class="own-test-form"><div class="own-test-form-head"><span>🛠️</span><div><h2>Make Your Own Test</h2><p>Apni preparation ke hisaab se test customize karein.</p></div></div><label class="own-field-label" for="ownTestName">Test name</label><input id="ownTestName" name="testName" class="own-test-input" maxlength="70" placeholder="Auto test name" value="Nursing Practice Test" required><div class="own-form-grid"><div><label class="own-field-label" for="ownQuestionCount">Total questions</label><select id="ownQuestionCount" name="count" class="own-test-input"><option>20</option><option>25</option><option>50</option><option>100</option><option>200</option></select></div><div><label class="own-field-label">Automatic test time</label><div class="own-time-fields"><input id="ownHours" name="hours" class="own-test-input" type="number" min="0" max="10" value="0"><span>hr</span><input id="ownMinutes" name="minutes" class="own-test-input" type="number" min="0" max="59" value="20"><span>min</span></div><small class="own-field-hint">Questions badalne par time automatic update hoga. Aap edit bhi kar sakte hain.</small></div></div><label class="own-field-label">Difficulty level</label><div class="own-level-grid">'+['Mild','Moderate','Difficult','Mixed'].map((v,i)=>'<label class="own-level-option"><input type="radio" name="level" value="'+v+'" '+(i===3?'checked':'')+'><span>'+['🌱','📘','🔥','⚖️'][i]+' '+v+'</span></label>').join('')+'</div><label class="own-field-label" for="ownSubject">Select subject</label><select id="ownSubject" name="subject" class="own-test-input"><option value="All subjects">All subjects</option>'+subjectOptions+'</select><label class="own-field-label">Select question tags</label><div class="own-tag-grid">'+tagOptions+'</div><p class="own-field-hint">Tag-wise filtering tabhi hoga jab question bank mein us tag ka data available hoga. Abhi All Questions select karke available questions use kar sakte hain.</p><div id="ownQuestionAvailability" class="own-availability"></div><button class="own-create-button" type="submit">＋ Create Test</button></form><section class="own-saved-tests"><div class="own-saved-heading"><div><h2>My Own Tests</h2><p>'+tests.length+' test saved on this device</p></div><span>📋</span></div>'+saved+'</section>';
+ practiceSubpage('CUSTOM TEST BUILDER','Make Your Own Test','Test set karein, save karein aur turant attempt karein.',body,'createhub');
+ updateOwnTestTime();updateOwnQuestionAvailability();
+}
+function updateOwnTestTime(){
+ const count=Number(document.getElementById('ownQuestionCount')?.value||20),mins=count===20?20:count===25?30:count===50?60:count===100?120:240;
+ const h=document.getElementById('ownHours'),m=document.getElementById('ownMinutes');if(h&&m){h.value=Math.floor(mins/60);m.value=mins%60}
+}
+function selectedOwnTags(){return [...document.querySelectorAll('input[name="ownTags"]:checked')].map(x=>x.value)}
+function ownQuestionPool(subject,tags){
+ let pool=practiceQs.filter(q=>subject==='All subjects'||q.subject===subject);
+ const active=tags.filter(t=>t!=='All Questions');
+ if(active.length)pool=pool.filter(q=>Array.isArray(q.tags)&&active.some(t=>q.tags.includes(t)));
+ return pool;
+}
+function updateOwnQuestionAvailability(){
+ const el=document.getElementById('ownQuestionAvailability');if(!el)return;
+ const subject=document.getElementById('ownSubject')?.value||'All subjects',tags=selectedOwnTags(),pool=ownQuestionPool(subject,tags);
+ el.textContent='Available questions: '+pool.length+' · Selected: '+(document.getElementById('ownQuestionCount')?.value||20);
+}
+function createOwnTest(e){
+ e.preventDefault();const fd=new FormData(e.currentTarget),count=Number(fd.get('count')),hours=Number(fd.get('hours')),minutes=Number(fd.get('minutes')),subject=String(fd.get('subject')||'All subjects'),tags=selectedOwnTags(),level=String(fd.get('level')||'Mixed'),pool=ownQuestionPool(subject,tags);
+ if(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||minutes<0||minutes>59||hours*60+minutes<1){alert('Test time sahi enter karein.');return}
+ if(pool.length<count){alert('Is selection mein abhi '+pool.length+' questions available hain. '+count+' questions ke liye All Questions ya doosra subject/tag choose karein.');return}
+ const name=String(fd.get('testName')||'').trim()||'Nursing Practice Test',id='NL-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+ const tests=readOwnTests();tests.unshift({id,name,count,hours,minutes,subject,tags,level,createdAt:new Date().toISOString()});
+ try{localStorage.setItem(OWN_TESTS_KEY,JSON.stringify(tests));ownTestBuilderPage();alert('Test created successfully! Unique Test ID: '+id)}catch(err){alert('Test save nahi ho saka. Device storage check karein.')}
+}
+function startOwnTest(id){
+ const config=readOwnTests().find(t=>t.id===id);if(!config){alert('Test nahi mila.');return}
+ let pool=ownQuestionPool(config.subject,config.tags);if(pool.length<config.count){alert('Is test ke liye question bank mein abhi sufficient questions nahi hain.');return}
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ testQs=pool.slice(0,config.count);testTitle=config.name+' · '+config.id;testCourseId='';
+ testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);testIndex=0;testSeconds=(config.hours*60+config.minutes)*60;testStarted=true;testSubmitted=false;
+ if(testClock)clearInterval(testClock);drawTest();
+ testClock=setInterval(()=>{if(testSubmitted){clearInterval(testClock);testClock=null;return}testSeconds=Math.max(0,testSeconds-1);const el=document.getElementById('testTimer');if(el)el.textContent=formatTime(testSeconds);if(testSeconds<=0){clearInterval(testClock);testClock=null;submitTest(true)}},1000);
+ window.scrollTo(0,0);
 }
 function myPracticePage(){
  const content=testHistoryMarkup()+'<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div>';
@@ -692,8 +739,11 @@ function classesPage(){
  shell('LEARN WITH FACULTY','Classes','Live, recorded aur revision classes ek jagah par.',body);
 }
 function generic(key){const data={exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
-function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
+function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='makeown')ownTestBuilderPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
+document.addEventListener('submit',e=>{if(e.target?.id==='ownTestForm')createOwnTest(e)});
+document.addEventListener('change',e=>{if(e.target?.id==='ownQuestionCount')updateOwnTestTime();if(e.target?.name==='ownTags'||e.target?.id==='ownSubject')updateOwnQuestionAvailability()});
+document.addEventListener('click',e=>{const own=e.target.closest('[data-own-attempt]');if(own){e.preventDefault();startOwnTest(own.dataset.ownAttempt);return}});
 document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]){e.preventDefault();go(key)}else if(['start-20','start-50','start-100'].includes(key)){e.preventDefault();startTest(Number(key.split('-')[1]));window.scrollTo(0,0)}else if(key==='start-all'||key==='start-40'){e.preventDefault();startTest(9999);window.scrollTo(0,0)}else if(key==='start-norcet'){e.preventDefault();startTest(20);window.scrollTo(0,0)}else if(key.startsWith('subject-test-')){e.preventDefault();startTest(20,decodeURIComponent(key.slice(13)));window.scrollTo(0,0)}else if(key.startsWith('custom-test-')){e.preventDefault();startCustomTest(key.slice(12));window.scrollTo(0,0)}});
 document.querySelectorAll('[data-section]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.section)}));
 window.addEventListener('popstate',navigateFromHash);window.addEventListener('hashchange',navigateFromHash);
