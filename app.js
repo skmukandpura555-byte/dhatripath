@@ -218,6 +218,7 @@ async function loadApprovedQuestionBank(){
 
 function ownTestBuilderPage(){
  const tests=readOwnTests();
+ if(!approvedQuestionBankLoaded&&!approvedQuestionBankLoading)loadApprovedQuestionBank().then(()=>{if(location.hash==='#makeown'&&approvedQuestionBankLoaded)ownTestBuilderPage()});
  const subjectOptions=ownTestSubjects().map(s=>'<option value="'+escapeHistoryText(s)+'">'+escapeHistoryText(s)+'</option>').join('');
  const tagOptions=ownTestTags.map(t=>'<label class="own-tag-option"><input type="checkbox" name="ownTags" value="'+escapeHistoryText(t)+'" '+(t==='All Questions'?'checked':'')+'><span>'+escapeHistoryText(t)+'</span></label>').join('');
  const saved=tests.length?tests.map(t=>'<article class="own-test-saved-card"><div><small>TEST ID · '+escapeHistoryText(t.id)+'</small><b>'+escapeHistoryText(t.name)+'</b><p>'+t.count+' MCQ · '+t.hours+' hr '+t.minutes+' min · '+escapeHistoryText(t.level)+' · '+escapeHistoryText(t.subject)+'</p></div><button type="button" class="own-test-attempt" data-own-attempt="'+escapeHistoryText(t.id)+'">Attempt Test →</button></article>').join(''):'<p class="own-empty-state">Abhi koi custom test nahi bana hai. Upar form fill karke pehla test banayein.</p>';
