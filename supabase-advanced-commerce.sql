@@ -294,3 +294,48 @@ grant execute on function public.dhatripath_my_referral_code() to authenticated;
 grant execute on function public.dhatripath_enroll_demo(text) to authenticated;
 grant execute on function public.dhatripath_generate_expiry_reminders() to authenticated;
 grant execute on function public.dhatripath_request_refund(uuid,text) to authenticated;
+
+
+-- Preview the exact payable amount before the student makes a manual UPI transfer.
+create or replace function public.dhatripath_quote_course_purchase(
+  p_course_id text, p_coupon_code text default null, p_referral_code text default null
+)
+returns table(base_amount numeric, discount_amount numeric, final_amount numeric)
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  p public.course_products%rowtype;
+  c public.course_coupons%rowtype;
+  v_base numeric(10,2);
+  v_discount numeric(10,2) := 0;
+  v_referrer uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in required.'; end if;
+  select * into p from public.course_products where course_id=p_course_id and is_active=true;
+  if not found or p.price<=0 then raise exception 'Course is not available for purchase.'; end if;
+  v_base:=p.price;
+  if p.offer_price is not null and p.offer_price>0 and p.offer_price<p.price
+     and (p.offer_starts_at is null or p.offer_starts_at<=now())
+     and (p.offer_ends_at is null or p.offer_ends_at>now()) then v_base:=p.offer_price; end if;
+  if nullif(upper(trim(coalesce(p_coupon_code,''))),'') is not null then
+    select * into c from public.course_coupons where code=upper(trim(p_coupon_code));
+    if not found or not c.is_active or (c.starts_at is not null and c.starts_at>now())
+       or (c.ends_at is not null and c.ends_at<=now())
+       or (c.course_id is not null and c.course_id<>p_course_id)
+       or (c.max_redemptions is not null and c.redemption_count>=c.max_redemptions) then
+      raise exception 'Coupon invalid, expired, or redemption limit reached.';
+    end if;
+    if c.discount_type='percent' then v_discount:=round(v_base*least(c.discount_value,90)/100,2);
+    else v_discount:=least(c.discount_value,v_base); end if;
+  end if;
+  if nullif(upper(trim(coalesce(p_referral_code,''))),'') is not null then
+    select user_id into v_referrer from public.referral_profiles where code=upper(trim(p_referral_code));
+    if v_referrer is null or v_referrer=auth.uid() then raise exception 'Referral code invalid or cannot be used on your own account.'; end if;
+    if p.referral_discount_percent>0 then
+      v_discount:=greatest(v_discount,round(v_base*p.referral_discount_percent/100,2));
+    end if;
+  end if;
+  return query select v_base,least(v_discount,v_base),greatest(0,v_base-least(v_discount,v_base));
+end;
+$$;
+grant execute on function public.dhatripath_quote_course_purchase(text,text,text) to authenticated;
