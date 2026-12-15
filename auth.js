@@ -266,7 +266,7 @@
   if(!adminMode)query=query.eq('is_published',true);
   else if(!adminUser)throw new Error('Admin access required.');
   const {data,error}=await query;if(error)throw error;
-  const rows=data||[];
+  const rows=(data||[]).map(row=>({...row,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(row.subject):row.subject}));
   if(adminMode||adminUser)return rows;
   const courseIds=[...new Set(rows.map(row=>row.course_id).filter(Boolean))];
   const access=await Promise.all(courseIds.map(async id=>[id,await hasCourseAccess(id)]));
