@@ -122,10 +122,18 @@
     const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:redirectUrl,data:pendingProfile}});
     if(error)throw error;
     if(data.session){currentUser=data.user;updateProfile();show();message('Account create ho gaya. Aap sign in hain.',false)}
-    else message('Signup request successful. Email inbox mein confirmation link check karein, phir sign in karein.',false);
+    else{
+     show();
+     message('Account request complete. Gmail inbox mein verification link confirm karein. Uske baad isi Login screen par Gmail aur banaya hua password use karein.',false);
+    }
    }else{
     const {data,error}=await client.auth.signInWithPassword({email,password});
-    if(error)throw error;
+    if(error){
+     if(/invalid login credentials/i.test(error.message||'')){
+      throw new Error('Email ya password sahi nahi hai. Agar pehle OTP se account banaya tha, Forgot password par click karke isi Gmail ka naya password set karein.');
+     }
+     throw error;
+    }
     currentUser=data.user;updateProfile();show();message('Successfully signed in.',false);
    }
   }catch(err){message(err.message||'Authentication failed. Please try again.',true)}
