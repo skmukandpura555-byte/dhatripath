@@ -18,7 +18,7 @@
  }
  function message(text,isError){const el=document.getElementById('authMessage');el.textContent=text;el.className='auth-message'+(isError?' error':'');el.hidden=false}
  function close(){const el=document.getElementById('dhatriAuthBackdrop');if(el)el.hidden=true}
- let authMode='otp',pendingEmail='',pendingProfile={};
+ let authMode='link',pendingEmail='',pendingProfile={};
  function show(){
   ensureDialog();const wrap=document.getElementById('dhatriAuthBackdrop');wrap.hidden=false;
   const content=document.getElementById('authContent');const warning=document.getElementById('authConfigWarning');warning.hidden=configured;
@@ -31,10 +31,9 @@
    document.getElementById('authLogout').onclick=async()=>{if(!client)return;const {error}=await client.auth.signOut();if(error)message(error.message,true);else{currentUser=null;updateProfile();show();message('You have signed out.',false)}};
   }else{
    document.getElementById('authTitle').textContent='DHATRIPATH Login';
-   document.getElementById('authIntro').textContent='Gmail par aaya 6-digit OTP enter karke login karein.';
-   content.innerHTML='<div class="auth-profile-grid"><label class="auth-field"><span>Full name</span><input id="authFullName" type="text" autocomplete="name" placeholder="Apna poora naam"></label><label class="auth-field"><span>Date of birth (optional)</span><input id="authDob" type="date" autocomplete="bday"></label><label class="auth-field"><span>Mobile number (optional)</span><input id="authMobile" type="tel" autocomplete="tel" placeholder="10-digit mobile number"></label><label class="auth-field"><span>State (optional)</span><input id="authState" type="text" autocomplete="address-level1" placeholder="Your state"></label><label class="auth-field"><span>Nursing qualification (optional)</span><select id="authQualification"><option value="">Select qualification</option><option>ANM</option><option>GNM</option><option>B.Sc Nursing</option><option>Post Basic B.Sc Nursing</option><option>M.Sc Nursing</option><option>Other</option></select></label><label class="auth-field"><span>Target exam (optional)</span><select id="authTargetExam"><option value="">Select target exam</option><option>AIIMS NORCET</option><option>RRB Nursing</option><option>ESIC Nursing Officer</option><option>State Staff Nurse</option><option>CHO</option><option>Other</option></select></label></div><label class="auth-field"><span>Gmail / Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com" required></label><div id="authOtpEntry" hidden><label class="auth-field"><span>6-digit email OTP</span><input id="authOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP"></label></div><div class="auth-actions"><button class="auth-primary" id="authSendOtp">Send OTP</button><button class="auth-secondary" id="authVerifyOtp" hidden>Verify OTP & Login</button></div><button class="auth-text-button" id="authPasswordMode" type="button">Use existing password login</button>';
+   document.getElementById('authIntro').textContent='Gmail par aaya sign-in link click karke login karein.';
+   content.innerHTML='<div class="auth-profile-grid"><label class="auth-field"><span>Full name</span><input id="authFullName" type="text" autocomplete="name" placeholder="Apna poora naam"></label><label class="auth-field"><span>Date of birth (optional)</span><input id="authDob" type="date" autocomplete="bday"></label><label class="auth-field"><span>Mobile number (optional)</span><input id="authMobile" type="tel" autocomplete="tel" placeholder="10-digit mobile number"></label><label class="auth-field"><span>State (optional)</span><input id="authState" type="text" autocomplete="address-level1" placeholder="Your state"></label><label class="auth-field"><span>Nursing qualification (optional)</span><select id="authQualification"><option value="">Select qualification</option><option>ANM</option><option>GNM</option><option>B.Sc Nursing</option><option>Post Basic B.Sc Nursing</option><option>M.Sc Nursing</option><option>Other</option></select></label><label class="auth-field"><span>Target exam (optional)</span><select id="authTargetExam"><option value="">Select target exam</option><option>AIIMS NORCET</option><option>RRB Nursing</option><option>ESIC Nursing Officer</option><option>State Staff Nurse</option><option>CHO</option><option>Other</option></select></label></div><label class="auth-field"><span>Gmail / Email address</span><input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com" required></label><div class="auth-actions"><button class="auth-primary" id="authSendOtp">Send Sign-in Link</button></div><button class="auth-text-button" id="authPasswordMode" type="button">Use existing password login</button>';
    document.getElementById('authSendOtp').onclick=sendEmailOtp;
-   document.getElementById('authVerifyOtp').onclick=verifyEmailOtp;
    document.getElementById('authPasswordMode').onclick=()=>showPasswordLogin();
   }
  }
@@ -58,10 +57,8 @@
   try{
    const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,data:pendingProfile,emailRedirectTo:redirectUrl}});
    if(error)throw error;
-   document.getElementById('authOtpEntry').hidden=false;
-   document.getElementById('authVerifyOtp').hidden=false;
-   btn.textContent='Resend OTP';message('OTP bhej diya gaya hai. Apna email inbox check karein.',false);
-  }catch(err){message(err.message||'OTP send nahi hua. Email settings check karein.',true)}
+   btn.textContent='Resend Sign-in Link';message('Sign-in link bhej diya gaya hai. Gmail inbox kholkar link par click karein. Link ek baar hi use hoga.',false);
+  }catch(err){message(err.message||'Sign-in link nahi bheja gaya. Email settings check karein.',true)}
   finally{btn.disabled=false}
  }
  async function verifyEmailOtp(){
