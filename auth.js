@@ -262,7 +262,7 @@
  async function listAdminTests(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
   const adminUser=!!(currentUser&&await isAdmin());
-  let query=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,is_daily_live,created_at').order('created_at',{ascending:false});
+  let query=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,is_daily_live,daily_live_starts_at,created_at').order('created_at',{ascending:false});
   if(!adminMode)query=query.eq('is_published',true);
   else if(!adminUser)throw new Error('Admin access required.');
   const {data,error}=await query;if(error)throw error;
