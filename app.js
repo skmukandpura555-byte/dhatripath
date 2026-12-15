@@ -270,7 +270,7 @@ function tests(){
  const body=`
  <section class="simple-test-intro"><div><span>NURSING LEARNING • TEST SERIES</span><h2>Choose your course</h2><p>Har course ke tests uske apne course section mein milenge.</p></div></section>
  <section class="simple-test-section"><div class="simple-test-heading"><h2>Test series packages</h2><p>Apna course select karke available tests dekhein.</p></div><div class="simple-package-list">
- <a href="#norcet12"><b>NORCET 12</b><span>View course & tests →</span></a><a href="#courses"><b>NORCET 13</b><span>Coming soon</span></a><a href="#courses"><b>LMR Series</b><span>Coming soon</span></a><a href="#courses"><b>Plan C Platinum</b><span>Coming soon</span></a>
+ <a href="#norcet12"><b>NORCET 12</b><span>Open course & tests →</span></a>
  </div></section>
  <section class="simple-test-section"><div class="simple-test-heading"><h2>My test performance</h2><p>Apne completed tests ke results dekhein.</p></div>${testHistoryMarkup()}<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>`;
  shell('TEST SERIES','Test Series','Apne course ke andar structured tests aur results dekhein.',body);
