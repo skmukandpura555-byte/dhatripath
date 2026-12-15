@@ -60,15 +60,14 @@ function initDashboardPromo(){const root=document.querySelector('#moduleView .dh
  <article class="dh-dashboard-panel" id="studentPerformanceAnalysis"><b>Performance analysis</b><p>Practice data load ho raha hai...</p></article>
  <article class="dh-dashboard-panel dh-tip-panel"><h3>Study tip</h3><p>Pehle topic revise karein, phir Question Bank practice karein aur regular mock test se apni preparation check karein.</p></article>
  </section>`;
- moduleView.innerHTML='<section class="dh-red-dashboard-header"><div class="dh-dashboard-hero-top"><div class="dh-dashboard-greeting"><span class="dh-greeting-kicker">WELCOME TO DHATRIPATH</span><h2 id="dhTimeGreeting">Good morning</h2><p id="dhGreetingDate"></p><small>Roz thoda padhein, apna goal paayein. ✨</small></div><a class="dh-live-test-box" id="dhDailyLiveTest" href="#tests"><span class="dh-live-pill"><i></i> LIVE TEST</span><b>Daily Free Test</b><p id="dhDailyLiveText">Aaj ka free nursing test load ho raha hai...</p><strong id="dhDailyLiveAction">Loading test →</strong></a></div></section>'+dashboard;
+ moduleView.innerHTML='<section class="dh-red-dashboard-header"><a class="dh-live-test-box dh-live-test-only" id="dhDailyLiveTest" href="#tests"><span class="dh-live-pill"><i></i> LIVE TEST</span><b>Daily Live Test</b><p id="dhDailyLiveText">20 MCQ · 20 min</p><strong id="dhDailyLiveAction">START TEST →</strong></a></section>'+dashboard;
  initDashboardPromo();
- initDhGreeting();
  initDailyLiveTest();
  renderStudentPerformanceAnalysis();
  loadStudentDashboardProgress();
 }
-function initDhGreeting(){const now=new Date(),hour=now.getHours();const greeting=hour<12?'Good morning':hour<17?'Good afternoon':hour<21?'Good evening':'Good night';const title=document.getElementById('dhTimeGreeting'),date=document.getElementById('dhGreetingDate');if(title)title.textContent=greeting;if(date)date.textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});}
-function initDailyLiveTest(){const card=document.getElementById('dhDailyLiveTest');if(!card)return;const copy=document.getElementById('dhDailyLiveText'),action=document.getElementById('dhDailyLiveAction');const day=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});copy.textContent='Aaj ka special practice · 20 MCQ · 20 min';action.textContent='Start today’s free test →';card.href='#start-20';card.setAttribute('aria-label','Start today’s free 20-question nursing test');card.dataset.testDay=day;}
+function initDailyLiveTest(){const card=document.getElementById('dhDailyLiveTest');if(!card)return;const copy=document.getElementById('dhDailyLiveText'),action=document.getElementById('dhDailyLiveAction');if(copy)copy.textContent='20 MCQ · 20 min';if(action)action.textContent='START TEST →';card.href='#tests';card.setAttribute('aria-label','Open daily live test');}
+
 
 window.DHATRI_REFRESH_DASHBOARD=loadStudentDashboardProgress;
 async function loadStudentDashboardProgress(){
