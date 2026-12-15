@@ -320,16 +320,16 @@ function norcet12CategoryPage(kind){
  ]}
  }[kind];
  if(!data){norcet12Page();return}
- const plannedMarkup=kind==='mini'?'':'<div class="module-notice"><b>'+data.meta+'</b><p>Ye proposed content plan hai, official NORCET pattern nahi. Actual Start Test button tab dikhega jab admin verified MCQs publish karega.</p></div><div class="simple-published-list">'+data.groups.map((g,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(g[0])+'</b><small>'+escapeHistoryText(g[1])+' · '+escapeHistoryText(g[2])+'</small></div><span class="badge">Planned</span></article>').join('')+'</div>';
- const body=plannedMarkup+
- '<section class="simple-test-section"><div class="simple-test-heading"><h2>Available published tests</h2><p>Admin se publish hue actual MCQ tests yahan dikhenge.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
+ const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>Published subject tests</h2><p>Sirf admin ke publish kiye hue actual tests dikhaye gaye hain. Har test apne subject ke andar hai.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
  practiceSubpage('NORCET-12 TEST SERIES',data.title,data.meta,body,'norcet12');
  const el=document.getElementById('norcet12CategoryPublished');if(!el)return;
  window.DHATRI_AUTH.listAdminTests(false).then(rows=>{
   if(!document.getElementById('norcet12CategoryPublished'))return;
   const rx=kind==='full-mock'?/(mock|grand)/i:kind==='mini'?/(mini|rapid|daily|quick|concept)/i:kind==='pyq'?/(pyq|previous year|past year|memory)/i:kind==='subject'?/(nursing foundation|medical surgical|child health|midwifery|obg|community health|pharmacology|mental health|anatomy|research|education)/i:kind==='special'?/(case|clinical|calculation|ecg|lab|emergency|priority|image)/i:/(daily|challenge|revision)/i;
-  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||'')+' '+String(t.subject||''))).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
-  el.innerHTML=found.length?found.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject||'General Nursing')+' · '+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join(''):'<div class="module-notice"><b>Is category mein abhi actual test publish nahi hua.</b><p>Admin Panel mein Course = NORCET 12 select karke MCQs add/import karein aur publish karein. Publish hone ke baad test yahan automatically show hoga.</p></div>';
+  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&rx.test(String(t.title||'')+' '+String(t.subject||''))).sort((a,b)=>String(a.subject||'').localeCompare(String(b.subject||''),'en',{sensitivity:'base'})||String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
+  if(!found.length){el.innerHTML='<div class="module-notice"><b>Abhi koi published subject test nahi hai.</b><p>Admin Panel se verified MCQs ka test publish karte hi yahan dikhega.</p></div>';return}
+  const bySubject=new Map();found.forEach(t=>{const sub=t.subject||'General Nursing';if(!bySubject.has(sub))bySubject.set(sub,[]);bySubject.get(sub).push(t)});
+  el.innerHTML=[...bySubject.entries()].map(([sub,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(sub)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a></article>').join('')+'</section>').join('');
  }).catch(e=>{el.textContent='Tests load nahi ho paaye: '+e.message});
 }
 function norcet12Page(){
