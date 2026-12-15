@@ -943,14 +943,21 @@ async function admin(){
   const destination=mcqInventory.querySelector('[data-mcq-destination="'+index+'"]')?.value||item.courseId||'norcet12';
   const approvedQs=item.qs.filter(q=>q.status==='approved');const valid=approvedQs.filter(q=>String(q.question||'').trim()&&Array.isArray(q.options)&&q.options.length===4&&Number.isInteger(Number(q.correct_index))&&Number(q.correct_index)>=0&&Number(q.correct_index)<=3);if(!valid.length){alert('Is folder mein abhi koi Approved MCQ nahi hai. Pehle Question Bank Review mein MCQs approve karein.');return}
   if(valid.length!==approvedQs.length){alert('Approved MCQs mein '+(approvedQs.length-valid.length)+' MCQ ke options ya correct answer incomplete hain. Pehle Question Bank Review mein unhe complete karein.');return}
-  if(!confirm(item.name+' ko '+item.subject+' se Test Series mein '+valid.length+' MCQs ke saath publish karein?'))return;
-  button.disabled=true;button.textContent='Sending...';
+  if(!confirm(item.name+' ko '+item.subject+' se Test Series mein '+valid.length+' approved MCQs ke saath publish karein?'+(Math.ceil(valid.length/100)>1?' ('+Math.ceil(valid.length/100)+' parts, max 100 MCQs each)':'')))return;
+  const chunks=[];for(let start=0;start<valid.length;start+=100)chunks.push(valid.slice(start,start+100));
+  button.disabled=true;button.textContent='Publishing 0/'+chunks.length+'...';
+  let published=0;
   try{
-   await window.DHATRI_AUTH.saveAdminTest({course_id:destination,title:item.name,subject:item.subject,duration_minutes:Math.min(600,Math.max(1,valid.length)),questions:valid.map(q=>({question:q.question,options:q.options,correct:Number(q.correct_index),explanation:q.rationale||''})),is_published:true});
-   button.textContent='✓ Sent to Test Series';button.style.background='#15803d';
-   alert('Success! "'+item.name+'" Test Series mein publish ho gaya. Course: '+destination);
+   for(let part=0;part<chunks.length;part++){
+    const questions=chunks[part].map(q=>({question:q.question,options:q.options,correct:Number(q.correct_index),explanation:q.rationale||''}));
+    const title=chunks.length>1?item.name+' - Part '+(part+1):item.name;
+    await window.DHATRI_AUTH.saveAdminTest({course_id:destination,title,subject:item.subject,duration_minutes:Math.max(1,questions.length),questions,is_published:true});
+    published++;button.textContent='Publishing '+published+'/'+chunks.length+'...';
+   }
+   button.textContent='✓ Published '+published+' test'+(published>1?'s':'');button.style.background='#15803d';
+   alert('Success! '+valid.length+' approved MCQs '+published+' test'+(published>1?'s':'')+' mein publish ho gaye.'+(chunks.length>1?'\\n'+chunks.map((_,i)=>item.name+' - Part '+(i+1)).join('\\n'):'')+'\\nCourse: '+destination);
    await drawAdminTests();refreshAdminInsights();
-  }catch(err){button.disabled=false;button.textContent='↗ Send to Test Series';alert('Test publish nahi hua: '+err.message)}
+  }catch(err){button.disabled=false;button.textContent='↗ Publish Approved MCQs';alert(published+' test publish hue, lekin agla part fail hua. Dobara poora folder publish karne se duplicate parts ban sakte hain. Error: '+err.message)}
  });
  drawMcqUploadSummary();
  // Admin navigation: open one section at a time, like separate pages.
