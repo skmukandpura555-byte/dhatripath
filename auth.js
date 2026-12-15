@@ -262,7 +262,7 @@
  async function listAdminTests(adminMode=false){
   if(!client)throw new Error('Supabase connection is not configured.');
   const adminUser=!!(currentUser&&await isAdmin());
-  let query=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,created_at').order('created_at',{ascending:false});
+  let query=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,is_daily_live,created_at').order('created_at',{ascending:false});
   if(!adminMode)query=query.eq('is_published',true);
   else if(!adminUser)throw new Error('Admin access required.');
   const {data,error}=await query;if(error)throw error;
@@ -271,7 +271,7 @@
   const courseIds=[...new Set(rows.map(row=>row.course_id).filter(Boolean))];
   const access=await Promise.all(courseIds.map(async id=>[id,await hasCourseAccess(id)]));
   const allowed=new Set(access.filter(item=>item[1]).map(item=>item[0]));
-  return rows.filter(row=>!row.course_id||allowed.has(row.course_id));
+  return rows.filter(row=>row.is_daily_live||!row.course_id||allowed.has(row.course_id));
  }
  async function saveAdminTest(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
@@ -289,9 +289,9 @@
    return {question:String(q.question).trim(),options,correct,explanation:String(q.explanation||q.rationale||'').trim()};
   });
   const subject=window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(record.subject):record.subject;
-  const payload={course_id:record.course_id||'norcet12',title:String(record.title||'').trim(),subject,duration_minutes:duration,questions:cleanQuestions,is_published:!!record.is_published,created_by:currentUser.id};
+  const payload={course_id:record.course_id||'norcet12',title:String(record.title||'').trim(),subject,duration_minutes:duration,questions:cleanQuestions,is_published:!!record.is_published,is_daily_live:!!record.is_daily_live,created_by:currentUser.id};
   if(!payload.title)throw new Error('Test title likhna zaroori hai.');
-  const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
+  if(payload.is_daily_live){const {error:clearError}=await client.from('admin_tests').update({is_daily_live:false}).eq('is_daily_live',true);if(clearError)throw clearError;}const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
   if(error)throw error;return true;
  }
  async function deleteAdminTest(id){
