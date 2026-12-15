@@ -2,7 +2,7 @@
 const menuButton=document.getElementById('menuButton');
 const sidebar=document.getElementById('sidebar');
 const moduleView=document.getElementById('moduleView');
-const pageNames={home:'Dashboard',courses:'My courses',classes:'Classes',tests:'Test series',qbank:'Practice',pyq:'PYQ Exams',notes:'Notes & resources',exams:'All exams',updates:'Exam updates',help:'Help & support',about:'About Nursing Learning',settings:'Settings',profile:'My profile',notifications:'Notifications',admin:'Admin panel'};
+const pageNames={home:'Dashboard',courses:'My courses',classes:'Classes',tests:'Test series',qbank:'Practice',pyq:'PYQ Exams',practicehub:'Practice Test',livehub:'Live Test',createhub:'Create Your Test',mypractice:'My Practice Test',dailyround:'Daily Round Test',dailyquiz:'Daily Quiz Test',assessment:'Subject Assessment Test',custommock:'Custom Mock Test',notes:'Notes & resources',exams:'All exams',updates:'Exam updates',help:'Help & support',about:'About Nursing Learning',settings:'Settings',profile:'My profile',notifications:'Notifications',admin:'Admin panel'};
 const subjects=['All subjects','Nursing Foundation','Medical-Surgical Nursing','Anatomy & Physiology','Community Health Nursing','Pharmacology'];
 const practiceQs=[
 {subject:'Nursing Foundation',topic:'Vital signs',q:'Which range is generally accepted as the normal resting pulse rate for a healthy adult?',a:['40–60 beats/min','60–100 beats/min','100–120 beats/min','120–140 beats/min'],correct:1,why:'A typical adult resting pulse rate is 60–100 beats per minute. Interpret readings with the person’s condition and clinical context.'},
@@ -170,30 +170,47 @@ function recordPracticeAnswer(q,answer){
 function practice(){
  if(testClock){clearInterval(testClock);testClock=null}
  const questionCount=practiceQs.length;
- const history=getTestHistory();
  const planNames=['NORCET 12','NORCET 13','LMR Series','Plan C Platinum'];
  const planBox='<section class="practice-plan-box"><div class="practice-section-icon">🎓</div><div><small>MY SELECTED PLAN</small><b>My learning plan</b><p>Apne enrolled course aur test package ko yahan se continue karein.</p><div class="practice-plan-pills">'+planNames.map(x=>'<span>'+x+'</span>').join('')+'</div></div><a href="#courses">View plan →</a></section>';
- const conceptual='<a class="practice-concept-card" href="#conceptual-practice"><span class="practice-concept-icon">🧠</span><span><small>CONCEPTUAL TEST PRACTICE</small><b>Conceptual Test Practice</b><em>'+questionCount+' questions available · Instant explanation</em></span><strong>Start →</strong></a>';
- const body=planBox+conceptual+
- '<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Choose your practice mode</h2><p>Practice Test ya Live Test select karein.</p></div><div class="practice-mode-grid"><a href="#practice-mode" class="practice-mode-card practice-mode-self"><span>✍️</span><b>Practice Test</b><small>Apni speed se test solve karein</small><strong>Open Practice →</strong></a><a href="#live-mode" class="practice-mode-card practice-mode-live"><span>🔴</span><b>Live Test</b><small>Scheduled aur published tests</small><strong>View Live Tests →</strong></a></div></section>'+
- '<section class="practice-hub-section" id="practice-mode"><div class="practice-hub-heading"><h2>Practice Test</h2><p>Apna test banayein ya pehle ki practice dekhein.</p></div><div class="practice-action-grid"><a href="#create-your-test" class="practice-action-card"><span>🛠️</span><b>Create Your Test</b><small>Test type aur questions choose karein</small><strong>Create Test →</strong></a><a href="#my-practice-test" class="practice-action-card"><span>📊</span><b>My Practice Test</b><small>'+history.length+' saved attempts · Score & progress</small><strong>View History →</strong></a></div></section>'+
- '<section class="practice-hub-section" id="create-your-test"><div class="practice-hub-heading"><h2>Create Your Test</h2><p>Daily aur exam-wise practice ke liye test choose karein.</p></div><div class="practice-choice-grid">'+
- '<a href="#start-20" class="practice-choice-card choice-daily"><span class="practice-choice-number">01</span><i>🌅</i><b>Daily Round Test</b><small>Roz ka mixed revision test</small><strong>20 MCQ · Start →</strong></a>'+
- '<a href="#start-20" class="practice-choice-card choice-quiz"><span class="practice-choice-number">02</span><i>⚡</i><b>Daily Quiz Test</b><small>Quick daily knowledge check</small><strong>20 MCQ · Start →</strong></a>'+
- '<a href="#subject-test-Nursing%20Foundation" class="practice-choice-card choice-assess"><span class="practice-choice-number">03</span><i>📚</i><b>Subject Assessment Test</b><small>Ek subject ka assessment</small><strong>Choose subject →</strong></a>'+
- '<a href="#pyq" class="practice-choice-card choice-pyq"><span class="practice-choice-number">04</span><i>🏆</i><b>All PYQ Exams</b><small>Exam choose karke PYQ collection dekhein</small><strong>View exam list →</strong></a>'+
- '<a href="#start-50" class="practice-choice-card choice-custom"><span class="practice-choice-number">05</span><i>🎯</i><b>Custom Mock Test</b><small>Timed exam-style mock</small><strong>50 MCQ · Start →</strong></a>'+
- '</div></section>'+
- '<section class="practice-hub-section" id="my-practice-test"><div class="practice-hub-heading"><h2>My Practice Test</h2><p>Aapke saved test results.</p></div>'+testHistoryMarkup()+'<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>'+
- '<section class="practice-hub-section" id="live-mode"><div class="practice-hub-heading"><h2>Live Test</h2><p>Admin ke dwara publish kiye gaye tests yahan milenge.</p></div><div id="practiceLiveTests" class="simple-published-list"><p>Live tests load ho rahe hain...</p></div></section>';
- shell('PRACTICE CENTRE','Practice & Assessment','Apna plan dekhein, daily practice karein aur apni performance track karein.',body);
- loadCloudTestHistory();loadPracticeLiveTests();
- moduleView.querySelectorAll('a[href="#conceptual-practice"]').forEach(a=>a.onclick=e=>{e.preventDefault();pIndex=0;pAnswers=[];practiceSessionAnswers={};practiceSubject='All subjects';practiceTopic='All topics';practicePool=practiceQs.slice();renderPractice();window.scrollTo(0,0)});
- 
- moduleView.querySelectorAll('a[href="#my-practice-test"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('my-practice-test')?.scrollIntoView({behavior:'smooth'})});
- moduleView.querySelectorAll('a[href="#create-your-test"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('create-your-test')?.scrollIntoView({behavior:'smooth'})});
- moduleView.querySelectorAll('a[href="#practice-mode"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('practice-mode')?.scrollIntoView({behavior:'smooth'})});
- moduleView.querySelectorAll('a[href="#live-mode"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('live-mode')?.scrollIntoView({behavior:'smooth'})});
+ const conceptual='<a class="practice-concept-card" href="#conceptual-practice"><span class="practice-concept-icon">🧠</span><span><small>CONCEPTUAL TEST PRACTICE</small><b>Conceptual Test Practice</b><em>'+questionCount+' questions available · Instant explanation</em></span><strong>Open →</strong></a>';
+ const body=planBox+conceptual+'<section class="practice-hub-section"><div class="practice-hub-heading"><h2>Choose your practice mode</h2><p>Har option apne alag page par khulega.</p></div><div class="practice-mode-grid"><a href="#practicehub" class="practice-mode-card practice-mode-self"><span>✍️</span><b>Practice Test</b><small>Apni speed se test aur custom practice</small><strong>Open page →</strong></a><a href="#livehub" class="practice-mode-card practice-mode-live"><span>🔴</span><b>Live Test</b><small>Scheduled aur published tests</small><strong>Open page →</strong></a></div></section>';
+ shell('PRACTICE CENTRE','Practice & Assessment','Apna plan dekhein aur practice ka section choose karein.',body);
+}
+function practiceSubpage(kicker,title,desc,content,back='qbank'){
+ shell(kicker,title,desc,'<a class="practice-back-link" href="#'+back+'">← Back</a>'+content);
+}
+function practiceHubPage(){
+ const content='<div class="practice-page-grid"><a href="#createhub" class="practice-page-tile tile-gold"><span>🛠️</span><b>Create Your Test</b><small>Apna test type aur questions select karein.</small><strong>Open page →</strong></a><a href="#mypractice" class="practice-page-tile tile-violet"><span>📊</span><b>My Practice Test</b><small>'+getTestHistory().length+' saved attempts · Score & progress.</small><strong>View history →</strong></a></div>';
+ practiceSubpage('PRACTICE MODE','Practice Test','Apni preparation ke hisaab se naya test banayein ya purane results dekhein.',content);
+}
+function liveHubPage(){
+ practiceSubpage('EXAM ARENA','Live Test','Admin ke published aur scheduled tests.', '<div id="practiceLiveTests" class="simple-published-list"><p>Live tests load ho rahe hain...</p></div>');
+ loadPracticeLiveTests();
+}
+function createHubPage(){
+ const tiles=[['01','🌅','Daily Round Test','Roz ka mixed revision test · 20 MCQ','dailyround','tile-coral'],['02','⚡','Daily Quiz Test','Quick daily knowledge check · 20 MCQ','dailyquiz','tile-blue'],['03','📚','Subject Assessment Test','Subject choose karke assessment dein','assessment','tile-green'],['04','🏆','All PYQ Exams','AIIMS, ESIC, RRB aur anya nursing exams','pyq','tile-violet'],['05','🎯','Custom Mock Test','Timed exam-style mock · 50 MCQ','custommock','tile-gold']];
+ const content='<div class="practice-page-grid">'+tiles.map(x=>'<a href="#'+x[4]+'" class="practice-page-tile '+x[5]+'"><span class="practice-tile-number">'+x[0]+'</span><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small><strong>Open page →</strong></a>').join('')+'</div>';
+ practiceSubpage('BUILD YOUR TEST','Create Your Test','Daily practice, subject assessment, PYQ aur mock test ke liye option choose karein.',content,'practicehub');
+}
+function myPracticePage(){
+ const content=testHistoryMarkup()+'<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div>';
+ practiceSubpage('YOUR PERFORMANCE','My Practice Test','Aapke completed tests, scores aur progress.',content,'practicehub');
+ loadCloudTestHistory();
+}
+function testTypePage(type){
+ const cfg={
+ dailyround:{k:'DAILY PRACTICE',t:'Daily Round Test',d:'Mixed nursing subjects ka daily revision round.',n:20,icon:'🌅',cls:'tile-coral'},
+ dailyquiz:{k:'QUICK CHECK',t:'Daily Quiz Test',d:'Short daily quiz se apni preparation check karein.',n:20,icon:'⚡',cls:'tile-blue'},
+ custommock:{k:'MOCK EXAM',t:'Custom Mock Test',d:'Timed mock test ke through exam readiness check karein.',n:50,icon:'🎯',cls:'tile-gold'}
+ };
+ const c=cfg[type];
+ if(!c)return;
+ const content='<div class="practice-detail-hero '+c.cls+'"><span>'+c.icon+'</span><small>TEST FORMAT</small><h2>'+c.t+'</h2><p>'+c.d+'</p><div class="practice-detail-meta"><b>'+c.n+' MCQ</b><b>Timed test</b><b>Instant result</b></div></div><div class="practice-start-panel"><h3>Ready to begin?</h3><p>Test start karne par timer chalega. Submit karne ke baad result aur answer review milega.</p><a class="practice-start-button" href="#start-'+c.n+'">Start '+c.t+' →</a></div>';
+ practiceSubpage(c.k,c.t,c.d,content,'createhub');
+}
+function assessmentPage(){
+ const content='<div class="practice-subject-grid">'+subjects.filter(x=>x!=='All subjects').map((x,i)=>'<a href="#subject-test-'+encodeURIComponent(x)+'" class="practice-subject-tile"><span>'+['🩺','🏥','🧬','🌍','💊'][i]+'</span><b>'+x+'</b><small>20 MCQ assessment</small><strong>Choose subject →</strong></a>').join('')+'</div>';
+ practiceSubpage('SUBJECT WISE','Subject Assessment Test','Apna subject select karein. Har subject ka assessment alag se start hoga.',content,'createhub');
 }
 function pyqExamsPage(){
  const exams=[
@@ -675,7 +692,7 @@ function classesPage(){
  shell('LEARN WITH FACULTY','Classes','Live, recorded aur revision classes ek jagah par.',body);
 }
 function generic(key){const data={exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
-function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='tests')tests();else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
+function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
 document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link)return;const key=link.getAttribute('href').slice(1);if(pageNames[key]){e.preventDefault();go(key)}else if(['start-20','start-50','start-100'].includes(key)){e.preventDefault();startTest(Number(key.split('-')[1]));window.scrollTo(0,0)}else if(key==='start-all'||key==='start-40'){e.preventDefault();startTest(9999);window.scrollTo(0,0)}else if(key==='start-norcet'){e.preventDefault();startTest(20);window.scrollTo(0,0)}else if(key.startsWith('subject-test-')){e.preventDefault();startTest(20,decodeURIComponent(key.slice(13)));window.scrollTo(0,0)}else if(key.startsWith('custom-test-')){e.preventDefault();startCustomTest(key.slice(12));window.scrollTo(0,0)}});
 document.querySelectorAll('[data-section]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.section)}));
