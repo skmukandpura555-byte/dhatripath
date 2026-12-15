@@ -322,10 +322,11 @@ function tests(){
  <a href="#norcet12"><b>NORCET 12</b><span>View tests →</span></a><a href="#courses"><b>NORCET 13</b><span>View tests →</span></a><a href="#courses"><b>LMR Series</b><span>View tests →</span></a><a href="#courses"><b>Plan C Platinum</b><span>View tests →</span></a>
  </div></section>
  <section class="simple-test-section"><div class="simple-test-heading"><h2>Subject-wise practice</h2><p>Apne weak subject ki practice karein</p></div><div class="simple-subject-list">${subjectCards}</div></section>
+ <section class="simple-test-section"><div class="simple-test-heading"><h2>Uploaded Subject Tests</h2><p>Har subject ke uploaded tests alag folder mein.</p></div><div id="publishedSubjectTests" class="simple-published-list"><p>Subject tests load ho rahe hain...</p></div></section>
  <section class="simple-test-section" id="published-tests"><div class="simple-test-heading"><h2>Published tests</h2><p>Admin ke dwara add kiye gaye tests</p></div><div id="publishedAdminTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>
  <section class="simple-test-section"><div class="simple-test-heading"><h2>My test performance</h2><p>Apne previous results dekhein</p></div>${testHistoryMarkup()}<div id="cloudTestHistory" class="module-notice"><b>Cloud test history</b><p>Loading...</p></div></section>`;
  shell('TEST SERIES','Test Series','Apni taiyari ko regular practice se improve karein.',body);
- loadCloudTestHistory();loadPublishedAdminTests();
+ loadCloudTestHistory();loadPublishedAdminTests();loadPublishedSubjectTests();
 }
 
 
@@ -377,6 +378,7 @@ async function loadNorcet12Published(){
 }
 
 async function loadPublishedAdminTests(){const el=document.getElementById('publishedAdminTests');if(!el)return;try{const rows=await window.DHATRI_AUTH.listAdminTests(false);if(!document.getElementById('publishedAdminTests'))return;el.innerHTML=rows.length?rows.map(t=>'<article class="admin-resource-row"><div><b>'+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'})[t.course_id]||'Unassigned')+' · '+escapeHistoryText(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'})[t.course_id]||'Unassigned')+' · '+escapeHistoryText(t.subject)+' · '+t.questions.length+' questions · '+t.duration_minutes+' min</small></div><a class="primary-button" href="#custom-test-'+t.id+'">Start test →</a></article>').join(''):'<p>No published tests yet.</p>'}catch(e){el.textContent=e.message}}
+async function loadPublishedSubjectTests(){const el=document.getElementById('publishedSubjectTests');if(!el)return;try{const rows=(await window.DHATRI_AUTH.listAdminTests(false)).filter(t=>!t.course_id&&t.is_published);if(!document.getElementById('publishedSubjectTests'))return;const groups=new Map();rows.forEach(t=>{const subject=t.subject||'General Nursing';if(!groups.has(subject))groups.set(subject,[]);groups.get(subject).push(t)});el.innerHTML=rows.length?[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([subject,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(subject)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View instructions / Start →</a></article>').join('')+'</section>').join(''):'<div class="module-notice"><b>Abhi subject-wise uploaded test nahi hai.</b><p>Admin ke published subject tests yahan dikhte hain.</p></div>'}catch(e){el.textContent=e.message}}
 let pendingCustomTest=null;
 async function startCustomTest(id){
  try{
