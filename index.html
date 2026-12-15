@@ -155,6 +155,9 @@
   <a href="#qbank" data-section="qbank"><span>☷</span>Practice</a>
   <a href="#exams" data-section="exams"><span>✚</span>Exams</a>
 </nav>
+<script>
+(()=>{const root=document.querySelector('.dh-promo-carousel');if(!root)return;const slides=[...root.querySelectorAll('.dh-promo-slide')],count=root.querySelector('.promo-count'),bar=root.querySelector('.dh-promo-progress span');let active=0,timer=null,started=Date.now();const duration=5500;function show(n){active=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));count.textContent=(active+1)+' / '+slides.length;started=Date.now();bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(()=>{bar.style.transition='width '+duration+'ms linear';bar.style.width='100%'});}function restart(){clearInterval(timer);timer=setInterval(()=>show(active+1),duration)}root.querySelector('.promo-prev').addEventListener('click',()=>{show(active-1);restart()});root.querySelector('.promo-next').addEventListener('click',()=>{show(active+1);restart()});root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);show(0);restart();})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=1"></script>
 <script src="app.js?v=60"></script>
