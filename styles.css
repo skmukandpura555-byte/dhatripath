@@ -1000,3 +1000,31 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 @keyframes dhDot{0%,30%{background:#fff;transform:scale(1.25)}36%,96%{background:#ffffff70;transform:scale(1)}100%{background:#fff;transform:scale(1.25)}}
 @media(max-width:760px){.hero-photo-slider{min-height:190px;border-radius:16px}.hero-photo-caption{right:15px;bottom:30px;max-width:165px}.hero-photo-caption b{font-size:16px}.hero-photo-caption small{font-size:10px}.hero-slide-dots{right:18px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){.hero-photo-slider .hero-slide,.hero-slide-dots i{animation:none}.hero-photo-slider .hero-slide-one{opacity:1}.hero-photo-slider .hero-slide-two,.hero-photo-slider .hero-slide-three{opacity:0}}
+
+
+/* DHATRIPATH six-slide promotional banner carousel */
+.dh-promo-carousel{position:relative;width:100%;height:clamp(220px,27vw,330px);margin:2px 0 23px;border-radius:19px;overflow:hidden;background:#7c1724;box-shadow:0 12px 28px rgba(105,18,32,.13)}
+.dh-promo-slide{position:absolute;inset:0;display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s;overflow:hidden;color:#fff}
+.dh-promo-slide.is-active{opacity:1;visibility:visible;z-index:1}
+.dh-promo-slide:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(79,8,20,.96) 0%,rgba(122,15,32,.88) 47%,rgba(122,15,32,.1) 100%)}
+.dh-promo-slide img{position:absolute;right:0;top:0;width:57%;height:100%;object-fit:cover;object-position:center 35%}
+.dh-promo-slide .promo-copy{position:relative;z-index:2;width:65%;padding:27px 34px;display:flex;align-items:flex-start;flex-direction:column;gap:8px}
+.promo-kicker{font-size:10px;font-weight:900;letter-spacing:1.7px;color:#ffe4a0}
+.promo-copy strong{font-size:clamp(27px,4.1vw,48px);line-height:.99;letter-spacing:-1px;color:#fff;font-weight:950}
+.promo-copy strong em{font-style:normal;color:#ffdc48}
+.promo-copy p{font-size:clamp(11px,1.4vw,15px);margin:3px 0 5px;color:#fff4f3;max-width:390px}
+.promo-ribbon{display:inline-flex;padding:8px 15px;border-radius:7px;background:#ffdc48;color:#751323;font-size:11px;font-weight:950;letter-spacing:.4px}
+.promo-foundation:before{background:linear-gradient(90deg,rgba(20,45,76,.96),rgba(30,69,112,.86) 48%,rgba(30,69,112,.08))}
+.promo-foundation .promo-copy strong em{color:#a9e5ff}.promo-foundation .promo-ribbon{background:#a9e5ff;color:#153d62}
+.promo-norcet:before{background:linear-gradient(90deg,rgba(87,12,23,.97),rgba(153,24,40,.86) 50%,rgba(153,24,40,.05))}
+.promo-tests:before{background:linear-gradient(90deg,rgba(23,35,67,.97),rgba(40,64,112,.86) 50%,rgba(40,64,112,.05))}
+.promo-tests .promo-copy strong em{color:#ffd85a}.promo-tests .promo-ribbon{background:#ffd85a;color:#192d58}
+.promo-limited:before{background:linear-gradient(90deg,rgba(126,23,37,.97),rgba(187,42,49,.86) 50%,rgba(187,42,49,.06))}
+.promo-success:before{background:linear-gradient(90deg,rgba(22,75,65,.97),rgba(30,119,98,.82) 50%,rgba(30,119,98,.05))}
+.promo-success .promo-copy strong em{color:#ffe16a}.promo-success .promo-ribbon{background:#ffe16a;color:#155b4d}
+.dh-promo-controls{position:absolute;z-index:4;right:17px;bottom:15px;display:flex;align-items:center;gap:10px;color:#fff;font-size:11px;font-weight:800}
+.dh-promo-controls button{width:29px;height:29px;border:1px solid #ffffff85;border-radius:50%;background:#ffffff25;color:#fff;font-size:21px;line-height:1;cursor:pointer}
+.dh-promo-progress{position:absolute;z-index:4;left:0;right:0;bottom:0;height:4px;background:#ffffff45}
+.dh-promo-progress span{display:block;width:0;height:100%;background:#ffdc48}
+@media(max-width:600px){.dh-promo-carousel{height:205px;border-radius:14px;margin-bottom:17px}.dh-promo-slide img{width:53%;opacity:.72}.dh-promo-slide:before{background:linear-gradient(90deg,rgba(79,8,20,.97),rgba(122,15,32,.82) 58%,rgba(122,15,32,.25))}.dh-promo-slide .promo-copy{width:79%;padding:18px 15px;gap:6px}.promo-kicker{font-size:8px;letter-spacing:1px}.promo-copy strong{font-size:25px}.promo-copy p{font-size:10px;max-width:230px}.promo-ribbon{font-size:9px;padding:6px 10px}.dh-promo-controls{right:10px;bottom:10px;gap:6px}.dh-promo-controls button{width:25px;height:25px;font-size:18px}.promo-count{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.dh-promo-slide{transition:none}}
