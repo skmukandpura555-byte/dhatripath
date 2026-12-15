@@ -377,7 +377,44 @@ async function loadNorcet12Published(){
 }
 
 async function loadPublishedAdminTests(){const el=document.getElementById('publishedAdminTests');if(!el)return;try{const rows=await window.DHATRI_AUTH.listAdminTests(false);if(!document.getElementById('publishedAdminTests'))return;el.innerHTML=rows.length?rows.map(t=>'<article class="admin-resource-row"><div><b>'+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'})[t.course_id]||'Unassigned')+' · '+escapeHistoryText(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'})[t.course_id]||'Unassigned')+' · '+escapeHistoryText(t.subject)+' · '+t.questions.length+' questions · '+t.duration_minutes+' min</small></div><a class="primary-button" href="#custom-test-'+t.id+'">Start test →</a></article>').join(''):'<p>No published tests yet.</p>'}catch(e){el.textContent=e.message}}
-async function startCustomTest(id){try{history.pushState({dhatripathTest:true},'','#custom-test-'+encodeURIComponent(id));const rows=await window.DHATRI_AUTH.listAdminTests(false),r=rows.find(x=>x.id===id);if(!r){alert('Test unavailable');return}const api=window.DHATRI_AUTH;if(r.course_id&&!(api.getUser?.()&&await api.isAdmin())&&!(await api.hasCourseAccess(r.course_id))){alert('Is course test ko start karne ke liye pehle course purchase karein.');go('courses');return}testQs=(r.questions||[]).map(q=>({subject:r.subject,q:q.question,a:q.options,correct:Number(q.correct),why:q.explanation||'Explanation not added.'}));if(!testQs.length||testQs.some(q=>!q.q||!Array.isArray(q.a)||q.a.length!==4||q.correct<0||q.correct>3)){alert('Test data incomplete');return}if(testClock)clearInterval(testClock);testTitle=r.title;testCourseId=r.course_id||'';testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);testIndex=0;testSeconds=Math.max(1,Number(r.duration_minutes)||20)*60;testStarted=true;testSubmitted=false;drawTest();testClock=setInterval(()=>{if(testSubmitted){clearInterval(testClock);return}testSeconds=Math.max(0,testSeconds-1);const el=document.getElementById('testTimer');if(el)el.textContent=formatTime(testSeconds);if(testSeconds===0){clearInterval(testClock);submitTest(true)}},1000)}catch(e){alert(e.message)}}
+let pendingCustomTest=null;
+async function startCustomTest(id){
+ try{
+  const api=window.DHATRI_AUTH;await api?.ready?.();
+  const rows=await api.listAdminTests(false),r=rows.find(x=>String(x.id)===String(id));
+  if(!r){alert('Test unavailable');return}
+  if(r.course_id&&!(api.getUser?.()&&await api.isAdmin())&&!(await api.hasCourseAccess(r.course_id))){alert('Is course test ko start karne ke liye pehle course purchase karein.');go('courses');return}
+  const questions=(r.questions||[]).map(q=>({subject:q.subject||r.subject||'General Nursing',topic:q.topic||'',q:q.question,a:q.options,correct:Number(q.correct),why:q.explanation||'Explanation not added.'}));
+  if(!questions.length||questions.some(q=>!q.q||!Array.isArray(q.a)||q.a.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3)){alert('Test data incomplete');return}
+  pendingCustomTest={...r,questions};
+  history.pushState({dhatripathTest:true},'','#custom-test-'+encodeURIComponent(id));
+  showCustomTestInstructions(pendingCustomTest);
+ }catch(e){alert(e.message)}
+}
+function showCustomTestInstructions(r){
+ const n=r.questions.length,mins=Math.max(1,Number(r.duration_minutes)||20);
+ const body='<section class="exam-instructions-wrap"><div class="exam-instructions-banner"><span class="exam-live-pill">TIMED EXAMINATION</span><h2>'+escapeHistoryText(r.title)+'</h2><p>Kripya test shuru karne se pehle sabhi instructions dhyan se padh lein.</p></div><div class="exam-info-grid"><div class="exam-info-tile"><small>TOTAL QUESTIONS</small><b>'+n+'</b></div><div class="exam-info-tile"><small>TIME LIMIT</small><b>'+mins+' min</b></div><div class="exam-info-tile"><small>MAXIMUM MARKS</small><b>'+n+'</b></div><div class="exam-info-tile"><small>QUESTION TYPE</small><b>Single choice</b></div></div><section class="exam-rule-card"><h3>Marking scheme</h3><div class="exam-rule-row"><span class="exam-rule-plus">+1</span><div><b>Correct answer</b><small>Har sahi jawab par 1 mark milega.</small></div></div><div class="exam-rule-row"><span class="exam-rule-minus">−⅓</span><div><b>Incorrect answer</b><small>Har galat jawab par ⅓ mark deduct hoga.</small></div></div><div class="exam-rule-row"><span class="exam-rule-zero">0</span><div><b>Unattempted question</b><small>Chhode gaye question par koi negative marking nahi.</small></div></div></section><section class="exam-rule-card"><h3>Important instructions</h3><ol class="exam-instruction-list"><li>Start Test dabate hi timer shuru ho jayega.</li><li>Har screen par ek question dikhega. Next aur Previous se move kar sakte hain.</li><li>Question palette se kisi bhi question par seedha ja sakte hain.</li><li>Mark for Review se question ko baad mein check karne ke liye flag kar sakte hain.</li><li>Skip karne par current question unanswered rahega; baad mein palette se wapas aa sakte hain.</li><li>Time khatam hone par test automatically submit ho jayega.</li><li>Submit ke baad score, right/wrong/skipped count aur answer explanations dikhenge.</li></ol></section><div class="exam-start-footer"><p>Ensure karein ki aapke paas '+mins+' minutes uninterrupted time available ho.</p><button id="beginCustomTest" class="primary-button">I understand — Start Test →</button><button id="cancelCustomTest" class="outline-button">← Back to test list</button></div></section>';
+ shell('TEST INSTRUCTIONS','Before you begin','Exam rules aur marking scheme review karein.',body);
+ document.getElementById('beginCustomTest').onclick=()=>beginCustomTest();
+ document.getElementById('cancelCustomTest').onclick=()=>{pendingCustomTest=null;go('norcet12-full-mock')};
+ window.scrollTo(0,0);
+}
+function beginCustomTest(){
+ const r=pendingCustomTest;if(!r)return;
+ testQs=r.questions;testTitle=r.title;testCourseId=r.course_id||'';
+ testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);
+ testIndex=0;testSeconds=Math.max(1,Number(r.duration_minutes)||20)*60;
+ testStarted=true;testSubmitted=false;
+ if(testClock)clearInterval(testClock);
+ history.pushState({dhatripathTest:true},'','#exam-live-'+encodeURIComponent(r.id));
+ drawTest();window.scrollTo(0,0);
+ testClock=setInterval(()=>{
+  if(testSubmitted){clearInterval(testClock);testClock=null;return}
+  testSeconds=Math.max(0,testSeconds-1);
+  const el=document.getElementById('testTimer');if(el)el.textContent=formatTime(testSeconds);
+  if(testSeconds===0){clearInterval(testClock);testClock=null;submitTest(true)}
+ },1000);
+}
 async function loadCloudTestHistory(){
  const target=document.getElementById('cloudTestHistory');if(!target)return;
  const authApi=window.DHATRI_AUTH;
@@ -438,13 +475,12 @@ function drawTest(){
  document.getElementById('submitTest').onclick=showSubmitReview
 }
 function showSubmitReview(){
- const answered=testAnswers.filter(v=>v!==null).length;
- const marked=testMarked.filter(Boolean).length;
- const unanswered=testQs.length-answered;
- const body='<div class="submit-review-card"><div class="submit-review-icon">✓</div><h2>Ready to submit?</h2><p>Apna attempt ek baar check kar lein. Submit karne ke baad answers change nahi honge.</p><div class="result-stats"><div><b>'+answered+'</b><small>Answered</small></div><div><b>'+unanswered+'</b><small>Unanswered</small></div><div><b>'+marked+'</b><small>Marked for review</small></div></div><div class="submit-review-actions"><button id="backToTest" class="outline-button">← Back to test</button><button id="confirmSubmit" class="primary-button">Confirm submit →</button></div></div>';
- shell('FINAL CHECK','Review your attempt','Aakhri baar apni response summary check karein.',body);
- document.getElementById('backToTest').onclick=()=>{drawTest()};
- document.getElementById('confirmSubmit').onclick=()=>submitTest(false)
+ const answered=testAnswers.filter(v=>v!==null).length,marked=testMarked.filter(Boolean).length,unanswered=testQs.length-answered;
+ const body='<section class="submit-review-card"><div class="submit-review-icon">✓</div><span class="exam-live-pill">FINAL SUBMISSION</span><h2>Are you ready to submit?</h2><p>Submit karne se pehle apne attempt ka summary check kar lein. Submit ke baad answers edit nahi honge.</p><div class="submit-check-grid"><div><b>'+answered+'</b><small>Attempted</small></div><div><b>'+unanswered+'</b><small>Unanswered</small></div><div><b>'+marked+'</b><small>Marked for review</small></div></div>'+(unanswered?'<div class="submit-warning">⚠️ '+unanswered+' question(s) unanswered hain. Kya aap phir bhi submit karna chahte hain?</div>':'<div class="submit-success">✓ Sabhi questions attempt kiye gaye hain.</div>')+'<div class="submit-review-actions"><button id="backToTest" class="outline-button">← Return to test</button><button id="confirmSubmit" class="primary-button">Submit final test →</button></div></section>';
+ shell('FINAL CHECK','Review your attempt','Ek aakhri nazar daal lein.',body);
+ document.getElementById('backToTest').onclick=()=>drawTest();
+ document.getElementById('confirmSubmit').onclick=()=>submitTest(false);
+ window.scrollTo(0,0)
 }
 function submitTest(auto=false){
  if(testSubmitted)return;
@@ -464,8 +500,10 @@ function submitTest(auto=false){
   const status=testAnswers[i]===null?'Not attempted':testAnswers[i]===q.correct?'Correct':'Incorrect';
   return '<article class="review-row '+(status==='Correct'?'review-correct':status==='Incorrect'?'review-wrong':'review-skipped')+'"><div class="review-row-top"><b>Q'+(i+1)+'. '+status+'</b>'+(testMarked[i]?'<span class="review-flag">★ Marked</span>':'')+'</div><p>'+q.q+'</p><p class="review-your-answer">Your answer: <strong>'+(testAnswers[i]===null?'Not attempted':String.fromCharCode(65+testAnswers[i])+'. '+q.a[testAnswers[i]])+'</strong></p><p class="review-correct-answer">Correct answer: <strong>'+String.fromCharCode(65+q.correct)+'. '+q.a[q.correct]+'</strong></p><small>'+q.why+'</small></article>'
  }).join('');
- shell('TEST COMPLETED',auto?'Time is up!':'Your test result',auto?'Time limit reached. Your test was submitted automatically.':'Your demo result is ready. Review every answer and explanation below.','<div class="result-summary-card"><div class="result-score"><small>YOUR SCORE</small><b>'+score.toFixed(2)+' <span>/ '+testQs.length+'</span></b><em>'+accuracy+'% accuracy</em></div><div class="result-stats"><div><b>'+correct+'</b><small>Correct</small></div><div><b>'+wrong+'</b><small>Incorrect</small></div><div><b>'+skipped+'</b><small>Skipped</small></div></div><div class="result-extra"><span>Attempted <b>'+attempted+'/'+testQs.length+'</b></span><span>Marked for review <b>'+testMarked.filter(Boolean).length+'</b></span><span>Marking <b>+1 / −⅓</b></span></div></div><section class="practice-question answer-review-section"><div class="answer-review-heading"><h2>Answer review</h2><span>'+testQs.length+' questions</span></div>'+rows+'<button id="retake" class="primary-button">Retake mock test →</button></section>');
- document.getElementById('retake').onclick=tests
+ const subjectRows=Object.entries(subjectStats).map(([name,x])=>'<div class="analysis-subject-row"><div><b>'+escapeHistoryText(name)+'</b><small>'+x.correct+' right · '+x.wrong+' wrong · '+x.skipped+' skipped</small></div><div class="analysis-subject-score"><b>'+x.accuracy+'%</b><span><i style="width:'+x.accuracy+'%"></i></span></div></div>').join('');
+ const resultBody='<section class="result-summary-card"><div class="result-heading-line"><span class="exam-live-pill">TEST COMPLETED</span><small>'+new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+'</small></div><div class="result-score"><small>YOUR FINAL SCORE</small><b>'+score.toFixed(2)+' <span>/ '+testQs.length+'</span></b><em>'+accuracy+'% accuracy · '+(score>=0?'Positive score':'Negative score')+'</em></div><div class="result-stats"><div class="result-correct"><b>'+correct+'</b><small>Correct</small></div><div class="result-wrong"><b>'+wrong+'</b><small>Incorrect</small></div><div class="result-skipped"><b>'+skipped+'</b><small>Skipped</small></div></div><div class="result-extra"><span>Attempted <b>'+attempted+'/'+testQs.length+'</b></span><span>Negative marks <b>−'+(wrong/3).toFixed(2)+'</b></span><span>Marked for review <b>'+testMarked.filter(Boolean).length+'</b></span></div></section><section class="analysis-card"><h2>Performance analysis</h2><p>Subject-wise accuracy aur answer distribution.</p>'+subjectRows+'</section><section class="practice-question answer-review-section"><div class="answer-review-heading"><h2>Detailed answer review</h2><span>'+testQs.length+' questions</span></div><div class="review-filter-note">Har question ke saath aapka answer, correct answer aur available explanation di gayi hai.</div>'+rows+'<button id="retake" class="primary-button">Retake test →</button> <button id="resultBack" class="outline-button">Back to test series</button></section>';
+ shell('TEST COMPLETED',auto?'Time is up!':'Test result',auto?'Time limit complete — test automatically submit ho gaya.':'Aapka detailed test analysis ready hai.',resultBody);
+ document.getElementById('retake').onclick=()=>{if(pendingCustomTest)showCustomTestInstructions(pendingCustomTest);else tests()};document.getElementById('resultBack').onclick=()=>go('norcet12-full-mock')
 }
 function courses(){
  const catalog=[
