@@ -658,7 +658,9 @@ async function admin(){
  async function getPdfJs(){if(window.pdfjsLib)return window.pdfjsLib;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('PDF reader load nahi hua. Internet check karein.'));document.head.appendChild(script)});if(!window.pdfjsLib)throw new Error('PDF reader start nahi hua.');window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}
  async function getOcr(){if(window.Tesseract)return window.Tesseract;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('OCR library load nahi hui. Internet check karein.'));document.head.appendChild(script)});return window.Tesseract}
  function extractPdfQuestions(raw){
-  const lines=raw.replace(/\u00a0/g,' ').split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),items=[];
+  // Restore boundaries when PDF extraction flattens MCQs into a single line.
+  const prepared=String(raw||'').replace(/\u00a0/g,' ').replace(/\s+(?=(?:Q(?:uestion)?\s*\d{1,3}\s*[.)\-:]|[A-D]\s*[.)\-:]|Rationale\s*(?:\/\s*Explanation)?\s*:|Correct\s+answer))/gi,'\n');
+  const lines=prepared.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim().replace(/^\*+|\*+$/g,'')).filter(Boolean),items=[];
   let q=null,optionIndex=-1,inExplanation=false,currentSubject=document.getElementById('pdfTestSubject')?.value||'General Nursing';
   const normalize=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const subjectOptions=[...(document.getElementById('pdfTestSubject')?.options||[])].map(o=>({value:o.value||o.textContent.trim(),label:o.textContent.trim()}));
@@ -688,6 +690,7 @@ async function admin(){
    if(rationale){inExplanation=true;optionIndex=-1;if(rationale[1])q.explanation=(q.explanation+' '+rationale[1]).trim();continue}
    const am=line.match(/(?:correct\s+answer|answer\s*key|answer|ans\.?)\s*[:.)\-]?\s*\(?([A-D])\)?\b/i);
    if(am){q.correct='ABCD'.indexOf(am[1].toUpperCase());continue}
+  if(/^correct\s+answer\s*(?:select\s+answer)?\s*(?:[A-D]\s*){0,4}$/i.test(line))continue;
    if(inExplanation){q.explanation=(q.explanation+' '+line).trim();continue}
    const om=line.match(/^\(?([A-D])\)?\s*[.)\-:]\s*(.+)$/i);
    if(om){const letter='ABCD'.indexOf(om[1].toUpperCase());if(letter<4){q.options[letter]=om[2];optionIndex=letter}continue}
