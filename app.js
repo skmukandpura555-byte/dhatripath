@@ -27,7 +27,9 @@ function initDashboardPromo(){const root=document.querySelector('#moduleView .dh
   shell('DASHBOARD','','',dashboardPromoMarkup());
   const oldPosters=document.querySelector('.page-content > .home-shortcuts');
   if(oldPosters){
-    moduleView.insertBefore(oldPosters.cloneNode(true),moduleView.firstChild);
+    const posterCopy=oldPosters.cloneNode(true);
+    posterCopy.hidden=false;
+    moduleView.insertBefore(posterCopy,moduleView.firstChild);
     oldPosters.hidden=true;
   }
   initDashboardPromo();
