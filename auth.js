@@ -273,7 +273,7 @@
   const courseIds=[...new Set(visibleRows.map(row=>row.course_id).filter(Boolean))];
   const access=await Promise.all(courseIds.map(async id=>[id,await hasCourseAccess(id)]));
   const allowed=new Set(access.filter(item=>item[1]).map(item=>item[0]));
-  return visibleRows.filter(row=>!row.course_id||allowed.has(row.course_id));
+  return visibleRows.filter(row=>row.is_daily_live||!row.course_id||allowed.has(row.course_id));
  }
  async function listDailyLiveTest(){
   if(!client)throw new Error('Supabase connection is not configured.');
