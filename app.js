@@ -529,7 +529,8 @@ async function notes(){
   let rows=await window.DHATRI_AUTH.listResources(false);
   const noteApi=window.DHATRI_AUTH,noteAdmin=!!(noteApi.getUser?.()&&await noteApi.isAdmin());
   if(!noteAdmin){const ids=[...new Set(rows.map(r=>r.course_id).filter(Boolean))],access=await Promise.all(ids.map(async id=>[id,await noteApi.hasCourseAccess(id)])),allowed=new Set(access.filter(x=>x[1]).map(x=>x[0]));rows=rows.filter(r=>allowed.has(r.course_id))}
-  const subjectOptions=['All subjects',...new Set(rows.map(r=>r.subject).filter(Boolean))];
+  rows.forEach(r=>{r.subject=normalizeNursingSubject(r.subject)});
+  const subjectOptions=subjects;
   const topicOptions=['All topics',...new Set(rows.map(r=>r.topic).filter(Boolean))];
   const body='<section class="practice-filters"><label>Subject<select id="notesSubject">'+subjectOptions.map(x=>'<option>'+escapeHistoryText(x)+'</option>').join('')+'</select></label><label>Topic<select id="notesTopic">'+topicOptions.map(x=>'<option>'+escapeHistoryText(x)+'</option>').join('')+'</select></label></section><label class="notes-search-label">Search notes<input id="notesSearch" type="search" placeholder="Title, topic ya description search karein..."></label><div id="notesResults"></div>';
   shell('STUDY LIBRARY','Notes & Resources','Subject aur topic ke hisaab se PDF notes filter karein. Search se apna study material jaldi dhoondhein.',body);
@@ -701,7 +702,7 @@ async function admin(){
   // Restore boundaries when PDF extraction flattens MCQs into a single line.
   const prepared=String(raw||'').replace(/\u00a0/g,' ').replace(/\s+(?=(?:Q(?:uestion)?\s*\d{1,3}\s*[.)\-:]|[A-D]\s*[.)\-:]|Rationale\s*(?:\/\s*Explanation)?\s*:|Correct\s+answer))/gi,'\n');
   const lines=prepared.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim().replace(/^\*+|\*+$/g,'')).filter(Boolean),items=[];
-  let q=null,optionIndex=-1,inExplanation=false,currentSubject=document.getElementById('pdfTestSubject')?.value||'General Nursing';
+  let q=null,optionIndex=-1,inExplanation=false,currentSubject=normalizeNursingSubject(document.getElementById('pdfTestSubject')?.value||'Nursing Foundation');
   const normalize=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const subjectOptions=[...(document.getElementById('pdfTestSubject')?.options||[])].map(o=>({value:o.value||o.textContent.trim(),label:o.textContent.trim()}));
   const aliases=[
@@ -854,7 +855,7 @@ async function admin(){
   if(!pdfQuestions.length){status.textContent='Pehle PDF read karke MCQs extract karein.';return}
   if(pdfQuestions.some(q=>q.correct<0)){status.textContent='Pehle har MCQ ka correct answer select karein.';return}
   btn.disabled=true;status.textContent='Saare MCQs Question Bank mein save ho rahe hain...';
-  try{const result=await window.DHATRI_AUTH.saveQuestionBankBatch(pdfQuestions.map(q=>({course_id:document.getElementById('pdfTestCourse').value,subject:q.subject||document.getElementById('pdfTestSubject').value,topic:'PDF Import',question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation||'',difficulty:'moderate',target_categories:[document.getElementById('pdfQbCategory').value],source_file_name:document.getElementById('mcqPdfFile').files[0]?.name||null})));
+  try{const result=await window.DHATRI_AUTH.saveQuestionBankBatch(pdfQuestions.map(q=>({course_id:document.getElementById('pdfTestCourse').value,subject:normalizeNursingSubject(q.subject||document.getElementById('pdfTestSubject').value),topic:'PDF Import',question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation||'',difficulty:'moderate',target_categories:[document.getElementById('pdfQbCategory').value],source_file_name:document.getElementById('mcqPdfFile').files[0]?.name||null})));
    status.textContent=result.saved+' MCQs saved; '+result.duplicates+' duplicate(s) skipped. Ab sabhi saved MCQs Public Library mein available hain. Unique code auto-generate hoga.';
    await drawMcqUploadSummary();
   }catch(err){status.textContent=err.message}finally{btn.disabled=false}
@@ -867,6 +868,7 @@ async function admin(){
   if(!limit||pdfQuestions.length<limit){status.textContent='Selected MCQ count ke liye PDF mein questions kam hain.';return}
   const selected=pdfQuestions.slice(0,limit);
   if(selected.some(q=>q.correct<0)){status.textContent='Selected questions mein har correct answer verify/select karein.';return}
+  const published=document.getElementById('pdfTestPublished').checked;
   const category=document.getElementById('pdfTestCategory').value,categoryPrefix=({subject:'Subject Test','full-mock':'Full Mock Test',mini:'Mini Test',pyq:'PYQ Test',special:'Special Practice',daily:'Daily Challenge'})[category]||'Subject Test';
   const rawTitle=document.getElementById('pdfTestTitle').value.trim()||'Nursing Practice';
   const baseTitle=rawTitle.toLowerCase().startsWith(categoryPrefix.toLowerCase())?rawTitle:categoryPrefix+' - '+rawTitle;
@@ -879,7 +881,7 @@ async function admin(){
     made++;status.textContent=made+'/'+batches.length+' test save ho gaye...';
    }
    const total=selected.length;pdfForm.reset();pdfQuestions.length=0;document.getElementById('pdfQuestionReview').innerHTML='<p class="pdf-help">Abhi questions load nahi hue hain.</p>';document.getElementById('pdfFileInfo').textContent='Abhi koi PDF select nahi hai.';document.getElementById('pdfExtractCount').textContent='0 MCQs found';document.getElementById('pdfExtractStats').innerHTML='<span>📘 PDF se questions extract karein</span>';document.getElementById('pdfImportStatus').textContent='';document.getElementById('pdfTestSize').disabled=true;document.getElementById('pdfTestDuration').value=20;
-   status.textContent=total+' MCQs se '+made+' test(s) successfully create hue. '+(document.getElementById('pdfTestPublished')?.checked?'':'Draft status mein save hue.');
+   status.textContent=total+' MCQs se '+made+' test(s) successfully create hue. '+(published?'Students ke liye publish hue.':'Draft status mein save hue.');
    await drawAdminTests();refreshAdminInsights()
   }catch(err){status.textContent=made+' test(s) save hue; baaki create nahi hue: '+(err.message||'Unknown error');await drawAdminTests()}
   finally{btn.disabled=false}
