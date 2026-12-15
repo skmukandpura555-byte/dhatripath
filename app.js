@@ -32,7 +32,7 @@ const practiceQs=[];
 let testQs=[];
 let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false,testTitle='Nursing Mock Test',testCourseId='';
 function setActive(key){document.getElementById('pageName').textContent=pageNames[key]||'Dashboard';document.querySelectorAll('[data-section]').forEach(el=>el.classList.toggle('active',el.dataset.section===key))}
-function go(key){if(!pageNames[key])return;history.pushState(null,'','#'+key);render(key);window.scrollTo(0,0);sidebar?.classList.remove('open')}
+function go(key){if(!pageNames[key]&&!key.startsWith('norcet12-subject-folder-')&&key!=='norcet12-subject')return;history.pushState(null,'','#'+key);render(key);window.scrollTo(0,0);sidebar?.classList.remove('open')}
 function card(title,desc,href,tag='OPEN'){return '<a class="module-card" href="'+href+'"><span class="module-card-arrow">↗</span><span class="module-kicker">NURSING LEARNING</span><b>'+title+'</b><p>'+desc+'</p><span class="module-link">'+tag+' →</span></a>'}
 function shell(kicker,title,desc,body){moduleView.innerHTML='<div class="module-hero"><span class="module-kicker">'+kicker+'</span><h1>'+title+'</h1><p>'+desc+'</p></div>'+body}
 function dashboardPromoMarkup(){return `<section class="dh-home-banner" aria-label="DHATRIPATH Nursing Learning banner">
@@ -335,12 +335,12 @@ function norcet12CategoryPage(kind){
  'full-mock':{title:'Full Mock Tests',meta:'Published test count · Test details are visible before unlocking'},
  mini:{title:'Mini Tests',meta:'Published test count · Actual MCQ count and duration shown below'},
  pyq:{title:'Previous Year Questions',meta:'Published PYQ sets · Open the folder to view available papers'},
- subject:{title:'Subject-wise Tests',meta:'Published subject tests · Open the folder to view available tests'},
+ subject:{title:'Subject-wise Tests',meta:'Choose a subject folder to view its tests'},
  special:{title:'Special Practice',meta:'Published clinical and application-based tests'},
  daily:{title:'Daily Challenge',meta:'Published daily and weekly practice tests'}
  }[kind];
  if(!data){norcet12Page();return}
- const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>Available tests</h2><p>Folder sabhi students dekh sakte hain. Har test alag se lock rahega jab tak course unlock na ho.</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
+ const body='<section class="simple-test-section"><div class="simple-test-heading"><h2>'+(kind==='subject'?'Choose subject folder':'Available tests')+'</h2><p>'+(kind==='subject'?'Har subject ka apna folder hai. Folder kholkar us subject ke tests dekhein.':'Folder sabhi students dekh sakte hain. Har test alag se lock rahega jab tak course unlock na ho.')+'</p></div><div id="norcet12CategoryPublished" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
  practiceSubpage('NORCET-12 TEST SERIES',data.title,data.meta,body,'norcet12');
  const el=document.getElementById('norcet12CategoryPublished');if(!el)return;
  (async()=>{
@@ -350,13 +350,33 @@ function norcet12CategoryPage(kind){
   const paid=admin||(signedIn&&await api.hasCourseAccess('norcet12'));
   const rows=await api.listAdminTests(false);
   if(!document.getElementById('norcet12CategoryPublished'))return;
-  const rx=kind==='mini'?/^NORCET 12 Mini Test\s+\d+/i:kind==='subject'?null:kind==='full-mock'?/(full mock|grand test|mock test)/i:kind==='pyq'?/(pyq|previous year|past year|memory based)/i:kind==='special'?/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i:/(daily challenge|revision challenge)/i;
-  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&(kind==='subject'?!/^NORCET 12 Mini Test\s+\d+/i.test(String(t.title||'')):rx.test(String(t.title||'')))).sort((a,b)=>String(a.subject||'').localeCompare(String(b.subject||''),'en',{sensitivity:'base'})||String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
+  const miniRx=/^NORCET 12 Mini Test\s+\d+/i;
+  const rx=kind==='mini'?miniRx:kind==='subject'?null:kind==='full-mock'?/(full mock|grand test|mock test)/i:kind==='pyq'?/(pyq|previous year|past year|memory based)/i:kind==='special'?/(case study|clinical scenario|calculation test|ecg|lab values|emergency|priority nursing|image based)/i:/(daily challenge|revision challenge)/i;
+  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&(kind==='subject'?!miniRx.test(String(t.title||'')):rx.test(String(t.title||'')))).sort((a,b)=>String(a.subject||'').localeCompare(String(b.subject||''),'en',{sensitivity:'base'})||String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
   if(!found.length){el.innerHTML='<div class="module-notice"><b>Is folder mein abhi 0 published tests hain.</b><p>Admin Panel se test publish hote hi yahan count aur test list automatically update ho jayegi.</p></div>';return}
   const bySubject=new Map();found.forEach(t=>{const sub=t.subject||'General Nursing';if(!bySubject.has(sub))bySubject.set(sub,[]);bySubject.get(sub).push(t)});
+  if(kind==='subject'){
+   el.innerHTML='<div class="module-notice"><b>'+found.length+' subject tests · '+bySubject.size+' subject folders</b><p>Apna subject select karein. Har folder mein sirf usi subject ke tests hain.</p></div><div class="simple-subject-list">'+[...bySubject.entries()].map(([sub,tests])=>'<a class="simple-subject-card" href="#norcet12-subject-folder-'+encodeURIComponent(sub)+'"><span>📁 '+escapeHistoryText(sub)+'</span><b>'+tests.length+' tests · Open →</b></a>').join('')+'</div>';
+   return;
+  }
   el.innerHTML='<div class="module-notice"><b>'+found.length+' tests available in this folder</b><p>'+(paid?'Admin / paid access active hai. Aap tests start kar sakte hain.':'Folder aur test details visible hain; individual tests 🔒 locked hain. Course purchase ke baad unlock honge.')+'</p></div>'+[...bySubject.entries()].map(([sub,tests])=>'<section style="margin:12px 0 20px"><h3 style="margin:8px 0;color:var(--text)">'+escapeHistoryText(sub)+' <small style="font-weight:500;color:var(--muted)">· '+tests.length+' tests</small></h3>'+tests.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div>'+(paid?'<a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a>':'<a class="outline-button" href="#norcet12">🔒 Locked · Unlock course</a>')+'</article>').join('')+'</section>').join('');
  })().catch(e=>{if(el)el.textContent='Tests load nahi ho paaye: '+e.message});
 }
+function norcet12SubjectFolderPage(subject){
+ const key='norcet12-subject-folder-'+encodeURIComponent(subject);
+ history.pushState(null,'','#'+key);
+ const body='<a class="outline-button" href="#norcet12-subject">← All subject folders</a><section class="simple-test-section"><div class="simple-test-heading"><h2>'+escapeHistoryText(subject)+'</h2><p>Is subject ke published tests</p></div><div id="norcet12SubjectFolderTests" class="simple-published-list"><p>Tests load ho rahe hain...</p></div></section>';
+ practiceSubpage('NORCET-12 SUBJECT FOLDERS',subject+' Tests','Sirf '+escapeHistoryText(subject)+' ke tests.',''+body,'norcet12');
+ const el=document.getElementById('norcet12SubjectFolderTests');if(!el)return;
+ (async()=>{
+  const api=window.DHATRI_AUTH, signedIn=!!api?.getUser?.(), admin=!!(signedIn&&await api.isAdmin()), paid=admin||(signedIn&&await api.hasCourseAccess('norcet12'));
+  const rows=await api.listAdminTests(false);
+  if(!document.getElementById('norcet12SubjectFolderTests'))return;
+  const found=rows.filter(t=>String(t.course_id||'').toLowerCase()==='norcet12'&&!/^NORCET 12 Mini Test\s+\d+/i.test(String(t.title||''))&&String(t.subject||'General Nursing')===subject).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'en',{numeric:true,sensitivity:'base'}));
+  el.innerHTML=found.length?'<div class="module-notice"><b>'+found.length+' tests available</b><p>'+(paid?'Course access active hai. Aap test start kar sakte hain.':'Test details visible hain; individual tests 🔒 locked rahenge jab tak NORCET 12 course unlock na ho.')+'</p></div>'+found.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div>'+(paid?'<a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">View / Start →</a>':'<a class="outline-button" href="#norcet12">🔒 Locked · Unlock course</a>')+'</article>').join(''):'<div class="module-notice"><b>Is subject mein abhi koi test nahi hai.</b></div>';
+ })().catch(e=>{if(el)el.textContent='Tests load nahi ho paaye: '+e.message});
+}
+
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
@@ -1077,7 +1097,7 @@ function classesPage(){
  shell('LEARN WITH FACULTY','Classes','Live, recorded aur revision classes ek jagah par.',body);
 }
 function generic(key){const data={exams:['YOUR CAREER PATH','Exam Preparation','Apne target exam ke hisaab se preparation organise karein.',['AIIMS NORCET','ESIC Nursing Officer','RRB Nursing','State Staff Nurse','Community Health Officer (CHO)','GNM / ANM']],notes:['STUDY LIBRARY','Notes & Resources','Revision notes aur learning resources ke liye dedicated jagah.',['Quick revision notes','Clinical procedures','Important definitions','Previous year questions']],updates:['STAY INFORMED','Exam Updates','Official recruitment notices aur important dates yahan organise honge.',['Recruitment notifications','Admit cards & results','Syllabus & exam pattern']]}[key];shell(data[0],data[1],data[2],'<div class="module-grid">'+data[3].map(x=>card(x,'Learning content is being prepared and verified.','#qbank','PRACTICE')).join('')+'</div><div class="module-notice"><b>Content status</b><p>Is section ka structure taiyar hai. Verified study material aur official links agle phase mein add honge.</p></div>')}
-function render(key){if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='makeown')ownTestBuilderPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='norcet12')norcet12Page();else if(key.startsWith('norcet12-'))norcet12CategoryPage(key.slice(9));else if(key==='pyqtests')testCategoryListPage('pyq');else if(key==='minitests')testCategoryListPage('mini');else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
+function render(key){if(key.startsWith('norcet12-subject-folder-')){setActive('norcet12');moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);norcet12SubjectFolderPage(decodeURIComponent(key.slice('norcet12-subject-folder-'.length)));return}if(key==='norcet12-subject'){key='norcet12';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);norcet12CategoryPage('subject');return}if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='makeown')ownTestBuilderPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='norcet12')norcet12Page();else if(key.startsWith('norcet12-'))norcet12CategoryPage(key.slice(9));else if(key==='pyqtests')testCategoryListPage('pyq');else if(key==='minitests')testCategoryListPage('mini');else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
 document.addEventListener('submit',e=>{if(e.target?.id==='ownTestForm'){e.preventDefault();createOwnTest(e)}});
 document.addEventListener('change',e=>{if(e.target?.id==='ownQuestionCount')updateOwnTestTime();if(e.target?.name==='ownTags'||e.target?.id==='ownSubject'||e.target?.id==='ownQbCategory')updateOwnQuestionAvailability()});
