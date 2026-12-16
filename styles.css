@@ -1514,3 +1514,17 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
  .n12-buy-fixed .n12-buy-action>small{font-size:9px}
  .n12-buy-fixed .n12-buy-action button{font-size:10px;padding:9px 11px;min-height:38px}
 }
+
+
+/* Full-screen course detail layout: keep tabs visible and let the description use the available page height */
+#moduleView:has(.n12-scroll-card){padding:0!important;margin:0!important;min-width:0}
+#moduleView:has(.n12-scroll-card)>.course-feature-list{display:block!important;width:100%;max-width:none;margin:0!important;padding:0!important}
+#moduleView:has(.n12-scroll-card) .n12-scroll-card{display:flex;flex-direction:column;width:100%;height:calc(100dvh - 128px);min-height:420px;max-height:none;margin:0!important;border-radius:14px;box-sizing:border-box}
+#moduleView:has(.n12-scroll-card) .n12-tabs{flex:none}
+#moduleView:has(.n12-scroll-card) .n12-description-scroll{height:auto;min-height:0;max-height:none;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#moduleView:has(.n12-scroll-card) .n12-buy-fixed{left:calc(260px + 3%);right:3%;bottom:12px}
+@media(max-width:760px){
+ #moduleView:has(.n12-scroll-card) .n12-scroll-card{height:calc(100dvh - 145px);min-height:360px;border-radius:12px}
+ #moduleView:has(.n12-scroll-card) .n12-description-scroll{padding:14px}
+ #moduleView:has(.n12-scroll-card) .n12-buy-fixed{left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom))}
+}
