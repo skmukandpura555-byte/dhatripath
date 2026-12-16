@@ -458,6 +458,27 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,importAdminTestPackage,uploadTestMedia,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents,listStudentReminders,saveStudentReminder};
+ async function listSiteContent(adminMode=false){
+  if(!client)throw new Error('Supabase connection is not configured.');
+  if(adminMode&&(!currentUser||!(await isAdmin())))throw new Error('Admin access required.');
+  let query=client.from('site_content').select('id,page,content_key,label,content_value,content_type,is_published,updated_at').order('page').order('label');
+  if(!adminMode)query=query.eq('is_published',true);
+  const {data,error}=await query;if(error)throw error;return data||[];
+ }
+ async function saveSiteContent(record){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const page=String(record.page||'');if(!['home','course','practice','classes','help'].includes(page))throw new Error('Select a valid page.');
+  const key=String(record.content_key||'').trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-|-$/g,'');
+  const label=String(record.label||'').trim(),value=String(record.content_value||'');
+  if(!key||!label||!value.trim())throw new Error('Key, label aur content fill karein.');
+  const payload={page,content_key:key,label,content_value:value,content_type:record.content_type==='url'?'url':'text',is_published:record.is_published!==false,updated_by:currentUser.id,updated_at:new Date().toISOString()};
+  const {data,error}=await client.from('site_content').upsert(payload,{onConflict:'page,content_key'}).select('id').single();
+  if(error)throw error;return data;
+ }
+ async function deleteSiteContent(id){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {error}=await client.from('site_content').delete().eq('id',id);if(error)throw error;return true;
+ }
+ window.DHATRI_AUTH={listSiteContent,saveSiteContent,deleteSiteContent,ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,importAdminTestPackage,uploadTestMedia,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents,listStudentReminders,saveStudentReminder};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
