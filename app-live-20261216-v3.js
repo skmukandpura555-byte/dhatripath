@@ -706,9 +706,9 @@ async function admin(){
   const outer=typeof file==='string'?file:await file.text();
   // NNLONE exports call openSeal with a gzip/base64 string array and an XOR key.
   // Match the invocation (not the function declaration), allowing either quote style and hex/decimal keys.
-  const seal=outer.match(/openSeal\\s*\\(\\s*\\[([\\s\\S]*?)\\]\\s*,\\s*(0x[0-9a-f]+|\\d+)\\s*\\)/i);
+  const seal=outer.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(0x[0-9a-f]+|\d+)\s*\)/i);
   if(!seal)return parsePastedMcqText(outer);
-  const chunks=[...seal[1].matchAll(/(["'])([\\s\\S]*?)\\1/g)].map(x=>x[2]);
+  const chunks=[...seal[1].matchAll(/(["'])([\s\S]*?)\1/g)].map(x=>x[2]);
   if(!chunks.length)throw new Error('NNL encrypted data nahi mila. Complete HTML code dobara paste karein.');
   const encodedBytes=chunks.join('');
   let bin;
@@ -719,7 +719,7 @@ async function admin(){
   try{inner=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
   catch(e){throw new Error('NNL data decrypt ho gaya, lekin gzip decode nahi hua. HTML code adhura ho sakta hai.')}
   // NNL export versions use let/const/var rawEncoded and may use either quote style.
-  const encoded=inner.match(/\\brawEncoded\\s*=\\s*(["'])([\\s\\S]*?)\\1\\s*;?/);
+  const encoded=inner.match(/\brawEncoded\s*=\s*(["'])([\s\S]*?)\1\s*;?/);
   if(encoded){
    let payload=encoded[2];
    try{payload=decodeURIComponent(payload)}catch(e){}
@@ -731,7 +731,7 @@ async function admin(){
    throw new Error('NNL file open hui, lekin usme questions ka supported data nahi mila.');
   }
   // Some NNL builds store the decoded payload directly in the decompressed document.
-  const direct=inner.match(/(?:window\\.)?__TEST_DATA__\\s*=\\s*(\\{[\\s\\S]*?\\})\\s*;?/);
+  const direct=inner.match(/(?:window\.)?__TEST_DATA__\s*=\s*(\{[\s\S]*?\})\s*;?/);
   if(direct){try{const data=JSON.parse(direct[1]);if(Array.isArray(data.questions)&&data.questions.length)return data}catch(e){}}
   if(/<html|<body|<div|<p[ >]/i.test(inner))return parsePastedMcqText(inner);
   throw new Error('NNL file decrypt ho gayi, lekin is export version ka question-data marker nahi mila. File ka format dekhkar importer ko aur support dena hoga.');
