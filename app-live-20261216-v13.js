@@ -1319,6 +1319,8 @@ async function admin(){
  document.getElementById('mcqLibSearch').addEventListener('input',e=>drawMcqLibrary(e.target.value));
  let mcqLibrarySendTargets=[];
  drawMcqUploadSummary();
+ // HTML importer is kept out of the approved nine-item Admin Panel menu.
+ htmlImport.hidden=true;htmlImport.style.setProperty('display','none','important');
  // Admin navigation: explicitly connect each menu item to its own content section.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
