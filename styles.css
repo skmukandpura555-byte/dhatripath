@@ -1603,3 +1603,27 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .dp-account-history-row small{font-size:10px;color:var(--muted)}
 .dp-account-history-score{text-align:right;white-space:nowrap}
 @media(max-width:600px){.dp-account-grid{grid-template-columns:1fr;gap:9px}.dp-account-tile{padding:13px}.dp-account-hero{padding:17px}.dp-account-stats{gap:6px}.dp-account-stat{padding:10px 4px}.dp-account-stat b{font-size:19px}.dp-account-history-row{align-items:flex-start}}
+
+
+/* Focused full-screen MCQ and post-submit rationale pages */
+body.dh-test-screen-mode{overflow-x:hidden}
+body.dh-test-screen-mode .app-shell{display:block;min-height:100vh}
+body.dh-test-screen-mode .sidebar,body.dh-test-screen-mode .topbar,body.dh-test-screen-mode .mobile-nav,body.dh-test-screen-mode .page-content> :not(#moduleView){display:none!important}
+body.dh-test-screen-mode .main-area{width:100%;min-width:0;margin:0;padding:0}
+body.dh-test-screen-mode .page-content{width:100%;max-width:900px;margin:0 auto;padding:0}
+body.dh-test-screen-mode #moduleView{display:block!important;min-height:100vh;margin:0;padding:clamp(14px,3vw,28px);background:var(--surface,#fff);box-sizing:border-box}
+body.dh-test-screen-mode .dh-test-result-screen,body.dh-test-screen-mode .dh-test-analysis-screen{max-width:760px;margin:0 auto}
+.dh-test-submitted{min-height:75vh;display:grid;place-items:center}
+.dh-test-submitted .primary-button{min-width:190px;padding:15px 30px;font-size:16px}
+.dh-analysis-slide{max-width:760px;margin:0 auto}
+.dh-analysis-count{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--muted);margin:0 0 14px}
+.dh-analysis-slide .review-row{margin:0;border:0;padding:0;box-shadow:none}
+.dh-analysis-slide .review-row-top{margin-bottom:10px}
+.dh-analysis-slide .review-row>p:first-of-type{font-size:20px;line-height:1.5;font-weight:750;color:var(--ink);margin:0 0 18px}
+.dh-analysis-slide .dh-review-options{margin:0 0 14px}
+.dh-analysis-slide .review-your-answer,.dh-analysis-slide .review-correct-answer{font-size:13px;line-height:1.6;margin:8px 0}
+.dh-analysis-slide .dh-rationale-box{margin-top:16px!important}
+.dh-analysis-slide .dh-rationale-box>div{max-height:min(38vh,320px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+.dh-analysis-navigation{display:flex;justify-content:space-between;gap:12px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.dh-analysis-finished{min-height:70vh;display:grid;place-items:center}
+@media(max-width:600px){body.dh-test-screen-mode #moduleView{padding:12px}.dh-analysis-slide .review-row>p:first-of-type{font-size:18px}.dh-analysis-navigation button{flex:1}}
