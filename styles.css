@@ -1703,3 +1703,23 @@ body.dh-test-screen-mode .dh-test-result-screen,body.dh-test-screen-mode .dh-tes
  .dh-result-subject-head b{font-size:12px}
  .dh-result-subject-counts{font-size:10px;gap:6px 10px}
 }
+
+
+/* Match post-test rationale review sizing to the compact live MCQ screen */
+@media(max-width:600px){
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide{padding:0!important;margin:0 auto!important;max-width:760px}
+ body.dh-test-screen-mode #moduleView .dh-analysis-count{font-size:9px!important;margin:0 0 6px!important;letter-spacing:.4px}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .review-row-top{margin:0 0 6px!important;font-size:10px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .review-row>p:first-of-type{font-size:14px!important;line-height:1.35!important;font-weight:700!important;margin:0 0 8px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .dh-review-options{margin:0 0 8px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .dh-review-options>div{padding:7px 8px!important;margin:5px 0!important;gap:7px!important;border-radius:7px!important;font-size:11px!important;line-height:1.3!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .dh-review-options>div b{min-width:21px!important;font-size:11px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .dh-review-options>div strong{font-size:9px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .review-your-answer,
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .review-correct-answer{font-size:11px!important;line-height:1.35!important;margin:5px 0!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .dh-rationale-box{margin-top:8px!important;padding:9px!important;border-radius:8px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .dh-rationale-box>b{font-size:10px!important;margin-bottom:5px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-slide .dh-rationale-box>div{max-height:38vh!important;font-size:11px!important;line-height:1.4!important;padding-right:3px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-navigation{margin:9px 0 0!important;padding-top:8px!important;gap:8px!important}
+ body.dh-test-screen-mode #moduleView .dh-analysis-navigation button{padding:8px 10px!important;font-size:10px!important}
+}
