@@ -472,7 +472,7 @@
   const label=String(record.label||'').trim(),value=String(record.content_value||'');
   if(!key||!label||!value.trim())throw new Error('Key, label aur content fill karein.');
   const payload={page,content_key:key,label,content_value:value,content_type:record.content_type==='url'?'url':'text',is_published:record.is_published!==false,updated_by:currentUser.id,updated_at:new Date().toISOString()};
-  const {data,error}=await client.from('site_content').upsert(payload,{onConflict:'page,content_key'}).select('id').single();
+  const query=record.id?client.from('site_content').update(payload).eq('id',record.id):client.from('site_content').upsert(payload,{onConflict:'page,content_key'});const {data,error}=await query.select('id').single();
   if(error)throw error;return data;
  }
  async function deleteSiteContent(id){
