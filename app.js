@@ -755,11 +755,11 @@ async function admin(){
     questions.push({question:await moveInlineTestImages(q.question),options:await Promise.all(q.options.map(x=>moveInlineTestImages(x))),correct:q.correct,explanation:await moveInlineTestImages(q.explanation)});
    }
    const courseSelect=document.getElementById('htmlImportCourse'),courseId=courseSelect.value,courseName=courseSelect.options[courseSelect.selectedIndex].text.replace(/ Test Series$/,'');
-   const category=document.getElementById('htmlImportCategory').value,categoryName=category==='grand'?'Grand Test':'Mini Test',number=Number(document.getElementById('htmlImportNumber').value),originalTitle=document.getElementById('htmlImportTitle').value.trim();
+   const category=document.getElementById('htmlImportCategory').value,categoryName=category==='grand'?'Grand Test':'Mini Test',number=String(Number(document.getElementById('htmlImportNumber').value)).padStart(2,'0');
    const subjectCounts={};importedHtmlQuestions.forEach(q=>subjectCounts[q.subject]=(subjectCounts[q.subject]||0)+1);
    const mainSubject=Object.entries(subjectCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Other Speciality Nursing';
    const prefix=courseId==='norcet12'?'NORCET 12':courseName;
-   const testTitle=prefix+' '+categoryName+' '+number+' - '+originalTitle;
+   const testTitle=prefix+' '+categoryName+' '+number;
    const bankRecords=importedHtmlQuestions.map((q,i)=>({course_id:courseId,subject:q.subject,topic:q.topic,question:questions[i].question,options:questions[i].options,correct_index:questions[i].correct,rationale:questions[i].explanation,difficulty:'moderate',target_categories:[prefix,categoryName],source_file_name:importedHtmlFile.name}));
    status.textContent='Secure admin connection se test aur Question Bank ek saath save ho rahe hain...';
    const importResult=await window.DHATRI_AUTH.importAdminTestPackage({course_id:courseId,title:testTitle,subject:mainSubject,duration_minutes:Number(document.getElementById('htmlImportDuration').value),questions,is_published:document.getElementById('htmlImportPublish').checked,is_daily_live:false},bankRecords);
