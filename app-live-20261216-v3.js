@@ -704,13 +704,13 @@ async function admin(){
  function decodeUtf8Base64(value){const bin=atob(value),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
  async function unpackNnlHtml(file){
   const outer=typeof file==='string'?file:await file.text();
-  const seal=outer.match(/openSeal\\s*\\(\\s*\\[([\\s\\S]*?)\\]\\s*,\\s*(\\d+)\\s*\\)/);
+  const seal=outer.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(\d+)\s*\)/);
   if(!seal)return parsePastedMcqText(outer);
   const chunks=[...seal[1].matchAll(/"([^"]*)"/g)].map(x=>x[1]);if(!chunks.length)throw new Error('Encrypted test data nahi mila.');
   const bin=atob(chunks.join('')),bytes=new Uint8Array(bin.length),key=Number(seal[2]);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
   if(!('DecompressionStream'in window))throw new Error('Chrome ka latest version use karein; gzip decoder support nahi hai.');
   const inner=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  const encoded=inner.match(/let\\s+rawEncoded\\s*=\\s*"([^"]+)"/);if(!encoded)throw new Error('Embedded question data nahi mila.');
+  const encoded=inner.match(/let\s+rawEncoded\s*=\s*"([^"]+)"/);if(!encoded)throw new Error('Embedded question data nahi mila.');
   let payload=decodeURIComponent(encoded[1]);if(payload.startsWith('__ENCRYPTED__:'))payload=payload.slice('__ENCRYPTED__:'.length);
   const data=JSON.parse(decodeUtf8Base64(payload));if(!Array.isArray(data.questions)||!data.questions.length)throw new Error('Is file mein MCQs nahi mile.');
   return data;
@@ -718,23 +718,23 @@ async function admin(){
  function parsePastedMcqText(source){
   const doc=new DOMParser().parseFromString(String(source||''),'text/html');
   const holder=doc.body||doc.documentElement;
-  holder.querySelectorAll('br').forEach(x=>x.replaceWith(document.createTextNode('\\n')));
-  holder.querySelectorAll('p,div,li,tr,h1,h2,h3,h4').forEach(x=>x.appendChild(document.createTextNode('\\n')));
-  const plain=(holder.innerText||holder.textContent||'').replace(/\\u00a0/g,' ').replace(/\\r/g,'\\n');
-  const lines=plain.split('\\n').map(x=>x.replace(/\\s+/g,' ').trim()).filter(Boolean);
-  const starts=[];for(let i=0;i<lines.length;i++)if(/^(?:Q(?:uestion)?\\s*)?\\d{1,4}\\s*[.)\\-:]\\s*\\S/i.test(lines[i]))starts.push(i);
+  holder.querySelectorAll('br').forEach(x=>x.replaceWith(document.createTextNode('\n')));
+  holder.querySelectorAll('p,div,li,tr,h1,h2,h3,h4').forEach(x=>x.appendChild(document.createTextNode('\n')));
+  const plain=(holder.innerText||holder.textContent||'').replace(/\u00a0/g,' ').replace(/\r/g,'\n');
+  const lines=plain.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const starts=[];for(let i=0;i<lines.length;i++)if(/^(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)\-:]\s*\S/i.test(lines[i]))starts.push(i);
   if(!starts.length)throw new Error('MCQ number detect nahi hua. Har question ko 1. 2. 3. se start hona chahiye.');
   const questions=[];
   for(let n=0;n<starts.length;n++){
    const block=lines.slice(starts[n],starts[n+1]??lines.length);
-   let questionText=block[0].replace(/^(?:Q(?:uestion)?\\s*)?\\d{1,4}\\s*[.)\\-:]\\s*/i,'').trim();
+   let questionText=block[0].replace(/^(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)\-:]\s*/i,'').trim();
    const options=[],answerLines=[];let explanation='',inExplanation=false;
    for(const line of block.slice(1)){
-    const opt=line.match(/^([A-D])\\s*[).:\\-]\\s*(.+)$/i);
-    const ans=line.match(/^(?:correct\\s*)?(?:answer|ans)\\s*[:.\\-]?\\s*([A-D])\\b/i);
+    const opt=line.match(/^([A-D])\s*[).:\-]\s*(.+)$/i);
+    const ans=line.match(/^(?:correct\s*)?(?:answer|ans)\s*[:.\-]?\s*([A-D])\b/i);
     if(opt){inExplanation=false;options.push({letter:opt[1].toUpperCase(),text:opt[2].trim(),correct:false});continue}
     if(ans){answerLines.push(ans[1].toUpperCase());inExplanation=false;continue}
-    if(/^(?:explanation|rationale|solution)\\s*[:.\\-]/i.test(line)){inExplanation=true;explanation+=(explanation?' ':'')+line.replace(/^(?:explanation|rationale|solution)\\s*[:.\\-]\\s*/i,'');continue}
+    if(/^(?:explanation|rationale|solution)\s*[:.\-]/i.test(line)){inExplanation=true;explanation+=(explanation?' ':'')+line.replace(/^(?:explanation|rationale|solution)\s*[:.\-]\s*/i,'');continue}
     if(inExplanation){explanation+=(explanation?' ':'')+line;continue}
     if(options.length===0)questionText+=' '+line;
    }
