@@ -409,6 +409,19 @@
   const {data,error}=await client.rpc('dhatripath_admin_student_directory');
   if(error)throw error;return data||[];
  }
+ async function listStudentReminders(){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {data,error}=await client.from('dhatripath_student_reminders').select('student_id,reminder_date,status,note,updated_at').order('reminder_date',{ascending:true});
+  if(error)throw error;return data||[];
+ }
+ async function saveStudentReminder(studentId,reminderDate,status,note){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!studentId||!/^\d{4}-\d{2}-\d{2}$/.test(String(reminderDate||'')))throw new Error('Valid reminder date select karein.');
+  if(!['pending','done'].includes(status))throw new Error('Invalid reminder status.');
+  const payload={student_id:studentId,admin_user_id:currentUser.id,reminder_date:reminderDate,status,note:String(note||'').slice(0,250),updated_at:new Date().toISOString()};
+  const {data,error}=await client.from('dhatripath_student_reminders').upsert(payload,{onConflict:'student_id'}).select('student_id,reminder_date,status,note,updated_at').single();
+  if(error)throw error;return data;
+ }
  async function getStudentLearningState(){
   if(!client||!currentUser)throw new Error('Sign in required.');
   const {data,error}=await client.from('student_learning_state').select('state,updated_at').eq('user_id',currentUser.id).maybeSingle();
@@ -421,6 +434,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents};
+ window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents,listStudentReminders,saveStudentReminder};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
