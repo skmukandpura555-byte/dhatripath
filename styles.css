@@ -1480,3 +1480,37 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .course-open-button,.course-coming-button{width:100%;min-height:42px;justify-content:center;border-radius:10px;font-size:12px}
 .course-coming-button{border:1px solid #e4c98e;background:#fff6e5;color:#97630b;font-weight:900;cursor:not-allowed}
 @media(max-width:600px){.course-product-grid{grid-template-columns:1fr;gap:12px}.course-product-card{padding:15px}.course-product-card h2{font-size:18px}.course-product-meta{font-size:9px}}
+
+
+/* Final NORCET course description: independently scrollable content + fixed purchase bar */
+.n12-scroll-card{margin:12px 0 150px;overflow:hidden}
+.n12-description-scroll{height:calc(100dvh - 285px);min-height:260px;max-height:620px;overflow-y:auto;overscroll-behavior:contain;padding:16px}
+.n12-description-top{padding:15px;margin:-16px -16px 14px;background:linear-gradient(125deg,#102b50,#174b7c);color:#fff;border-radius:0 0 15px 15px}
+.n12-description-top>span{font-size:9px;letter-spacing:1.1px;font-weight:900;color:#b9d9ff}
+.n12-description-top h3{font-size:22px;color:#fff;margin:7px 0 4px}
+.n12-description-top p{font-size:11px;color:#d7e7f8;margin:0}
+.n12-description-section{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e9eef5}
+.n12-description-section:last-child{border-bottom:0}
+.n12-description-section>span{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:9px;background:#edf4ff;color:#1765ad;font-size:10px;font-weight:900}
+.n12-description-section>div{display:grid;gap:4px;min-width:0}
+.n12-description-section small{font-size:9px;letter-spacing:.65px;text-transform:uppercase;color:#71839a;font-weight:900}
+.n12-description-section b{font-size:13px;color:#19385f}
+.n12-description-section p{font-size:11px;line-height:1.55;color:#66778c;margin:0}
+.n12-buy-fixed{position:fixed!important;z-index:1000;left:calc(260px + 3%);right:3%;bottom:14px;margin:0!important;padding:11px 14px!important;border:1px solid #d5e1f0!important;border-radius:14px!important;background:rgba(255,255,255,.97)!important;box-shadow:0 8px 30px rgba(15,35,65,.18)!important;backdrop-filter:blur(12px)}
+.n12-buy-fixed .n12-buy-copy h3{font-size:12px;margin:3px 0;color:#17376e}
+.n12-buy-fixed .n12-buy-copy>small{font-size:8px;letter-spacing:1px;font-weight:900;color:#71839a}
+.n12-buy-fixed .n12-buy-action{display:flex;align-items:center;gap:10px;min-width:0}
+.n12-buy-fixed .n12-buy-action strong{font-size:20px;white-space:nowrap}
+.n12-buy-fixed .n12-buy-action>small{font-size:10px;white-space:nowrap;color:#738096}
+.n12-buy-fixed .n12-buy-action button{min-height:40px;padding:9px 15px;white-space:nowrap}
+#n12PaymentArea{padding-bottom:110px}
+@media(max-width:760px){
+ .n12-scroll-card{margin-bottom:145px}
+ .n12-description-scroll{height:calc(100dvh - 285px);min-height:230px}
+ .n12-buy-fixed{left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));padding:10px!important;gap:8px}
+ .n12-buy-fixed .n12-buy-copy h3{font-size:10px}
+ .n12-buy-fixed .n12-buy-action{gap:7px}
+ .n12-buy-fixed .n12-buy-action strong{font-size:17px}
+ .n12-buy-fixed .n12-buy-action>small{font-size:9px}
+ .n12-buy-fixed .n12-buy-action button{font-size:10px;padding:9px 11px;min-height:38px}
+}
