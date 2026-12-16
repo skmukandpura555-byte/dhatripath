@@ -551,16 +551,35 @@ function submitTest(auto=false){
  shell('TEST COMPLETED',auto?'Time is up!':'Test result',auto?'The time limit has ended. Your test was submitted automatically.':'Your detailed test analysis is ready.',resultBody);
  document.getElementById('retake').onclick=()=>{if(pendingCustomTest)showCustomTestInstructions(pendingCustomTest);else tests()};document.getElementById('resultBack').onclick=()=>go('norcet12-full-mock')
 }
-function courses(){
+async function courses(){
  const catalog=[
   {id:'norcet12',name:'NORCET 12 Test Series',eyebrow:'AIIMS NURSING OFFICER',desc:'Structured practice and exam preparation for NORCET 12.',tone:'course-norcet',symbol:'✚',items:[['Study Material','Subject-wise PDF notes and revision material.','notes'],['Subject-wise Practice','Nursing subjects ke topic-wise MCQs aur explanations.','qbank'],['Mock Test Series','20, 50 aur 100 MCQ practice tests.','tests'],['Previous Year Questions','PYQ practice section; verified questions admin add karega.','qbank'],['Performance & Results','Completed tests, marks aur accuracy tracking.','tests']]},
   {id:'norcet13',name:'NORCET 13 Test Series',eyebrow:'AIIMS NURSING OFFICER',desc:'A dedicated learning path for NORCET 13 preparation.',tone:'course-norcet-alt',symbol:'▣',items:[['Study Material','Subject-wise PDF notes and revision material.','notes'],['Subject-wise Practice','Topic-wise MCQs aur answer explanations.','qbank'],['Mock Test Series','20, 50 aur 100 MCQ practice tests.','tests'],['Previous Year Questions','PYQ practice section; verified questions admin add karega.','qbank'],['Performance & Results','Your scores aur preparation progress dekhein.','tests']]},
   {id:'lmr',name:'LMR Course',eyebrow:'LEARNING PROGRAMME',desc:'Organised study material and practice for LMR preparation.',tone:'course-lmr',symbol:'♡',items:[['Course Study Material','PDF notes published by the admin.','notes'],['Topic-wise Learning','Topics ke hisaab se padhai aur revision.','qbank'],['Chapter-wise Tests','Har topic after MCQ practice.','qbank'],['Mock Tests','Timed tests se apni preparation check .','tests'],['Progress Tracking','Test history aur performance review.','tests']]},
   {id:'plan-c-platinum',name:'Plan C Platinum',eyebrow:'PREMIUM LEARNING PATH',desc:'Study and practice tools for your Plan C Platinum preparation.',tone:'course-platinum',symbol:'✦',items:[['Premium Study Material','Admin ke published PDFs aur notes.','notes'],['Topic-wise Practice','Subject aur topic ke according MCQ practice.','qbank'],['Chapter-wise Tests','Topic complete karke apna test dein.','qbank'],['Full Mock Tests','20, 50 aur 100 MCQ timed tests.','tests'],['Performance & Results','Scores, accuracy aur test history.','tests']]}
  ];
- const cards=catalog.map(c=>'<article class="course-product-card '+c.tone+'"><div class="course-product-top"><span class="course-product-symbol">'+c.symbol+'</span><span class="course-product-label">'+c.eyebrow+'</span></div><h2>'+c.name+'</h2><p>'+c.desc+'</p><div class="course-product-meta"><span>▤ '+c.items.length+' learning features</span><span>↗ Structured course</span></div><button class="primary-button course-open-button" type="button" data-course-open="'+c.id+'">Explore course <span>→</span></button></article>').join('');
- shell('YOUR LEARNING PATHS','Courses & Test Series','Choose a preparation programme. Explore the study and practice sections included in each course.','<div class="course-product-grid">'+cards+'</div><div class="module-notice course-note"><b>Course content</b><p>PDF notes aur additional questions Admin Panel se add hone par students yahin available honge.</p></div>');
- moduleView.querySelectorAll('[data-course-open]').forEach(button=>button.onclick=()=>courseDetails(button.dataset.courseOpen,catalog));
+ shell('YOUR LEARNING PATHS','Courses & Test Series','Choose your preparation programme. Explore the study and practice sections included in each course.','<div class="course-product-grid" id="courseProductGrid"><div class="module-notice">Course availability aur pricing load ho rahi hai...</div></div><div class="module-notice course-note"><b>Course content</b><p>PDF notes aur additional questions Admin Panel se add hone par students yahin available honge.</p></div>');
+ try{
+  const api=window.DHATRI_AUTH;await api?.ready?.();
+  const adminUser=!!(api?.getUser?.()&&await api.isAdmin());
+  const products=await api.listCourseProducts(adminUser);
+  const grid=document.getElementById('courseProductGrid');if(!grid)return;
+  const cards=catalog.map(c=>{
+   const product=products.find(p=>p.course_id===c.id&&p.is_active);
+   const activeOffer=!!(product?.offer_price&&Number(product.offer_price)>0&&Number(product.offer_price)<Number(product.price)&&(!product.offer_starts_at||new Date(product.offer_starts_at)<=new Date())&&(!product.offer_ends_at||new Date(product.offer_ends_at)>new Date()));
+   const price=product?Number(activeOffer?product.offer_price:product.price):0;
+   const discount=activeOffer?Math.round((1-price/Number(product.price))*100):0;
+   const available=!!product;
+   const action=available||adminUser?'<button class="primary-button course-open-button" type="button" data-course-open="'+c.id+'">'+(adminUser&&!available?'Preview course':'Explore course')+' <span>→</span></button>':'<button class="course-coming-button" type="button" disabled>Coming Soon</button>';
+   const priceMarkup=available?'<div class="course-price-block"><div><small>COURSE FEE</small><div class="course-price-line"><strong>₹'+price.toFixed(0)+'</strong>'+(activeOffer?'<s>₹'+Number(product.price).toFixed(0)+'</s>':'')+'</div></div>'+(discount?'<span class="course-discount-badge">'+discount+'% OFF</span>':'')+'</div>':'<div class="course-price-block course-price-soon"><strong>Course access opening soon</strong></div>';
+   return '<article class="course-product-card '+c.tone+'"><div class="course-product-top"><span class="course-product-symbol">'+c.symbol+'</span><span class="course-product-label">'+c.eyebrow+'</span><span class="course-availability '+(available?'is-available':'is-coming')+'">'+(available?'AVAILABLE':'COMING SOON')+'</span></div><h2>'+c.name+'</h2><p>'+c.desc+'</p><div class="course-product-meta"><span>✓ '+c.items.length+' learning features</span><span>↗ Structured course</span></div>'+priceMarkup+action+'</article>';
+  }).join('');
+  grid.innerHTML=cards;
+  grid.querySelectorAll('[data-course-open]').forEach(button=>button.onclick=()=>courseDetails(button.dataset.courseOpen,catalog));
+ }catch(error){
+  const grid=document.getElementById('courseProductGrid');
+  if(grid)grid.innerHTML='<div class="module-notice"><b>Course pricing load nahi ho payi.</b><p>Internet connection check karke page refresh karein.</p></div>';
+ }
 }
 async function courseDetails(id,catalog,inline=false){
  const course=catalog.find(item=>item.id===id);if(!course)return courses();
