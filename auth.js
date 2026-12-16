@@ -360,9 +360,9 @@
   const studentSpace=document.querySelector('.sidebar-footer');
   if(studentSpace){studentSpace.setAttribute('role','button');studentSpace.setAttribute('tabindex','0');studentSpace.setAttribute('aria-label','Open student account');studentSpace.style.cursor='pointer';studentSpace.addEventListener('click',show);studentSpace.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}})}
   if(client){
-   const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();authReadyResolve(currentUser);
+   const {data}=await client.auth.getSession();currentUser=data.session?.user||null;updateProfile();authReadyResolve(currentUser);window.dispatchEvent(new CustomEvent('dhatri-auth-change',{detail:{user:currentUser}}));
    window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();
-   client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateProfile();window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();if(event==='PASSWORD_RECOVERY')showNewPasswordForm()});
+   client.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;updateProfile();window.dispatchEvent(new CustomEvent('dhatri-auth-change',{detail:{user:currentUser}}));window.DHATRI_REFRESH_DASHBOARD?.();refreshAdminLink();if(event==='PASSWORD_RECOVERY')showNewPasswordForm()});
   }else{updateProfile();authReadyResolve(null)}
  }
 
