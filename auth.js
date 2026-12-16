@@ -373,12 +373,19 @@
  async function hasCourseAccess(courseId){
   if(!client||!currentUser)return false;
   const now=new Date().toISOString();
-  const [orders,demos]=await Promise.all([
-   client.from('course_orders').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).eq('status','approved').neq('refund_status','processed').gt('expires_at',now).limit(1),
-   client.from('course_demo_enrollments').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).gt('expires_at',now).limit(1)
-  ]);
-  if(orders.error)throw orders.error;if(demos.error)throw demos.error;
-  return !!((orders.data&&orders.data.length)||(demos.data&&demos.data.length));
+  const checks=[
+   client.from('course_orders').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).eq('status','approved').neq('refund_status','processed').gt('expires_at',now).limit(1)
+  ];
+  if(courseId==='norcet12')checks.push(client.from('norcet12_launch_free_claims').select('id').eq('user_id',currentUser.id).gt('expires_at',now).limit(1));
+  else checks.push(client.from('course_demo_enrollments').select('id').eq('user_id',currentUser.id).eq('course_id',courseId).gt('expires_at',now).limit(1));
+  const results=await Promise.all(checks);results.forEach(x=>{if(x.error)throw x.error});
+  return results.some(x=>!!(x.data&&x.data.length));
+ }
+ async function claimNorcet12LaunchFree(){
+  if(!client||!currentUser)throw new Error('Free offer ke liye pehle sign in karein.');
+  const {data,error}=await client.rpc('dhatripath_claim_norcet12_launch_free');
+  if(error)throw error;
+  return data?.[0]||null;
  }
  async function getMyReferralCode(){if(!client||!currentUser)throw new Error('Sign in required.');const {data,error}=await client.rpc('dhatripath_my_referral_code');if(error)throw error;return data;}
  async function enrollDemo(courseId){if(!client||!currentUser)throw new Error('Free demo ke liye sign in karein.');const {data,error}=await client.rpc('dhatripath_enroll_demo',{p_course_id:courseId});if(error)throw error;return data;}
@@ -408,6 +415,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
+ window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
