@@ -1090,8 +1090,8 @@ async function admin(){
   ['Coupons & Offers','Discount coupons aur referral offers manage karein.','％'],
   ['PDF to MCQ Test','PDF se 20, 50, 100 ya saare MCQs ka test banayein.','⇧'],
     ['Student Performance','Students ke test attempts aur learning report dekhein.','▥'],
-  ['MCQ Folder Library','Subject → PDF/Test → har MCQ ki list dekhein.','📁'],
-  ['Students Folder','Registered students, profile, purchase status aur manual reminders dekhein.','👥']
+  ['Students Folder','Registered students, profile, purchase status aur manual reminders dekhein.','👥'],
+  ['MCQ Folder Library','Subject → PDF/Test → har MCQ ki list dekhein.','📁']
  ];
  const backButton=document.createElement('button');backButton.type='button';backButton.className='outline-button';backButton.textContent='← Back to Admin Panel';backButton.style.cssText='width:100%;margin:0 0 14px';
  function showAdminMenu(){
