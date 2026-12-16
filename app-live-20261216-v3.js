@@ -704,16 +704,37 @@ async function admin(){
  function decodeUtf8Base64(value){const bin=atob(value),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
  async function unpackNnlHtml(file){
   const outer=typeof file==='string'?file:await file.text();
-  const seal=outer.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(\d+)\s*\)/);
+  // NNLONE exports call openSeal with a gzip/base64 string array and an XOR key.
+  // Match the invocation (not the function declaration), allowing either quote style and hex/decimal keys.
+  const seal=outer.match(/openSeal\\s*\\(\\s*\\[([\\s\\S]*?)\\]\\s*,\\s*(0x[0-9a-f]+|\\d+)\\s*\\)/i);
   if(!seal)return parsePastedMcqText(outer);
-  const chunks=[...seal[1].matchAll(/"([^"]*)"/g)].map(x=>x[1]);if(!chunks.length)throw new Error('Encrypted test data nahi mila.');
-  const bin=atob(chunks.join('')),bytes=new Uint8Array(bin.length),key=Number(seal[2]);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
-  if(!('DecompressionStream'in window))throw new Error('Chrome ka latest version use karein; gzip decoder support nahi hai.');
-  const inner=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  const encoded=inner.match(/let\s+rawEncoded\s*=\s*"([^"]+)"/);if(!encoded)throw new Error('Embedded question data nahi mila.');
-  let payload=decodeURIComponent(encoded[1]);if(payload.startsWith('__ENCRYPTED__:'))payload=payload.slice('__ENCRYPTED__:'.length);
-  const data=JSON.parse(decodeUtf8Base64(payload));if(!Array.isArray(data.questions)||!data.questions.length)throw new Error('Is file mein MCQs nahi mile.');
-  return data;
+  const chunks=[...seal[1].matchAll(/(["'])([\\s\\S]*?)\\1/g)].map(x=>x[2]);
+  if(!chunks.length)throw new Error('NNL encrypted data nahi mila. Complete HTML code dobara paste karein.');
+  const encodedBytes=chunks.join('');
+  let bin;
+  try{bin=atob(encodedBytes)}catch(e){throw new Error('NNL encrypted data incomplete/corrupt hai. Pura HTML code paste karein.')}
+  const bytes=new Uint8Array(bin.length),key=Number(seal[2]);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
+  if(!('DecompressionStream'in window))throw new Error('Chrome update karein; gzip decoder support nahi hai.');
+  let inner;
+  try{inner=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+  catch(e){throw new Error('NNL data decrypt ho gaya, lekin gzip decode nahi hua. HTML code adhura ho sakta hai.')}
+  // NNL export versions use let/const/var rawEncoded and may use either quote style.
+  const encoded=inner.match(/\\brawEncoded\\s*=\\s*(["'])([\\s\\S]*?)\\1\\s*;?/);
+  if(encoded){
+   let payload=encoded[2];
+   try{payload=decodeURIComponent(payload)}catch(e){}
+   if(payload.startsWith('__ENCRYPTED__:'))payload=payload.slice('__ENCRYPTED__:'.length);
+   let data;
+   try{data=JSON.parse(payload)}catch(e){try{data=JSON.parse(decodeUtf8Base64(payload))}catch(e2){throw new Error('NNL question data decode nahi hua. Export file ka format unsupported hai.')}}
+   if(Array.isArray(data))data={questions:data};
+   if(data&&Array.isArray(data.questions)&&data.questions.length)return data;
+   throw new Error('NNL file open hui, lekin usme questions ka supported data nahi mila.');
+  }
+  // Some NNL builds store the decoded payload directly in the decompressed document.
+  const direct=inner.match(/(?:window\\.)?__TEST_DATA__\\s*=\\s*(\\{[\\s\\S]*?\\})\\s*;?/);
+  if(direct){try{const data=JSON.parse(direct[1]);if(Array.isArray(data.questions)&&data.questions.length)return data}catch(e){}}
+  if(/<html|<body|<div|<p[ >]/i.test(inner))return parsePastedMcqText(inner);
+  throw new Error('NNL file decrypt ho gayi, lekin is export version ka question-data marker nahi mila. File ka format dekhkar importer ko aur support dena hoga.');
  }
  function parsePastedMcqText(source){
   const doc=new DOMParser().parseFromString(String(source||''),'text/html');
