@@ -404,10 +404,12 @@ function norcet12SubjectFolderPage(subject){
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
- // Keep the Home dashboard mounted and open NORCET 12 inside its inline panel.
- home();
  const catalog=[{id:'norcet12',name:'NORCET 12 Test Series',eyebrow:'AIIMS NURSING OFFICER',desc:'Structured practice and exam preparation for NORCET 12.',tone:'course-norcet',symbol:'✚',items:[['Study Material','Subject-wise PDF notes and revision material.','notes'],['Subject-wise Practice','Nursing subjects ke topic-wise MCQs aur explanations.','qbank'],['Mock Test Series','20, 50 aur 100 MCQ practice tests.','tests'],['Previous Year Questions','PYQ practice section; verified questions admin add karega.','qbank'],['Performance & Results','Completed tests, marks aur accuracy tracking.','tests']]}];
- courseDetails('norcet12',catalog,true).catch(error=>console.error('Unable to open NORCET 12 inline:',error));
+ courses().then(()=>{
+  const openButton=document.querySelector('[data-course-open="norcet12"]');
+  if(openButton)openButton.click();
+  else courseDetails('norcet12',catalog,false).catch(error=>console.error('Unable to open NORCET 12 course page:',error));
+ }).catch(error=>{console.error('Unable to load courses:',error);courseDetails('norcet12',catalog,false).catch(console.error)});
 }
 
 async function loadNorcet12Published(){
