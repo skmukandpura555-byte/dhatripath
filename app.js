@@ -1157,6 +1157,7 @@ async function admin(){
   ['PDF Upload','Study notes ki PDF upload karein aur students ke liye publish karein.','↑'],
   ['Uploaded PDFs','Pehle upload ki hui PDFs dekhein, edit karein ya publish karein.','▤'],
   ['Manual Test Builder','Khud questions add karke MCQ test banayein.','☷'],
+  ['HTML Test Import','NNL Offline Test HTML se questions, answers aur images import karein.','⇩'],
   ['Course Price & Payments','Course price, validity, UPI aur payment requests manage karein.','₹'],
   ['Coupons & Offers','Discount coupons aur referral offers manage karein.','％'],
   ['PDF to MCQ Test','PDF se 20, 50, 100 ya saare MCQs ka test banayein.','⇧'],
