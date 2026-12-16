@@ -35,8 +35,9 @@ function dhatriDurationSeconds(count){return Math.max(1,Number(count)||1)*DHATRI
 function dhatriDurationMinutes(count){return dhatriDurationSeconds(count)/60}
 function dhatriDurationLabel(count){const s=dhatriDurationSeconds(count),m=Math.floor(s/60),r=s%60;return r?m+' min '+r+' sec':m+' min'}
 let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false,testTitle='Nursing Mock Test',testCourseId='';
+function setTestScreenMode(active){document.body.classList.toggle('dh-test-screen-mode',!!active);if(active){moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true)}else{document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=false)}}
 function setActive(key){document.getElementById('pageName').textContent=pageNames[key]||'Dashboard';document.querySelectorAll('[data-section]').forEach(el=>el.classList.toggle('active',el.dataset.section===key))}
-function go(key){if(!pageNames[key]&&!key.startsWith('norcet12-subject-folder-')&&key!=='norcet12-subject')return;history.pushState(null,'','#'+key);render(key);window.scrollTo(0,0);sidebar?.classList.remove('open')}
+function go(key){if(!pageNames[key]&&!key.startsWith('norcet12-subject-folder-')&&key!=='norcet12-subject')return;setTestScreenMode(false);history.pushState(null,'','#'+key);render(key);window.scrollTo(0,0);sidebar?.classList.remove('open')}
 function card(title,desc,href,tag='OPEN'){return '<a class="module-card" href="'+href+'"><span class="module-card-arrow">↗</span><span class="module-kicker">NURSING LEARNING</span><b>'+title+'</b><p>'+desc+'</p><span class="module-link">'+tag+' →</span></a>'}
 function shell(kicker,title,desc,body){moduleView.innerHTML='<div class="module-hero"><span class="module-kicker">'+kicker+'</span><h1>'+title+'</h1><p>'+desc+'</p></div>'+body}
 function dashboardPromoMarkup(){return `<section class="dh-home-banner" aria-label="DHATRIPATH Nursing Learning banner">
@@ -432,8 +433,7 @@ async function startCustomTest(id){
   const questions=(r.questions||[]).map(q=>({subject:q.subject||r.subject||'General Nursing',topic:q.topic||'',q:q.question,a:q.options,correct:Number(q.correct),why:q.explanation||'Explanation not added.'}));
   if(!questions.length||questions.some(q=>!q.q||!Array.isArray(q.a)||q.a.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3)){alert('Test data incomplete');return}
   pendingCustomTest={...r,questions};
-  history.pushState({dhatripathTest:true},'','#custom-test-'+encodeURIComponent(id));
-  showCustomTestInstructions(pendingCustomTest);
+  beginCustomTest();
  }catch(e){alert(e.message)}
 }
 function showCustomTestInstructions(r){
@@ -451,7 +451,7 @@ function beginCustomTest(){
  testIndex=0;testSeconds=dhatriDurationSeconds(testQs.length);
  testStarted=true;testSubmitted=false;
  if(testClock)clearInterval(testClock);
- history.pushState({dhatripathTest:true},'','#exam-live-'+encodeURIComponent(r.id));
+ setTestScreenMode(true);history.pushState({dhatripathTest:true},'','#exam-live-'+encodeURIComponent(r.id));
  drawTest();window.scrollTo(0,0);
  testClock=setInterval(()=>{
   if(testSubmitted){clearInterval(testClock);testClock=null;return}
@@ -485,7 +485,7 @@ function startTest(count=20,subject='All subjects'){
  testTitle=subject==='All subjects'?selectedCount+'-Question Nursing Mock Test':subject+' · '+selectedCount+'-Question Mock Test';
  testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);
  testIndex=0;testSeconds=dhatriDurationSeconds(selectedCount);testStarted=true;testSubmitted=false;
- drawTest();
+ setTestScreenMode(true);drawTest();
  testClock=setInterval(()=>{
   if(testSubmitted){clearInterval(testClock);testClock=null;return}
   testSeconds=Math.max(0,testSeconds-1);
@@ -496,6 +496,7 @@ function startTest(count=20,subject='All subjects'){
 function formatTime(s){return Math.floor(Math.max(0,s)/60).toString().padStart(2,'0')+':'+(Math.max(0,s)%60).toString().padStart(2,'0')}
 function drawTest(){
  if(testSubmitted)return;
+ setTestScreenMode(true);moduleView.className='module-view dh-test-live-screen';
  const q=testQs[testIndex];
  const answered=testAnswers.filter(v=>v!==null).length;
  const marked=testMarked.filter(Boolean).length;
@@ -513,11 +514,11 @@ function drawTest(){
  moduleView.querySelectorAll('[data-test-pick]').forEach(b=>b.onclick=()=>{testAnswers[testIndex]=Number(b.dataset.testPick);drawTest()});
  moduleView.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{testIndex=Number(b.dataset.q);drawTest()});
  document.getElementById('testPrev').onclick=()=>{if(testIndex>0){testIndex--;drawTest()}};
- document.getElementById('testNext').onclick=()=>{if(testIndex<testQs.length-1){testIndex++;drawTest()}else showSubmitReview()};
- document.getElementById('skipQuestion').onclick=()=>{if(testIndex<testQs.length-1){testIndex++;drawTest()}else showSubmitReview()};
+ document.getElementById('testNext').onclick=()=>{if(testIndex<testQs.length-1){testIndex++;drawTest()}else submitTest(false)};
+ document.getElementById('skipQuestion').onclick=()=>{if(testIndex<testQs.length-1){testIndex++;drawTest()}else submitTest(false)};
  document.getElementById('markQuestion').onclick=()=>{testMarked[testIndex]=!testMarked[testIndex];drawTest()};
  document.getElementById('clearAnswer').onclick=()=>{testAnswers[testIndex]=null;drawTest()};
- document.getElementById('submitTest').onclick=showSubmitReview
+ document.getElementById('submitTest').onclick=()=>submitTest(false)
 }
 function showSubmitReview(){
  const answered=testAnswers.filter(v=>v!==null).length,marked=testMarked.filter(Boolean).length,unanswered=testQs.length-answered;
@@ -554,22 +555,22 @@ function submitTest(auto=false){
   const rationale=String(q.why||'Rationale is not available for this question.').trim();
   return '<article class="review-row '+(status==='Correct'?'review-correct':status==='Incorrect'?'review-wrong':'review-skipped')+'"><div class="review-row-top"><b>Q'+(i+1)+'. '+status+'</b>'+(testMarked[i]?'<span class="review-flag">★ Marked</span>':'')+'</div><p>'+q.q+'</p><div class="dh-review-options" aria-label="Answer options">'+options+'</div><p class="review-your-answer">Your answer: <strong>'+(testAnswers[i]===null?'Not attempted':String.fromCharCode(65+testAnswers[i])+'. '+escapeHistoryText(q.a[testAnswers[i]]))+'</strong></p><p class="review-correct-answer">Correct answer: <strong>'+String.fromCharCode(65+q.correct)+'. '+escapeHistoryText(q.a[q.correct])+'</strong></p><section class="dh-rationale-box" style="margin-top:12px;border:1px solid #dce7ef;border-radius:10px;background:#f7fafc;padding:13px"><b style="display:block;margin-bottom:8px;color:#174b72">RATIONALE / EXPLANATION</b><div style="max-height:280px;overflow-y:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding-right:5px;color:#344b59">'+escapeHistoryText(rationale)+'</div></section></article>'
  });
+ const resultBody='<section class="dh-test-submitted"><button id="openTestAnalysis" class="primary-button">Analysis →</button></section>';
+ moduleView.className='module-view dh-test-result-screen';
+ moduleView.innerHTML=resultBody;
+ setTestScreenMode(true);
+ document.getElementById('openTestAnalysis').onclick=()=>showTestAnalysis(rows);
+ window.scrollTo(0,0);
+}
+function showTestAnalysis(rows){
  let reviewIndex=0;
- const subjectRows=Object.entries(subjectStats).map(([name,x])=>'<div class="analysis-subject-row"><div><b>'+escapeHistoryText(name)+'</b><small>'+x.correct+' right · '+x.wrong+' wrong · '+x.skipped+' skipped</small></div><div class="analysis-subject-score"><b>'+x.accuracy+'%</b><span><i style="width:'+x.accuracy+'%"></i></span></div></div>').join('');
- const resultBody='<section class="result-summary-card"><div class="result-heading-line"><span class="exam-live-pill">TEST COMPLETED</span><small>'+new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+'</small></div><div class="result-score"><small>YOUR FINAL SCORE</small><b>'+score.toFixed(2)+' <span>/ '+testQs.length+'</span></b><em>'+accuracy+'% accuracy · '+(score>=0?'Positive score':'Negative score')+'</em></div><div class="result-stats"><div class="result-correct"><b>'+correct+'</b><small>Correct</small></div><div class="result-wrong"><b>'+wrong+'</b><small>Incorrect</small></div><div class="result-skipped"><b>'+skipped+'</b><small>Skipped</small></div></div><div class="result-extra"><span>Attempted <b>'+attempted+'/'+testQs.length+'</b></span><span>Negative marks <b>−'+(wrong/3).toFixed(2)+'</b></span><span>Marked for review <b>'+testMarked.filter(Boolean).length+'</b></span></div></section><section class="analysis-card"><h2>Performance analysis</h2><p>Subject-wise accuracy aur answer distribution.</p>'+subjectRows+'</section><section class="practice-question answer-review-section"><div class="answer-review-heading"><h2>Detailed answer review</h2><span>'+testQs.length+' questions</span></div><div class="review-filter-note">Har question ko ek-ek karke review karein. Previous / Next se slide karein.</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0"><b id="reviewSlideCount">Question 1 / '+testQs.length+'</b><span style="font-size:12px;color:var(--muted)">Answer & rationale review</span></div><div id="reviewSlide">'+rows[0]+'</div><div class="practice-actions" style="display:flex;gap:10px;justify-content:space-between;margin:14px 0"><button id="reviewPrev" class="outline-button" disabled>← Previous</button><button id="reviewNext" class="primary-button" '+(testQs.length===1?'disabled':'')+'>Next Question →</button></div><button id="retake" class="primary-button">Retake test →</button> <button id="resultBack" class="outline-button">Back to test series</button></section>';
- shell('TEST COMPLETED',auto?'Time is up!':'Test result',auto?'The time limit has ended. Your test was submitted automatically.':'Your detailed test analysis is ready.',resultBody);
- const reviewSlide=document.getElementById('reviewSlide'),reviewPrev=document.getElementById('reviewPrev'),reviewNext=document.getElementById('reviewNext'),reviewCount=document.getElementById('reviewSlideCount');
- function showReviewSlide(next){
-  reviewIndex=Math.max(0,Math.min(testQs.length-1,next));
-  reviewSlide.innerHTML=rows[reviewIndex];
-  reviewCount.textContent='Question '+(reviewIndex+1)+' / '+testQs.length;
-  reviewPrev.disabled=reviewIndex===0;
-  reviewNext.disabled=reviewIndex===testQs.length-1;
-  reviewNext.textContent=reviewIndex===testQs.length-1?'Last Question':'Next Question →';
- }
- reviewPrev.onclick=()=>showReviewSlide(reviewIndex-1);
- reviewNext.onclick=()=>showReviewSlide(reviewIndex+1);
- document.getElementById('retake').onclick=()=>{if(pendingCustomTest)showCustomTestInstructions(pendingCustomTest);else tests()};document.getElementById('resultBack').onclick=()=>go('norcet12-full-mock')
+ moduleView.className='module-view dh-test-analysis-screen';
+ const renderSlide=()=>{
+  moduleView.innerHTML='<section class="dh-analysis-slide"><div class="dh-analysis-count">QUESTION '+(reviewIndex+1)+' / '+testQs.length+'</div>'+rows[reviewIndex]+'<div class="dh-analysis-navigation"><button id="analysisPrev" class="outline-button" '+(reviewIndex===0?'disabled':'')+'>← Previous</button><button id="analysisNext" class="primary-button">'+(reviewIndex===testQs.length-1?'Finish Review':'Next Question →')+'</button></div></section>';
+  document.getElementById('analysisPrev').onclick=()=>{if(reviewIndex>0){reviewIndex--;renderSlide();window.scrollTo(0,0)}};
+  document.getElementById('analysisNext').onclick=()=>{if(reviewIndex<testQs.length-1){reviewIndex++;renderSlide();window.scrollTo(0,0)}else{moduleView.innerHTML='<section class="dh-analysis-finished"><button id="backToTestList" class="outline-button">Finish Review</button></section>';document.getElementById('backToTestList').onclick=()=>{setTestScreenMode(false);go('norcet12-full-mock')}}};
+ };
+ setTestScreenMode(true);renderSlide();window.scrollTo(0,0);
 }
 async function courses(){
  const catalog=[
@@ -1432,7 +1433,7 @@ async function dailyLiveTestPage(){
   button?.addEventListener('click',()=>{if(Date.now()>=start)startCustomTest(live.id)});
  }catch(err){if(el)el.innerHTML='<div class="module-notice">Daily Live Test load failed: '+escapeHistoryText(err.message)+'</div>'}
 }
-function render(key){if(key.startsWith('norcet12-subject-folder-')){setActive('norcet12');moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);norcet12SubjectFolderPage(decodeURIComponent(key.slice('norcet12-subject-folder-'.length)));return}if(key==='norcet12-subject'){key='norcet12';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);norcet12CategoryPage('subject');return}if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='daily-live-test')dailyLiveTestPage();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='makeown')ownTestBuilderPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='norcet12')norcet12Page();else if(key.startsWith('norcet12-'))norcet12CategoryPage(key.slice(9));else if(key==='pyqtests')testCategoryListPage('pyq');else if(key==='minitests')testCategoryListPage('mini');else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
+function render(key){if(!String(key).startsWith('exam-live-'))setTestScreenMode(false);if(key.startsWith('norcet12-subject-folder-')){setActive('norcet12');moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);norcet12SubjectFolderPage(decodeURIComponent(key.slice('norcet12-subject-folder-'.length)));return}if(key==='norcet12-subject'){key='norcet12';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);norcet12CategoryPage('subject');return}if(!pageNames[key])key='home';setActive(key);moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);if(key==='home')home();else if(key==='daily-live-test')dailyLiveTestPage();else if(key==='qbank')practice();else if(key==='pyq')pyqExamsPage();else if(key==='practicehub')practiceHubPage();else if(key==='livehub')liveHubPage();else if(key==='createhub')createHubPage();else if(key==='makeown')ownTestBuilderPage();else if(key==='mypractice')myPracticePage();else if(key==='dailyround'||key==='dailyquiz'||key==='custommock')testTypePage(key);else if(key==='assessment')assessmentPage();else if(key==='tests')tests();else if(key==='norcet12')norcet12Page();else if(key.startsWith('norcet12-'))norcet12CategoryPage(key.slice(9));else if(key==='pyqtests')testCategoryListPage('pyq');else if(key==='minitests')testCategoryListPage('mini');else if(key==='courses')courses();else if(key==='classes')classesPage();else if(key==='notes')notes();else if(key==='admin')admin();else if(key==='help')helpPage();else if(key==='about')aboutPage();else if(key==='settings')settingsPage();else if(key==='profile')profilePage();else if(key==='notifications')notificationsPage();else generic(key)}
 function navigateFromHash(){render((location.hash||'#home').slice(1))}
 document.addEventListener('submit',e=>{if(e.target?.id==='ownTestForm'){e.preventDefault();createOwnTest(e)}});
 document.addEventListener('change',e=>{if(e.target?.id==='ownQuestionCount')updateOwnTestTime();if(e.target?.name==='ownTags'||e.target?.id==='ownSubject'||e.target?.id==='ownQbCategory')updateOwnQuestionAvailability()});
