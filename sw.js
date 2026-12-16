@@ -1,5 +1,5 @@
-const CACHE='dhatripath-shell-v234';
-const ASSETS=['./','./index.html','./styles.css?v=70','./app-live-20261216-v13.js?v=1','./auth.js?v=106','./manifest.webmanifest','./icon.svg','./banner-courses.svg','./banner-tests.svg','./banner-qbank.svg','./banner-notes.svg'];
+const CACHE='dhatripath-shell-v235';
+const ASSETS=['./','./index.html','./styles.css?v=70','./app-live-20261216-v13.js?v=2','./auth.js?v=106','./manifest.webmanifest','./icon.svg','./banner-courses.svg','./banner-tests.svg','./banner-qbank.svg','./banner-notes.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{
