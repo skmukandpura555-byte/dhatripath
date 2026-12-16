@@ -706,14 +706,25 @@ async function admin(){
   const outer=typeof file==='string'?file:await file.text();
   // NNLONE exports call openSeal with a gzip/base64 string array and an XOR key.
   // Match the invocation (not the function declaration), allowing either quote style and hex/decimal keys.
-  const seal=outer.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(0x[0-9a-f]+|\d+)\s*\)/i);
-  if(!seal)return parsePastedMcqText(outer);
+  const seal=outer.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*([^)]*?)\s*\)/i);
+  if(!seal){
+   if(/openSeal\s*\(/i.test(outer))throw new Error('NNL encrypted call mila, lekin key format read nahi hua. Complete HTML file upload karke try karein.');
+   return parsePastedMcqText(outer);
+  }
   const chunks=[...seal[1].matchAll(/(["'])([\s\S]*?)\1/g)].map(x=>x[2]);
   if(!chunks.length)throw new Error('NNL encrypted data nahi mila. Complete HTML code dobara paste karein.');
   const encodedBytes=chunks.join('');
   let bin;
   try{bin=atob(encodedBytes)}catch(e){throw new Error('NNL encrypted data incomplete/corrupt hai. Pura HTML code paste karein.')}
-  const bytes=new Uint8Array(bin.length),key=Number(seal[2]);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
+  let keyExpr=seal[2].trim(),key;
+  if(/^-?\d+$/.test(keyExpr)||/^0x[0-9a-f]+$/i.test(keyExpr))key=Number(keyExpr);
+  else if(/^["']-?\d+["']$/.test(keyExpr))key=Number(keyExpr.slice(1,-1));
+  else if(/^[a-z_$][\w$]*$/i.test(keyExpr)){
+   const keyDef=outer.match(new RegExp('\\b(?:var|let|const)\\s+'+keyExpr+'\\s*=\\s*(-?\\d+|0x[0-9a-f]+)','i'));
+   if(keyDef)key=Number(keyDef[1]);
+  }
+  if(!Number.isFinite(key))throw new Error('NNL encryption key format samajh nahi aaya. HTML file ko .html file ke roop mein upload karke try karein.');
+  const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
   if(!('DecompressionStream'in window))throw new Error('Chrome update karein; gzip decoder support nahi hai.');
   let inner;
   try{inner=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
