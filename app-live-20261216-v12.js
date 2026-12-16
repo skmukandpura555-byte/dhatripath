@@ -585,7 +585,7 @@ async function courseDetails(id,catalog,inline=false){
  const labels={norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum'};
  if(inline){const target=document.getElementById('dashboardN12Panel');if(!target)return;target.hidden=false;target.innerHTML='<div class="n12-inline-heading"><div><span class="module-kicker">NORCET 12 TEST SERIES</span><h2>'+escapeHistoryText(course.name)+'</h2><p>'+escapeHistoryText(course.desc)+'</p></div><button type="button" class="outline-button" id="courseBack">✕ Close</button></div><div id="courseLiveContent" class="course-feature-list"><div class="module-notice">Course content load ho raha ...</div></div>';target.scrollIntoView({behavior:'smooth',block:'start'});}else{moduleView.innerHTML='<div id="courseLiveContent" class="course-feature-list"><div class="module-notice">Course content load ho raha ...</div></div>';}
 
- document.getElementById('courseBack').onclick=()=>{if(inline){const target=document.getElementById('dashboardN12Panel');if(target){target.hidden=true;target.innerHTML='';}}else courses();};
+ const courseBack=document.getElementById('courseBack');if(courseBack)courseBack.onclick=()=>{if(inline){const target=document.getElementById('dashboardN12Panel');if(target){target.hidden=true;target.innerHTML='';}}else courses();};
  try{
   const api=window.DHATRI_AUTH;
   await api?.ready?.();
