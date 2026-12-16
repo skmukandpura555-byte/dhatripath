@@ -568,13 +568,22 @@ function submitTest(auto=false){
  document.getElementById('openTestAnalysis').onclick=()=>showTestAnalysis(rows);
  window.scrollTo(0,0);
 }
+function showTestResultDashboard(rows){
+ moduleView.hidden=false;
+ moduleView.className='module-view dh-test-result-screen';
+ moduleView.innerHTML=testResultBody;
+ setTestScreenMode(true);
+ const open=document.getElementById('openTestAnalysis');
+ if(open)open.onclick=()=>showTestAnalysis(rows);
+ window.scrollTo(0,0);
+}
 function showTestAnalysis(rows){
  let reviewIndex=0;
  moduleView.className='module-view dh-test-analysis-screen';
  const renderSlide=()=>{
   moduleView.innerHTML='<section class="dh-analysis-slide"><div class="dh-analysis-count">QUESTION '+(reviewIndex+1)+' / '+testQs.length+'</div>'+rows[reviewIndex]+'<div class="dh-analysis-navigation"><button id="analysisPrev" class="outline-button" '+(reviewIndex===0?'disabled':'')+'>← Previous</button><button id="analysisNext" class="primary-button">'+(reviewIndex===testQs.length-1?'Finish Review':'Next Question →')+'</button></div></section>';
   document.getElementById('analysisPrev').onclick=()=>{if(reviewIndex>0){reviewIndex--;renderSlide();window.scrollTo(0,0)}};
-  document.getElementById('analysisNext').onclick=()=>{if(reviewIndex<testQs.length-1){reviewIndex++;renderSlide();window.scrollTo(0,0)}else{moduleView.className='module-view dh-test-result-screen';moduleView.innerHTML=testResultBody;setTestScreenMode(true);document.getElementById('openTestAnalysis').onclick=()=>showTestAnalysis(rows);window.scrollTo(0,0)}};
+  document.getElementById('analysisNext').onclick=()=>{if(reviewIndex<testQs.length-1){reviewIndex++;renderSlide();window.scrollTo(0,0)}else{showTestResultDashboard(rows)}};
  };
  setTestScreenMode(true);renderSlide();window.scrollTo(0,0);
 }
