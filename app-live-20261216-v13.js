@@ -226,7 +226,7 @@ function startOwnTest(id){
  let pool=ownQuestionPool(config.subject,config.tags,config.category||'All categories');if(pool.length<config.count){alert('The Question Bank does not have enough questions for this test yet.');return}
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  testQs=pool.slice(0,config.count);testTitle=config.name+' · '+config.id;testCourseId='';
- testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);testIndex=0;testSeconds=dhatriDurationSeconds(testQs.length);testStarted=true;testSubmitted=false;
+ testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);testIndex=0;testSeconds=dhatriDurationSeconds(testQs.length);testInitialSeconds=testSeconds;testStarted=true;testSubmitted=false;
  if(testClock)clearInterval(testClock);drawTest();
  testClock=setInterval(()=>{if(testSubmitted){clearInterval(testClock);testClock=null;return}testSeconds=Math.max(0,testSeconds-1);const el=document.getElementById('testTimer');if(el)el.textContent=formatTime(testSeconds);if(testSeconds<=0){clearInterval(testClock);testClock=null;submitTest(true)}},1000);
  window.scrollTo(0,0);
@@ -448,7 +448,7 @@ function beginCustomTest(){
  const r=pendingCustomTest;if(!r)return;
  testQs=r.questions;testTitle=r.title;testCourseId=r.course_id||'';
  testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);
- testIndex=0;testSeconds=dhatriDurationSeconds(testQs.length);
+ testIndex=0;testSeconds=dhatriDurationSeconds(testQs.length);testInitialSeconds=testSeconds;
  testStarted=true;testSubmitted=false;
  if(testClock)clearInterval(testClock);
  setTestScreenMode(true);history.pushState({dhatripathTest:true},'','#exam-live-'+encodeURIComponent(r.id));
@@ -484,7 +484,7 @@ function startTest(count=20,subject='All subjects'){
  testQs=pool.slice(0,selectedCount);
  testTitle=subject==='All subjects'?selectedCount+'-Question Nursing Mock Test':subject+' · '+selectedCount+'-Question Mock Test';
  testAnswers=Array(testQs.length).fill(null);testMarked=Array(testQs.length).fill(false);
- testIndex=0;testSeconds=dhatriDurationSeconds(selectedCount);testStarted=true;testSubmitted=false;
+ testIndex=0;testSeconds=dhatriDurationSeconds(selectedCount);testInitialSeconds=testSeconds;testStarted=true;testSubmitted=false;
  setTestScreenMode(true);drawTest();
  testClock=setInterval(()=>{
   if(testSubmitted){clearInterval(testClock);testClock=null;return}
@@ -552,7 +552,9 @@ function submitTest(auto=false){
   const rationale=String(q.why||'Rationale is not available for this question.').trim();
   return '<article class="review-row '+(status==='Correct'?'review-correct':status==='Incorrect'?'review-wrong':'review-skipped')+'"><div class="review-row-top"><b>Q'+(i+1)+'. '+status+'</b>'+(testMarked[i]?'<span class="review-flag">★ Marked</span>':'')+'</div><p>'+q.q+'</p><div class="dh-review-options" aria-label="Answer options">'+options+'</div><p class="review-your-answer">Your answer: <strong>'+(testAnswers[i]===null?'Not attempted':String.fromCharCode(65+testAnswers[i])+'. '+escapeHistoryText(q.a[testAnswers[i]]))+'</strong></p><p class="review-correct-answer">Correct answer: <strong>'+String.fromCharCode(65+q.correct)+'. '+escapeHistoryText(q.a[q.correct])+'</strong></p><section class="dh-rationale-box" style="margin-top:12px;border:1px solid #dce7ef;border-radius:10px;background:#f7fafc;padding:13px"><b style="display:block;margin-bottom:8px;color:#174b72">RATIONALE / EXPLANATION</b><div style="max-height:280px;overflow-y:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding-right:5px;color:#344b59">'+escapeHistoryText(rationale)+'</div></section></article>'
  });
- const resultBody='<section class="dh-test-submitted"><button id="openTestAnalysis" class="primary-button">Analysis →</button></section>';
+ const elapsed=Math.max(0,testInitialSeconds-testSeconds),timeLabel=Math.floor(elapsed/60)+' min '+(elapsed%60)+' sec',avgTime=testQs.length?Math.round(elapsed/testQs.length):0;
+ const subjectCards=Object.entries(subjectStats).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,x])=>'<article class="dh-result-subject"><div class="dh-result-subject-head"><b>'+escapeHistoryText(name)+'</b><strong>'+x.accuracy+'%</strong></div><div class="dh-result-subject-total">'+x.total+' Total MCQ</div><div class="dh-result-subject-counts"><span class="is-correct">'+x.correct+' Correct</span><span class="is-wrong">'+x.wrong+' Wrong</span><span class="is-skip">'+x.skipped+' Skipped</span></div><div class="dh-result-bar"><i style="width:'+x.accuracy+'%"></i></div></article>').join('');
+ const resultBody='<section class="dh-result-dashboard"><header class="dh-result-heading"><div><span class="dh-result-eyebrow">TEST COMPLETED</span><h1>Test Result</h1><p>'+escapeHistoryText(testTitle)+'</p></div><span class="dh-result-done">✓ Completed</span></header><section class="dh-result-score"><small>YOUR FINAL SCORE</small><strong>'+Number(score.toFixed(2))+' / '+testQs.length+'</strong><span>'+accuracy+'% Accuracy</span></section><div class="dh-result-stats"><div><b class="is-correct">'+correct+'</b><span>Correct</span></div><div><b class="is-wrong">'+wrong+'</b><span>Wrong</span></div><div><b>'+skipped+'</b><span>Skipped</span></div></div><section class="dh-result-time"><div><small>TIME TAKEN</small><b>'+timeLabel+'</b></div><div><small>AVERAGE / QUESTION</small><b>'+avgTime+' sec</b></div><div><small>TOTAL QUESTIONS</small><b>'+testQs.length+'</b></div></section><section class="dh-result-subjects"><div class="dh-result-section-title"><h2>Subject-wise Performance</h2><span>'+Object.keys(subjectStats).length+' Subjects</span></div>'+subjectCards+'</section><button id="openTestAnalysis" class="primary-button dh-result-review-button">Detailed Question Analysis →</button></section>';
  moduleView.className='module-view dh-test-result-screen';
  moduleView.innerHTML=resultBody;
  setTestScreenMode(true);
