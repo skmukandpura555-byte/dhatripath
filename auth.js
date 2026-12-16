@@ -403,6 +403,11 @@
  async function setCourseCouponActive(code,active){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');const {error}=await client.from('course_coupons').update({is_active:!!active}).eq('code',code);if(error)throw error;return true;}
  async function setCourseRefundStatus(orderId,status,note){if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');if(!['approved','rejected','processed'].includes(status))throw new Error('Invalid refund status.');const {error}=await client.from('course_orders').update({refund_status:status,refund_note:String(note||'').slice(0,500),refunded_at:status==='processed'?new Date().toISOString():null}).eq('id',orderId);if(error)throw error;return true;}
 
+ async function listAdminStudents(){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {data,error}=await client.rpc('dhatripath_admin_student_directory');
+  if(error)throw error;return data||[];
+ }
  async function getStudentLearningState(){
   if(!client||!currentUser)throw new Error('Sign in required.');
   const {data,error}=await client.from('student_learning_state').select('state,updated_at').eq('user_id',currentUser.id).maybeSingle();
@@ -415,6 +420,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState};
+ window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
