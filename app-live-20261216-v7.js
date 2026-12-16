@@ -1179,7 +1179,7 @@ async function admin(){
   try{
    for(let i=0;i<batches.length;i++){
     const title=batches.length>1?baseTitle+' '+String(i+1).padStart(2,'0'):baseTitle;
-    await window.DHATRI_AUTH.saveAdminTest({course_id:document.getElementById('pdfTestCourse').value,title,subject:normalizeNursingSubject(document.getElementById('pdfTestSubject').value),duration_minutes:+document.getElementById('pdfTestDuration').value,questions:batches[i].map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation||''})),is_published:document.getElementById('pdfTestPublished').checked});
+    await window.DHATRI_AUTH.saveAdminTest({course_id:document.getElementById('pdfTestCourse').value,title,subject:normalizeNursingSubject(document.getElementById('pdfTestSubject').value),duration_minutes:dhatriDurationMinutes(batches[i].length),questions:batches[i].map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation||''})),is_published:document.getElementById('pdfTestPublished').checked});
     made++;status.textContent=made+'/'+batches.length+' test save ho gaye...';
    }
    const total=selected.length;pdfForm.reset();pdfQuestions.length=0;document.getElementById('pdfQuestionReview').innerHTML='<p class="pdf-help">Abhi questions load nahi hue hain.</p>';document.getElementById('pdfFileInfo').textContent='Abhi koi PDF select nahi hai.';document.getElementById('pdfExtractCount').textContent='0 MCQs found';document.getElementById('pdfExtractStats').innerHTML='<span>📘 PDF se questions extract karein</span>';document.getElementById('pdfImportStatus').textContent='';document.getElementById('pdfTestSize').disabled=true;document.getElementById('pdfTestDuration').value=20;
