@@ -630,7 +630,11 @@ async function courseDetails(id,catalog,inline=false){
    }
   }
 
-  const [resources,tests]=await Promise.all([api.listResources(false),api.listAdminTests(false)]);
+  const [resources,tests,products]=await Promise.all([api.listResources(false),api.listAdminTests(false),api.listCourseProducts(false)]);
+  const product=products.find(p=>p.course_id===id);
+  const activeOffer=!!(product?.offer_price&&(!product.offer_starts_at||new Date(product.offer_starts_at)<=new Date())&&(!product.offer_ends_at||new Date(product.offer_ends_at)>new Date()));
+  const payable=product?Number(activeOffer?product.offer_price:product.price):null;
+  const discountPercent=product&&Number(product.price)>0&&activeOffer?Math.max(0,Math.round((1-payable/Number(product.price))*100)):0;
   const pdfs=resources.filter(r=>r.course_id===id);
   const courseTests=tests.filter(t=>t.course_id===id);
   const categoryRows=id==='norcet12'?[
@@ -662,7 +666,7 @@ async function courseDetails(id,catalog,inline=false){
   })():'<h3>What you will get</h3><p class="n12-intro">'+escapeHistoryText(course.desc)+'</p><ul class="n12-description-list">'+descriptionItems+'</ul>';
   const target=document.getElementById('courseLiveContent');
   if(target){
-   target.innerHTML='<section class="n12-detail-card"><div class="n12-tabs" role="tablist"><button type="button" class="n12-tab active" data-n12-tab="description">Description</button><button type="button" class="n12-tab" data-n12-tab="content">Content</button></div><div class="n12-tab-panel'+(id==='norcet12'?' n12-description-scroll':'')+'" data-n12-panel="description">'+activeDescriptionHtml+'</div><div class="n12-tab-panel" data-n12-panel="content" hidden>'+categoryHtml+'<h3>Study Material</h3><div class="simple-published-list">'+pdfHtml+'</div></div></section>';
+   target.innerHTML='<section class="n12-detail-card"><div class="n12-tabs" role="tablist"><button type="button" class="n12-tab active" data-n12-tab="description">Description</button><button type="button" class="n12-tab" data-n12-tab="content">Content</button></div><div class="n12-tab-panel'+(id==='norcet12'?' n12-description-scroll':'')+'" data-n12-panel="description">'+activeDescriptionHtml+'</div><div class="n12-tab-panel" data-n12-panel="content" hidden>'+categoryHtml+'<h3>Study Material</h3><div class="simple-published-list">'+pdfHtml+'</div></div></section>'+(id==='norcet12'&&adminUser?'<section class="n12-buy-panel n12-buy-fixed" style="background:#253044!important;border-color:#173b70!important;color:#fff"><div class="n12-buy-copy"><small style="color:#dce7f5!important">COURSE PRICE</small><h3 style="color:#fff!important">NORCET 12</h3></div><div class="n12-buy-action">'+(product?'<strong style="color:#fff!important">₹'+payable.toFixed(0)+'</strong>'+(activeOffer?'<small style="color:#dce7f5!important"><s>₹'+Number(product.price).toFixed(0)+'</s> · '+discountPercent+'% OFF</small>':''):'<strong style="color:#fff!important">Price not available</strong>')+'<button type="button" class="primary-button" disabled style="background:#fff!important;color:#173b70!important;border-color:#fff!important">ADMIN PREVIEW</button></div></section>':'');
    target.querySelectorAll('[data-n12-tab]').forEach(btn=>btn.addEventListener('click',()=>{target.querySelectorAll('[data-n12-tab]').forEach(x=>x.classList.toggle('active',x===btn));target.querySelectorAll('[data-n12-panel]').forEach(panel=>panel.hidden=panel.dataset.n12Panel!==btn.dataset.n12Tab)}));
   }
  }catch(err){const target=document.getElementById('courseLiveContent');if(target)target.innerHTML='<div class="module-notice">Unable to load course content: '+escapeHistoryText(err.message)+'</div>'}
