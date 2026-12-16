@@ -378,9 +378,9 @@
   const {error}=await client.from('course_products').upsert(payload,{onConflict:'course_id'});if(error)throw error;return true;
  }
  async function createCourseOrder(record){
-  if(!client||!currentUser)throw new Error('Course purchase ke liye pehle sign in .');
+  if(!client||!currentUser)throw new Error('Sign in first to purchase a course.');
   const payload={user_id:currentUser.id,course_id:record.course_id,payer_name:String(record.payer_name||'').trim(),utr:String(record.utr||'').trim().toUpperCase(),coupon_code:String(record.coupon_code||'').trim().toUpperCase()||null,referral_code:String(record.referral_code||'').trim().toUpperCase()||null};
-  if(!payload.payer_name||!payload.utr)throw new Error('Payer name aur UTR/transaction ID zaroori hai.');
+  if(!payload.payer_name||!payload.utr)throw new Error('Payer name and UTR/transaction ID are required.');
   const {data,error}=await client.from('course_orders').insert(payload).select('id,status,amount,created_at').single();if(error)throw error;return data;
  }
  async function listCourseOrders(adminMode=false){
@@ -407,20 +407,20 @@
   return results.some(x=>!!(x.data&&x.data.length));
  }
  async function claimNorcet12LaunchFree(){
-  if(!client||!currentUser)throw new Error('Free offer ke liye pehle sign in .');
+  if(!client||!currentUser)throw new Error('Sign in first to claim the free offer.');
   const {data,error}=await client.rpc('dhatripath_claim_norcet12_launch_free');
   if(error)throw error;
   return data?.[0]||null;
  }
  async function getMyReferralCode(){if(!client||!currentUser)throw new Error('Sign in required.');const {data,error}=await client.rpc('dhatripath_my_referral_code');if(error)throw error;return data;}
- async function enrollDemo(courseId){if(!client||!currentUser)throw new Error('Free demo ke liye sign in .');const {data,error}=await client.rpc('dhatripath_enroll_demo',{p_course_id:courseId});if(error)throw error;return data;}
+ async function enrollDemo(courseId){if(!client||!currentUser)throw new Error('Sign in to access the free demo.');const {data,error}=await client.rpc('dhatripath_enroll_demo',{p_course_id:courseId});if(error)throw error;return data;}
  async function getCourseNotifications(){if(!client||!currentUser)return [];await client.rpc('dhatripath_generate_expiry_reminders');const {data,error}=await client.from('course_notifications').select('id,type,title,message,created_at,read_at,related_order_id').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(30);if(error)throw error;return data||[];}
  async function markCourseNotificationRead(id){if(!client||!currentUser)throw new Error('Sign in required.');const {error}=await client.from('course_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser.id);if(error)throw error;return true;}
  async function requestCourseRefund(orderId,note){if(!client||!currentUser)throw new Error('Sign in required.');const {error}=await client.rpc('dhatripath_request_refund',{p_order_id:orderId,p_note:String(note||'')});if(error)throw error;return true;}
  async function quoteCoursePurchase(courseId,couponCode,referralCode){if(!client||!currentUser)throw new Error('Sign in required.');const {data,error}=await client.rpc('dhatripath_quote_course_purchase',{p_course_id:courseId,p_coupon_code:String(couponCode||'').trim().toUpperCase()||null,p_referral_code:String(referralCode||'').trim().toUpperCase()||null});if(error)throw error;return data?.[0]||null;}
  async function saveCourseCoupon(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
-  const code=String(record.code||'').trim().toUpperCase();if(!/^[A-Z0-9_-]{3,30}$/.test(code))throw new Error('Coupon code 3-30 letters/numbers ka hona chahiye.');
+  const code=String(record.code||'').trim().toUpperCase();if(!/^[A-Z0-9_-]{3,30}$/.test(code))throw new Error('Coupon code must contain 3–30 letters or numbers.');
   const payload={code,discount_type:record.discount_type,discount_value:Number(record.discount_value),course_id:record.course_id||null,max_redemptions:record.max_redemptions?Number(record.max_redemptions):null,starts_at:record.starts_at||null,ends_at:record.ends_at||null,is_active:!!record.is_active,created_by:currentUser.id};
   const {error}=await client.from('course_coupons').upsert(payload,{onConflict:'code'});if(error)throw error;return true;
  }
