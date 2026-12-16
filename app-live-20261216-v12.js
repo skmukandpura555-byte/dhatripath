@@ -266,7 +266,7 @@ function pyqExamsPage(){
  const rows=exams.map((x,i)=>'<article class="admin-resource-row"><div><b>'+x[0]+' '+x[1]+'</b><small>'+x[2]+'</small></div><span>PYQ collection</span></article>').join('');
  shell('PREVIOUS YEAR QUESTIONS','PYQ Exam List','Choose your target nursing exam. Verified year-wise papers and questions will be added here.','<a class="outline-button" href="#qbank">← Back to Practice</a><section class="practice-hub-section"><div class="practice-hub-heading"><h2>Choose Your Exam</h2><p>10 nursing exam categories</p></div><div class="pyq-exam-list">'+rows+'</div></section>');
 }
-async function loadPracticeLiveTests(){const el=document.getElementById('practiceLiveTests');if(!el)return;try{const rows=await window.DHATRI_AUTH.listAdminTests(false);if(!document.getElementById('practiceLiveTests'))return;el.innerHTML=rows.length?rows.map(t=>'<article class="admin-resource-row"><div><b>'+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject)+' · '+t.questions.length+' MCQ · '+t.duration_minutes+' min</small></div><a class="primary-button" href="#custom-test-'+t.id+'">Join test →</a></article>').join(''):'<div class="module-notice"><b>No live test is scheduled yet</b><p>Published tests will appear here.</p></div>'}catch(e){el.textContent=e.message}}
+async function loadPracticeLiveTests(){const el=document.getElementById('practiceLiveTests');if(!el)return;try{const rows=(await window.DHATRI_AUTH.listAdminTests(false)).filter(t=>String(t.course_id||'').toLowerCase()!=='norcet12');if(!document.getElementById('practiceLiveTests'))return;el.innerHTML=rows.length?rows.map(t=>'<article class="admin-resource-row"><div><b>'+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject)+' · '+t.questions.length+' MCQ · '+t.duration_minutes+' min</small></div><a class="primary-button" href="#custom-test-'+t.id+'">Join test →</a></article>').join(''):'<div class="module-notice"><b>No live test is scheduled yet</b><p>Published tests will appear here.</p></div>'}catch(e){el.textContent=e.message}}
 
 function renderPractice(){
 const q=practicePool[pIndex];
@@ -316,7 +316,7 @@ async function testCategoryListPage(kind){
  try{
   const all=await window.DHATRI_AUTH.listAdminTests(false);
   if(!document.getElementById(targetId))return;
-  const rows=all.filter(t=>pattern.test(String(t.title||'')+' '+String(t.subject||'')));
+  const rows=all.filter(t=>String(t.course_id||'').toLowerCase()!=='norcet12'&&pattern.test(String(t.title||'')+' '+String(t.subject||'')));
   el.innerHTML='<div class="module-notice"><b>'+rows.length+' '+(isPyq?'PYQ tests':'Mini tests')+' available</b><p>Select a test and press Start Test. Tests do not start automatically.</p></div>'+(rows.length?rows.map((t,i)=>'<article class="admin-resource-row"><div><b>'+String(i+1).padStart(2,'0')+'. '+escapeHistoryText(t.title)+'</b><small>'+escapeHistoryText(t.subject||'General Nursing')+' · '+(t.questions||[]).length+' MCQ · '+Number(t.duration_minutes||0)+' min</small></div><a class="primary-button" href="#custom-test-'+encodeURIComponent(t.id)+'">Start Test →</a></article>').join(''):'<div class="module-notice"><b>No '+(isPyq?'PYQ':'Mini')+' test has been published yet.</b><p>In the Admin Panel, include '+(isPyq?'"PYQ" ya "Previous Year"':'"Mini" ya "Quick Test"')+' in the test title and publish it. The list and count will update here.</p></div>');
  }catch(e){el.textContent='Unable to load the test list: '+e.message}
 }
