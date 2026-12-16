@@ -1450,3 +1450,7 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .daily-live-subheading,
 .dh-reviews-intro,
 .dh-review-disclaimer{display:none!important}
+
+/* Remove remaining descriptive copy directly below course titles and empty-folder notices; keep headings and test lists intact. */
+.course-product-card>p,
+.module-notice>p{display:none!important}
