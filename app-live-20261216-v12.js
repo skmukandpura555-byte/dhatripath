@@ -404,13 +404,12 @@ function norcet12SubjectFolderPage(subject){
 function norcet12Page(){
  if(testClock){clearInterval(testClock);testClock=null}
  testStarted=false;testSubmitted=false;testCourseId='';
- // Open the same NORCET 12 course detail screen used by Courses > Explore course.
- // This keeps Description, locked Content, price and payment flow identical from both entry points.
- courses();
- Promise.resolve().then(()=>{
+ // Wait for the Courses catalogue and live pricing to finish loading before opening NORCET 12.
+ courses().then(()=>{
   const openButton=moduleView.querySelector('[data-course-open="norcet12"]');
-  if(openButton)openButton.click();
- });
+  if(openButton){openButton.click();return}
+  // If NORCET 12 is not published for sale, keep the student on the catalogue with its Coming Soon status.
+ }).catch(error=>console.error('Unable to open NORCET 12 course:',error));
 }
 
 async function loadNorcet12Published(){
