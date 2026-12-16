@@ -1106,7 +1106,7 @@ async function admin(){
   card.hidden=true;card.style.setProperty('display','none','important');
   const meta=sectionMeta[index]||[card.querySelector('h2,h3,b')?.textContent?.trim()||('Admin section '+(index+1)),'Manage this section.','⚙'];
   const item=document.createElement('button');item.type='button';item.className='admin-accordion-trigger';item.dataset.adminOpen=String(index);item.style.cssText='width:100%;text-align:left;margin:7px 0;cursor:pointer';
-  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b><small>'+meta[1]+'</small></span><span class="admin-accordion-arrow" aria-hidden="true">→</span>';
+  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b></span><span class="admin-accordion-arrow" aria-hidden="true">→</span>';
   item.addEventListener('click',()=>{
    controlMenu.style.display='none';
    adminSections.forEach(section=>{const active=section===card;section.hidden=!active;if(active)section.style.removeProperty('display');else section.style.setProperty('display','none','important')});
