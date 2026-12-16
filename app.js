@@ -662,7 +662,78 @@ async function admin(){
  shell('CONTENT MANAGEMENT','Admin panel','PDF notes upload karein aur students ke liye publish/manage karein.',markup);
  moduleView.querySelector('.module-hero')?.remove();
  const testBuilder=document.createElement('section');testBuilder.className='admin-form-card';testBuilder.innerHTML='<span class="module-kicker">TEST BUILDER</span><h2>Create MCQ Test</h2><form id="adminTestForm" class="admin-resource-form"><input id="adminTestId" type="hidden"><label>Course<select id="adminTestCourse" required>'+courseOpts+'</select></label><label>Test title<input id="adminTestTitle" required placeholder="e.g. Nursing Foundation Test"></label><label>Subject<select id="adminTestSubject" required>'+opts+'</select></label><label>Duration (minutes)<input id="adminTestDuration" type="number" min="1" max="600" value="20" required></label><label>Question<input id="newQuestion" required placeholder="Type your question"></label><label>Option A<input id="newOption0" required></label><label>Option B<input id="newOption1" required></label><label>Option C<input id="newOption2" required></label><label>Option D<input id="newOption3" required></label><label>Correct answer<select id="newCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label><label>Explanation<textarea id="newExplanation" rows="2" placeholder="Why is this answer correct?"></textarea></label><button type="button" id="addNewQuestion" class="outline-button">Add question to test</button><div id="newQuestionStatus" class="resource-status">0 questions added</div><div id="newQuestionList"></div><label class="admin-publish-check"><input id="adminTestPublished" type="checkbox" checked> Publish for students</label><label class="admin-publish-check"><input id="adminTestDailyLive" type="checkbox"> Set as Daily Live Test (free on dashboard)</label><div id="adminTestStatus" class="resource-status"></div><button class="primary-button" type="submit">Save test →</button></form><h2>Created tests</h2><div id="adminTestList">Loading...</div>';
+
  moduleView.appendChild(testBuilder);
+
+ const htmlImport=document.createElement('section');htmlImport.id='htmlTestImporter';htmlImport.className='admin-form-card';
+ htmlImport.innerHTML='<span class="module-kicker">DIRECT TEST IMPORT</span><h2>Import Test HTML</h2><p class="muted">NNL Offline Test HTML select karein. Questions, correct answers, explanations aur embedded images extract honge. Pehle preview, phir save/publish.</p><form id="htmlImportForm" class="admin-resource-form"><label>Test HTML file<input id="htmlImportFile" type="file" accept=".html,.htm,text/html" required></label><label>Course<select id="htmlImportCourse" required>'+courseOpts+'</select></label><label>Test title<input id="htmlImportTitle" required maxlength="180"></label><label>Subject<select id="htmlImportSubject" required>'+opts+'</select></label><label>Duration (minutes)<input id="htmlImportDuration" type="number" min="1" max="600" value="18" required></label><div id="htmlImportPreview" class="resource-status">HTML file select karne par preview yahan dikhega.</div><button type="button" class="outline-button" id="htmlImportPreviewBtn">Read & Preview Test</button><label class="admin-publish-check"><input id="htmlImportPublish" type="checkbox"> Save and publish immediately</label><div id="htmlImportStatus" class="resource-status" role="status"></div><button type="submit" class="primary-button" id="htmlImportSave" disabled>Save imported test →</button></form>';
+ moduleView.appendChild(htmlImport);
+ let importedHtmlQuestions=[];
+ let importedHtmlFile=null;
+ function decodeUtf8Base64(value){const bin=atob(value),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
+ async function unpackNnlHtml(file){
+  const outer=await file.text();const seal=outer.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(\d+)\s*\)/);
+  if(!seal)throw new Error('Yeh supported NNL Offline Test HTML format nahi hai.');
+  const chunks=[...seal[1].matchAll(/"([^"]*)"/g)].map(x=>x[1]);if(!chunks.length)throw new Error('Encrypted test data nahi mila.');
+  const bin=atob(chunks.join('')),bytes=new Uint8Array(bin.length),key=Number(seal[2]);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
+  if(!('DecompressionStream'in window))throw new Error('Chrome ka latest version use karein; gzip decoder support nahi hai.');
+  const inner=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const encoded=inner.match(/let\s+rawEncoded\s*=\s*"([^"]+)"/);if(!encoded)throw new Error('Embedded question data nahi mila.');
+  let payload=decodeURIComponent(encoded[1]);if(payload.startsWith('__ENCRYPTED__:'))payload=payload.slice('__ENCRYPTED__:'.length);
+  const data=JSON.parse(decodeUtf8Base64(payload));if(!Array.isArray(data.questions)||!data.questions.length)throw new Error('Is file mein MCQs nahi mile.');
+  return data;
+ }
+ function htmlPreviewText(value){const box=document.createElement('div');box.innerHTML=String(value||'');return (box.textContent||box.innerText||'').replace(/\s+/g,' ').trim()}
+ function drawHtmlImportPreview(data){
+  const preview=document.getElementById('htmlImportPreview');
+  preview.innerHTML='<b>'+data.questions.length+' MCQs detected</b><p>'+escapeHistoryText(data.title||'Imported test')+' · '+Number(data.durationMinutes||18)+' minutes</p>'+data.questions.slice(0,4).map((q,i)=>'<div style="padding:8px 0;border-top:1px solid #e7eaf2"><b>Q'+(i+1)+'.</b> '+escapeHistoryText(htmlPreviewText(q.questionText||q.question||q.title).slice(0,220))+'</div>').join('')+(data.questions.length>4?'<small>+ '+(data.questions.length-4)+' more questions</small>':'')+'<p>Correct answers: '+importedHtmlQuestions.filter(q=>q.correct>=0).length+' · Explanations: '+importedHtmlQuestions.filter(q=>q.explanation).length+'</p>';
+ }
+ async function moveInlineTestImages(html){
+  let output=String(html||'');const matches=[...output.matchAll(/data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)/g)];
+  const unique=[...new Map(matches.map(m=>[m[0],m])).values()];
+  for(let i=0;i<unique.length;i++){
+   const m=unique[i],mime='image/'+m[1],bin=atob(m[2]),bytes=new Uint8Array(bin.length);
+   for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+   const ext=m[1]==='jpeg'?'jpg':m[1],file=new File([bytes],'imported-test-image-'+(i+1)+'.'+ext,{type:mime});
+   const url=await window.DHATRI_AUTH.uploadTestMedia(file);output=output.split(m[0]).join(url);
+  }
+  return output;
+ }
+ document.getElementById('htmlImportPreviewBtn').onclick=async()=>{
+  const file=document.getElementById('htmlImportFile').files[0],status=document.getElementById('htmlImportStatus'),btn=document.getElementById('htmlImportPreviewBtn');
+  if(!file){status.textContent='Pehle HTML file select karein.';return}
+  btn.disabled=true;status.textContent='File read ho rahi hai...';
+  try{
+   const data=await unpackNnlHtml(file);importedHtmlFile=file;
+   importedHtmlQuestions=data.questions.map((q,i)=>{
+    const options=(q.options||[]).map(o=>typeof o==='string'?o:String(o.text||o.label||o.option||''));
+    const correct=(q.options||[]).findIndex(o=>o&&(o.correct===true||o.correct==='true'||o.correct===1||o.correct==='1'));
+    return {question:String(q.questionText||q.question||q.title||''),options,correct,explanation:String(q.explanation||q.Rationals||q.solution||''),subject:document.getElementById('htmlImportSubject').value};
+   });
+   if(importedHtmlQuestions.some(q=>!htmlPreviewText(q.question)||q.options.length!==4||q.correct<0))throw new Error('Kuch MCQs mein question, 4 options ya correct answer missing hai. File ko publish nahi kiya.');
+   document.getElementById('htmlImportTitle').value=data.title||file.name.replace(/\.(html?|HTML?)$/,'');
+   document.getElementById('htmlImportDuration').value=Number(data.durationMinutes)||18;
+   drawHtmlImportPreview(data);document.getElementById('htmlImportSave').disabled=false;status.textContent='Preview ready. '+importedHtmlQuestions.length+' MCQs verify ho gaye.';
+  }catch(err){importedHtmlQuestions=[];document.getElementById('htmlImportSave').disabled=true;status.textContent=err.message||String(err)}
+  finally{btn.disabled=false}
+ };
+ document.getElementById('htmlImportForm').onsubmit=async e=>{
+  e.preventDefault();const status=document.getElementById('htmlImportStatus'),btn=document.getElementById('htmlImportSave');
+  if(!importedHtmlQuestions.length||!importedHtmlFile){status.textContent='Pehle HTML file ka preview complete karein.';return}
+  btn.disabled=true;status.textContent='Images ko secure storage mein upload kar rahe hain...';
+  try{
+   const questions=[];
+   for(let i=0;i<importedHtmlQuestions.length;i++){
+    const q=importedHtmlQuestions[i];status.textContent='Question '+(i+1)+'/'+importedHtmlQuestions.length+' process ho raha hai...';
+    questions.push({question:await moveInlineTestImages(q.question),options:await Promise.all(q.options.map(x=>moveInlineTestImages(x))),correct:q.correct,explanation:await moveInlineTestImages(q.explanation)});
+   }
+   await window.DHATRI_AUTH.saveAdminTest({course_id:document.getElementById('htmlImportCourse').value,title:document.getElementById('htmlImportTitle').value.trim(),subject:document.getElementById('htmlImportSubject').value,duration_minutes:Number(document.getElementById('htmlImportDuration').value),questions,is_published:document.getElementById('htmlImportPublish').checked,is_daily_live:false});
+   status.textContent='Test successfully save ho gaya. '+questions.length+' MCQs imported. Created tests list mein status check karein.';
+   importedHtmlQuestions=[];importedHtmlFile=null;document.getElementById('htmlImportForm').reset();document.getElementById('htmlImportSave').disabled=true;document.getElementById('htmlImportDuration').value=18;await drawAdminTests();refreshAdminInsights();
+  }catch(err){status.textContent='Import complete nahi hua: '+(err.message||String(err))}
+  finally{btn.disabled=false}
+ };
+
 
  const paidAdmin=document.createElement('section');paidAdmin.className='admin-form-card';paidAdmin.innerHTML='<span class="module-kicker">PAID COURSES</span><h2>Course pricing & UPI settings</h2><p class="muted">Har course ka price, access validity aur UPI details yahan set karein.</p><form id="paidCourseForm" class="admin-resource-form"><label>Course<select id="paidCourseId"><option value="norcet12">NORCET 12 Test Series</option><option value="norcet13">NORCET 13 Test Series</option><option value="lmr">LMR Course</option><option value="plan-c-platinum">Plan C Platinum</option></select></label><label>Price (₹)<input id="paidCoursePrice" type="number" min="1" step="1" required placeholder="e.g. 499"></label><label>Validity (days)<input id="paidCourseDays" type="number" min="1" max="3650" required value="90"></label><label>UPI ID<input id="paidCourseUpi" required placeholder="yourname@upi"></label><label>QR image URL<input id="paidCourseQr" type="url" placeholder="Optional public image URL"></label><label>Referral discount (%)<input id="paidCourseReferralDiscount" type="number" min="0" max="90" value="0"></label><label>Limited-time offer price (₹)<input id="paidCourseOfferPrice" type="number" min="1" step="1" placeholder="Optional"></label><label>Offer starts (date/time)<input id="paidCourseOfferStart" type="datetime-local"></label><label>Offer ends (date/time)<input id="paidCourseOfferEnd" type="datetime-local"></label><label class="admin-publish-check"><input id="paidCourseDemo" type="checkbox"> Enable free demo</label><label>Demo validity (days)<input id="paidCourseDemoDays" type="number" min="1" max="30" value="3"></label><label class="admin-publish-check"><input id="paidCourseActive" type="checkbox" checked> Course available for purchase</label><div id="paidCourseStatus" class="resource-status"></div><button class="primary-button" type="submit">Save course pricing →</button></form><div id="paidCourseRows">Loading course settings...</div><h2 style="margin-top:24px">Payment requests</h2><div id="paidOrderRows">Loading payment requests...</div>';
  moduleView.appendChild(paidAdmin);
