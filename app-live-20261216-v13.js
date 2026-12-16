@@ -1550,3 +1550,57 @@ render=function(key){
 };
 
 navigateFromHash();
+
+
+/* DHATRIPATH Account Dashboard — student account overview */
+pageNames['profile-edit']='Edit Profile';
+pageNames['account-history']='Test History';
+const dpAccountOriginalProfilePage=profilePage;
+function profilePage(){
+ const user=window.DHATRI_AUTH?.getUser?.();
+ const meta=user?.user_metadata||{};
+ const displayName=meta.full_name||meta.name||(user?.email?user.email.split('@')[0]:'Nursing Student');
+ const signed=!!user;
+ shell('STUDENT ACCOUNT','My Account','Apna course, test progress aur account details ek jagah manage karein.',
+ '<section class="dp-account-hero"><div class="dp-account-avatar">'+(signed?'✓':'S')+'</div><div class="dp-account-identity"><span class="module-kicker">DHATRIPATH STUDENT</span><h2>'+escapeHistoryText(displayName)+'</h2><p>'+escapeHistoryText(user?.email||'Guest account · Sign in to sync your progress')+'</p><span class="dp-account-status '+(signed?'is-signed':'')+'">'+(signed?'● Signed in':'● Guest user')+'</span></div></section>'+
+ '<section class="dp-account-grid">'+
+ '<a class="dp-account-tile" href="#courses"><span class="dp-account-icon">▤</span><span><b>My Enrollments</b><small>Enrolled courses & learning access</small></span><i>›</i></a>'+
+ '<a class="dp-account-tile" href="#account-history"><span class="dp-account-icon">▥</span><span><b>Test History</b><small>Completed tests, scores & accuracy</small></span><i>›</i></a>'+
+ '<a class="dp-account-tile" href="#home"><span class="dp-account-icon">↗</span><span><b>Learning Progress</b><small>Study activity & performance overview</small></span><i>›</i></a>'+
+ '<a class="dp-account-tile" href="#courses"><span class="dp-account-icon">◷</span><span><b>Course Validity</b><small>View your course access details</small></span><i>›</i></a>'+
+ '<a class="dp-account-tile" href="#profile-edit"><span class="dp-account-icon">♙</span><span><b>Edit Profile</b><small>Name, state & mobile number</small></span><i>›</i></a>'+
+ '<button class="dp-account-tile" type="button" id="dpAccountSecurity"><span class="dp-account-icon">⌑</span><span><b>Login & Security</b><small>Sign in, password & account security</small></span><i>›</i></button>'+
+ '<a class="dp-account-tile" href="#notifications"><span class="dp-account-icon">♧</span><span><b>Notifications</b><small>Course updates & reminders</small></span><i>›</i></a>'+
+ '<a class="dp-account-tile" href="#settings"><span class="dp-account-icon">⚙</span><span><b>Study Settings</b><small>Daily goal & study preferences</small></span><i>›</i></a>'+
+ '</section>'+
+ '<section class="dp-account-summary"><div class="dp-account-summary-head"><div><span class="module-kicker">YOUR ACTIVITY</span><h3>Test performance</h3></div><a href="#account-history">View history →</a></div><div id="dpAccountStats" class="dp-account-stats"><p>Loading your test summary...</p></div></section>'+
+ '<section class="dp-account-footer"><p>Need help with your account or course?</p><a href="#help">Contact DHATRIPATH Support →</a></section>');
+ document.getElementById('dpAccountSecurity')?.addEventListener('click',()=>window.DHATRI_AUTH?.open?.());
+ const stats=document.getElementById('dpAccountStats');
+ if(!signed){stats.innerHTML='<p>Sign in to view your saved test attempts and synced learning progress.</p><button class="primary-button" id="dpAccountSignIn">Sign in / Create account →</button>';document.getElementById('dpAccountSignIn')?.addEventListener('click',()=>window.DHATRI_AUTH?.open?.());return}
+ window.DHATRI_AUTH.getAttempts().then(records=>{
+  if(!document.getElementById('dpAccountStats'))return;
+  if(!records.length){stats.innerHTML='<div class="dp-account-stat"><b>0</b><small>Tests completed</small></div><div class="dp-account-stat"><b>—</b><small>Average accuracy</small></div><p>No test history yet. Complete your first test to see progress here.</p>';return}
+  const avg=Math.round(records.reduce((sum,r)=>sum+(Number(r.accuracy)||0),0)/records.length);
+  const best=Math.max(...records.map(r=>Number(r.accuracy)||0));
+  stats.innerHTML='<div class="dp-account-stat"><b>'+records.length+'</b><small>Tests completed</small></div><div class="dp-account-stat"><b>'+avg+'%</b><small>Average accuracy</small></div><div class="dp-account-stat"><b>'+best+'%</b><small>Best accuracy</small></div><p>Latest: '+escapeHistoryText(records[0].title)+' · '+Number(records[0].accuracy||0)+'% accuracy</p>';
+ }).catch(()=>{if(stats)stats.innerHTML='<p>Test summary abhi load nahi ho paaya. Please refresh karke try karein.</p>'});
+}
+async function dpAccountHistoryPage(){
+ shell('MY ACCOUNT','Test History','Aapke completed tests aur performance records.',
+ '<section class="dp-account-summary"><div id="dpAccountHistoryList"><p>Loading test history...</p></div></section><a class="outline-button" href="#profile">← Back to My Account</a>');
+ const target=document.getElementById('dpAccountHistoryList');
+ if(!window.DHATRI_AUTH?.getUser?.()){target.innerHTML='<p>Apni test history dekhne ke liye sign in karein.</p><button class="primary-button" id="dpHistoryLogin">Sign in →</button>';document.getElementById('dpHistoryLogin')?.addEventListener('click',()=>window.DHATRI_AUTH?.open?.());return}
+ try{
+  const records=await window.DHATRI_AUTH.getAttempts();
+  if(!records.length){target.innerHTML='<p>Abhi koi completed test account ke saath save nahi hua hai.</p><a class="primary-button" href="#tests">Explore Test Series →</a>';return}
+  target.innerHTML=records.map((r,i)=>'<article class="dp-account-history-row"><div><b>'+escapeHistoryText(r.title||'Nursing Test')+'</b><small>'+new Date(r.date).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+'</small></div><div class="dp-account-history-score"><b>'+Number(r.score||0)+' / '+Number(r.total||0)+'</b><small>'+Number(r.accuracy||0)+'% accuracy</small></div></article>').join('');
+ }catch(err){target.innerHTML='<p>History load nahi ho paayi: '+escapeHistoryText(err.message||'Please try again.')+'</p>'}
+}
+const dpAccountBaseRender=render;
+render=function(key){
+ if(key==='profile-edit'){setActive('profile');moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);dpAccountOriginalProfilePage();return}
+ if(key==='account-history'){setActive('profile');moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true);dpAccountHistoryPage();return}
+ dpAccountBaseRender(key);
+};
+navigateFromHash();
