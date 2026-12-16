@@ -760,11 +760,10 @@ async function admin(){
    const mainSubject=Object.entries(subjectCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Other Speciality Nursing';
    const prefix=courseId==='norcet12'?'NORCET 12':courseName;
    const testTitle=prefix+' '+categoryName+' '+number+' - '+originalTitle;
-   await window.DHATRI_AUTH.saveAdminTest({course_id:courseId,title:testTitle,subject:mainSubject,duration_minutes:Number(document.getElementById('htmlImportDuration').value),questions,is_published:document.getElementById('htmlImportPublish').checked,is_daily_live:false});
-   status.textContent='Test saved. Ab '+importedHtmlQuestions.length+' MCQs subject identify karke Question Bank mein save ho rahe hain...';
    const bankRecords=importedHtmlQuestions.map((q,i)=>({course_id:courseId,subject:q.subject,topic:q.topic,question:questions[i].question,options:questions[i].options,correct_index:questions[i].correct,rationale:questions[i].explanation,difficulty:'moderate',target_categories:[prefix,categoryName],source_file_name:importedHtmlFile.name}));
-   const bankResult=await window.DHATRI_AUTH.saveQuestionBankBatch(bankRecords);
-   status.textContent='Done! '+questions.length+' MCQs test mein save hue. Question Bank: '+bankResult.saved+' naye MCQs save, '+bankResult.duplicates+' duplicate skip. Subject-wise classification complete.';
+   status.textContent='Secure admin connection se test aur Question Bank ek saath save ho rahe hain...';
+   const importResult=await window.DHATRI_AUTH.importAdminTestPackage({course_id:courseId,title:testTitle,subject:mainSubject,duration_minutes:Number(document.getElementById('htmlImportDuration').value),questions,is_published:document.getElementById('htmlImportPublish').checked,is_daily_live:false},bankRecords);
+   status.textContent='Done! '+importResult.questions_in_test+' MCQs test mein save hue. Question Bank: '+importResult.question_bank_saved+' naye MCQs save, '+importResult.question_bank_duplicates+' duplicate skip. Subject-wise classification complete.';
    importedHtmlQuestions=[];importedHtmlFile=null;document.getElementById('htmlImportForm').reset();document.getElementById('htmlImportSave').disabled=true;document.getElementById('htmlImportDuration').value=18;document.getElementById('htmlImportNumber').value=1;await drawAdminTests();refreshAdminInsights();
   }catch(err){status.textContent='Import complete nahi hua: '+(err.message||String(err))}
   finally{btn.disabled=false}
