@@ -666,10 +666,35 @@ async function admin(){
  moduleView.appendChild(testBuilder);
 
  const htmlImport=document.createElement('section');htmlImport.id='htmlTestImporter';htmlImport.className='admin-form-card';
- htmlImport.innerHTML='<span class="module-kicker">DIRECT TEST IMPORT</span><h2>Import Test HTML</h2><p class="muted">NNL Offline Test HTML select karein. Questions, correct answers, explanations aur embedded images extract honge. Pehle preview, phir save/publish.</p><form id="htmlImportForm" class="admin-resource-form"><label>Test HTML file<input id="htmlImportFile" type="file" accept=".html,.htm,text/html" required></label><label>Upload category<input value="NORCET-12 → Mini Tests" readonly></label><label>Mini Test number<input id="htmlImportNumber" type="number" min="1" max="999" value="1" required></label><label>Original test title<input id="htmlImportTitle" required maxlength="140"></label><label>Duration (minutes)<input id="htmlImportDuration" type="number" min="1" max="600" value="18" required></label><div id="htmlImportPreview" class="resource-status">HTML file select karne par preview yahan dikhega.</div><button type="button" class="outline-button" id="htmlImportPreviewBtn">Read & Preview Test</button><label class="admin-publish-check"><input id="htmlImportPublish" type="checkbox"> Save and publish immediately</label><div id="htmlImportStatus" class="resource-status" role="status"></div><button type="submit" class="primary-button" id="htmlImportSave" disabled>Save imported test →</button></form>';
+ htmlImport.innerHTML='<span class="module-kicker">DIRECT TEST IMPORT</span><h2>Import Test HTML</h2><p class="muted">NNL Offline Test HTML select karein. Questions, correct answers, explanations aur embedded images extract honge. Har MCQ ka subject identify karke Question Bank mein bhi save hoga.</p><form id="htmlImportForm" class="admin-resource-form"><label>Test HTML file<input id="htmlImportFile" type="file" accept=".html,.htm,text/html" required></label><label>Course category<select id="htmlImportCourse"><option value="norcet12">NORCET 12 Test Series</option><option value="norcet13">NORCET 13 Test Series</option><option value="lmr">LMR Course</option><option value="plan-c-platinum">Plan C Platinum</option></select></label><label>Test category<select id="htmlImportCategory"><option value="mini">Mini Test</option><option value="grand">Grand Test</option></select></label><label>Test number<input id="htmlImportNumber" type="number" min="1" max="999" value="1" required></label><label>Original test title<input id="htmlImportTitle" required maxlength="140"></label><label>Duration (minutes)<input id="htmlImportDuration" type="number" min="1" max="600" value="18" required></label><div id="htmlImportPreview" class="resource-status">HTML file select karne par preview yahan dikhega.</div><button type="button" class="outline-button" id="htmlImportPreviewBtn">Read & Preview Test</button><label class="admin-publish-check"><input id="htmlImportPublish" type="checkbox"> Save and publish immediately</label><div id="htmlImportStatus" class="resource-status" role="status"></div><button type="submit" class="primary-button" id="htmlImportSave" disabled>Save test + Question Bank →</button></form>';
  moduleView.appendChild(htmlImport);
  let importedHtmlQuestions=[];
  let importedHtmlFile=null;
+ function detectImportedSubject(question,options,explanation){
+  const text=[question,...(options||[]),explanation].join(' ').toLowerCase().replace(/<[^>]*>/g,' ').replace(/[^a-z0-9]+/g,' ');
+  const rules=[
+   ['Obstetrics & Gynaecological Nursing',['pregnan','antenatal','postnatal','puerper','labour','partograph','placenta','preeclampsia','eclampsia','uterus','menstrual','contraception','gynaec','gynecol','obstetric']],
+   ['Midwifery',['midwife','midwifery','fetal lie','fetal presentation','delivery mechanism']],
+   ['Child Health Nursing',['neonat','newborn','infant','child','paediatric','pediatric','vaccination schedule','growth chart','apgar','breastfeeding']],
+   ['Community Health Nursing',['community health','public health','epidemiology','immunization','national health programme','health education','primary health centre','phc','anganwadi','asha worker','sanitation','surveillance']],
+   ['Medical-Surgical Nursing',['myocardial','infarction','hypertension','diabetes mellitus','renal failure','copd','pneumonia','stroke','cirrhosis','hepatitis','ulcer','fracture','burn','shock','cardiac','respiratory','neurological','surgical']],
+   ['Pharmacology',['drug','medication','pharmacology','antibiotic','adverse effect','contraindication','insulin','heparin','warfarin','atropine','morphine','dose','half life']],
+   ['Mental Health Nursing',['schizophrenia','psychosis','depression','bipolar','mania','psychiatric','mental health','anxiety disorder','delusion','hallucination']],
+   ['Anatomy & Physiology',['anatomy','physiology','organ','artery','vein','nerve','hormone','gland','nephron','alveoli','cranial nerve','muscle','bone']],
+   ['Microbiology',['bacteria','virus','fungus','microbiology','culture media','sterilization','organism','pathogen','gram positive','gram negative']],
+   ['Nursing Foundation',['nursing process','vital sign','bed making','nursing diagnosis','catheterization','injection','wound dressing','hand hygiene','infection control','pressure sore','patient safety','positioning','oxygen therapy','cannula']],
+   ['Nutrition & Dietetics',['nutrition','diet therapy','vitamin deficiency','protein energy malnutrition','balanced diet','calorie','nutrient']],
+   ['Psychology',['psychology','memory','learning theory','personality','intelligence','motivation','behavior']],
+   ['Sociology',['sociology','social group','socialization','culture','family structure','social stratification']],
+   ['Nursing Administration',['nursing administration','management','delegation','staffing','supervision','budgeting','leadership']],
+   ['Nursing Education',['teaching method','lesson plan','curriculum','nursing education','evaluation method']],
+   ['Nursing Research & Statistics',['research','sampling','hypothesis','standard deviation','mean median','p value','research design','statistics']],
+   ['Critical Care & Emergency Nursing',['cpr','cardiopulmonary resuscitation','icu','intensive care','ventilator','ecg','emergency','triage','defibrillation','arterial blood gas','abg']]
+  ];
+  let best='Other Speciality Nursing',score=0;
+  for(const [subject,terms] of rules){let points=0;for(const term of terms){const count=text.split(term).length-1;if(count)points+=count*(term.includes(' ')?2:1)}if(points>score){score=points;best=subject}}
+  return {subject:best,topic:best==='Other Speciality Nursing'?'General Nursing':best};
+ }
  function decodeUtf8Base64(value){const bin=atob(value),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}
  async function unpackNnlHtml(file){
   const outer=await file.text();const seal=outer.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(\d+)\s*\)/);
@@ -708,7 +733,8 @@ async function admin(){
    importedHtmlQuestions=data.questions.map((q,i)=>{
     const options=(q.options||[]).map(o=>typeof o==='string'?o:String(o.text||o.label||o.option||''));
     const correct=(q.options||[]).findIndex(o=>o&&(o.correct===true||o.correct==='true'||o.correct===1||o.correct==='1'));
-    return {question:String(q.questionText||q.question||q.title||''),options,correct,explanation:String(q.explanation||q.Rationals||q.solution||''),subject:'General Nursing'};
+    const question=String(q.questionText||q.question||q.title||''),explanation=String(q.explanation||q.Rationals||q.solution||''),detected=detectImportedSubject(htmlPreviewText(question),options.map(htmlPreviewText),htmlPreviewText(explanation));
+    return {question,options,correct,explanation,subject:detected.subject,topic:detected.topic};
    });
    if(importedHtmlQuestions.some(q=>!htmlPreviewText(q.question)||q.options.length!==4||q.correct<0))throw new Error('Kuch MCQs mein question, 4 options ya correct answer missing hai. File ko publish nahi kiya.');
    document.getElementById('htmlImportTitle').value=data.title||file.name.replace(/\.(html?|HTML?)$/,'');
@@ -727,9 +753,18 @@ async function admin(){
     const q=importedHtmlQuestions[i];status.textContent='Question '+(i+1)+'/'+importedHtmlQuestions.length+' process ho raha hai...';
     questions.push({question:await moveInlineTestImages(q.question),options:await Promise.all(q.options.map(x=>moveInlineTestImages(x))),correct:q.correct,explanation:await moveInlineTestImages(q.explanation)});
    }
-   await window.DHATRI_AUTH.saveAdminTest({course_id:'norcet12',title:'NORCET 12 Mini Test '+Number(document.getElementById('htmlImportNumber').value)+' - '+document.getElementById('htmlImportTitle').value.trim(),subject:'General Nursing',duration_minutes:Number(document.getElementById('htmlImportDuration').value),questions,is_published:document.getElementById('htmlImportPublish').checked,is_daily_live:false});
-   status.textContent='Test successfully save ho gaya. '+questions.length+' MCQs imported. Created tests list mein status check karein.';
-   importedHtmlQuestions=[];importedHtmlFile=null;document.getElementById('htmlImportForm').reset();document.getElementById('htmlImportSave').disabled=true;document.getElementById('htmlImportDuration').value=18;await drawAdminTests();refreshAdminInsights();
+   const courseSelect=document.getElementById('htmlImportCourse'),courseId=courseSelect.value,courseName=courseSelect.options[courseSelect.selectedIndex].text.replace(/ Test Series$/,'');
+   const category=document.getElementById('htmlImportCategory').value,categoryName=category==='grand'?'Grand Test':'Mini Test',number=Number(document.getElementById('htmlImportNumber').value),originalTitle=document.getElementById('htmlImportTitle').value.trim();
+   const subjectCounts={};importedHtmlQuestions.forEach(q=>subjectCounts[q.subject]=(subjectCounts[q.subject]||0)+1);
+   const mainSubject=Object.entries(subjectCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Other Speciality Nursing';
+   const prefix=courseId==='norcet12'?'NORCET 12':courseName;
+   const testTitle=prefix+' '+categoryName+' '+number+' - '+originalTitle;
+   await window.DHATRI_AUTH.saveAdminTest({course_id:courseId,title:testTitle,subject:mainSubject,duration_minutes:Number(document.getElementById('htmlImportDuration').value),questions,is_published:document.getElementById('htmlImportPublish').checked,is_daily_live:false});
+   status.textContent='Test saved. Ab '+importedHtmlQuestions.length+' MCQs subject identify karke Question Bank mein save ho rahe hain...';
+   const bankRecords=importedHtmlQuestions.map((q,i)=>({course_id:courseId,subject:q.subject,topic:q.topic,question:questions[i].question,options:questions[i].options,correct_index:questions[i].correct,rationale:questions[i].explanation,difficulty:'moderate',target_categories:[prefix,categoryName],source_file_name:importedHtmlFile.name}));
+   const bankResult=await window.DHATRI_AUTH.saveQuestionBankBatch(bankRecords);
+   status.textContent='Done! '+questions.length+' MCQs test mein save hue. Question Bank: '+bankResult.saved+' naye MCQs save, '+bankResult.duplicates+' duplicate skip. Subject-wise classification complete.';
+   importedHtmlQuestions=[];importedHtmlFile=null;document.getElementById('htmlImportForm').reset();document.getElementById('htmlImportSave').disabled=true;document.getElementById('htmlImportDuration').value=18;document.getElementById('htmlImportNumber').value=1;await drawAdminTests();refreshAdminInsights();
   }catch(err){status.textContent='Import complete nahi hua: '+(err.message||String(err))}
   finally{btn.disabled=false}
  };
