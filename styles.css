@@ -1568,3 +1568,38 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 
 /* NORCET 12: show the purchase bar only inside the Description tab */
 #moduleView:has(.n12-scroll-card) .n12-description-buy{position:sticky!important;left:auto!important;right:auto!important;bottom:0!important;z-index:5!important;width:100%;box-sizing:border-box;margin:14px 0 0!important;border-radius:12px!important}
+
+
+/* Student Account dashboard */
+.dp-account-hero{display:flex;align-items:center;gap:16px;padding:22px;background:linear-gradient(120deg,#102b49,#174b68);border-radius:18px;color:#fff;margin:18px 0}
+.dp-account-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#e9f4f8;color:#12617c;font-size:25px;font-weight:900;border:3px solid rgba(255,255,255,.35)}
+.dp-account-identity h2{font-size:20px;color:#fff;margin:4px 0}
+.dp-account-identity p{font-size:12px;color:#d4e4ef;margin:0 0 8px;overflow-wrap:anywhere}
+.dp-account-status{font-size:10px;color:#ffd69b;font-weight:800;letter-spacing:.3px}
+.dp-account-status.is-signed{color:#8ef0c4}
+.dp-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.dp-account-tile{display:flex;align-items:center;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff);text-decoration:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.dp-account-tile:hover{border-color:#9db7d1;transform:translateY(-1px)}
+.dp-account-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;background:#edf3fb;color:#285a8e;font-size:21px;font-weight:800}
+.dp-account-tile>span:nth-child(2){display:grid;gap:5px;min-width:0;flex:1}
+.dp-account-tile b{font-size:13px;color:var(--ink)}
+.dp-account-tile small{font-size:10px;line-height:1.45;color:var(--muted)}
+.dp-account-tile i{font-style:normal;font-size:23px;color:#8495a9}
+.dp-account-summary{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);margin:18px 0}
+.dp-account-summary-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dp-account-summary-head h3{font-size:17px;margin:4px 0;color:var(--ink)}
+.dp-account-summary-head a,.dp-account-footer a{font-size:11px;color:var(--teal);font-weight:800;text-decoration:none}
+.dp-account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.dp-account-stat{padding:12px 8px;text-align:center;border-radius:11px;background:#f3f7fc}
+.dp-account-stat b,.dp-account-stat small{display:block}
+.dp-account-stat b{font-size:22px;color:#176d78}
+.dp-account-stat small{font-size:10px;color:var(--muted);margin-top:4px}
+.dp-account-stats>p{grid-column:1/-1;font-size:11px;color:var(--muted);line-height:1.6;margin:4px 0}
+.dp-account-footer{padding:14px 4px;text-align:center}
+.dp-account-footer p{font-size:12px;color:var(--muted);margin:0 0 7px}
+.dp-account-history-row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dp-account-history-row>div:first-child{display:grid;gap:5px;min-width:0}
+.dp-account-history-row b{font-size:12px;color:var(--ink)}
+.dp-account-history-row small{font-size:10px;color:var(--muted)}
+.dp-account-history-score{text-align:right;white-space:nowrap}
+@media(max-width:600px){.dp-account-grid{grid-template-columns:1fr;gap:9px}.dp-account-tile{padding:13px}.dp-account-hero{padding:17px}.dp-account-stats{gap:6px}.dp-account-stat{padding:10px 4px}.dp-account-stat b{font-size:19px}.dp-account-history-row{align-items:flex-start}}
