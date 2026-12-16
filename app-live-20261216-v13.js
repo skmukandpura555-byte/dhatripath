@@ -35,6 +35,7 @@ function dhatriDurationSeconds(count){return Math.max(1,Number(count)||1)*DHATRI
 function dhatriDurationMinutes(count){return dhatriDurationSeconds(count)/60}
 function dhatriDurationLabel(count){const s=dhatriDurationSeconds(count),m=Math.floor(s/60),r=s%60;return r?m+' min '+r+' sec':m+' min'}
 let pIndex=0,pAnswers=[],testAnswers=[],testMarked=[],testIndex=0,testSeconds=300,testClock=null,testStarted=false,testSubmitted=false,testTitle='Nursing Mock Test',testCourseId='';
+let testResultBody='';
 function setTestScreenMode(active){document.body.classList.toggle('dh-test-screen-mode',!!active);if(active){moduleView.hidden=false;document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=true)}else{document.querySelectorAll('.page-content > :not(#moduleView)').forEach(el=>el.hidden=false)}}
 function setActive(key){document.getElementById('pageName').textContent=pageNames[key]||'Dashboard';document.querySelectorAll('[data-section]').forEach(el=>el.classList.toggle('active',el.dataset.section===key))}
 let dhatriLastRoute=null;
@@ -560,8 +561,9 @@ function submitTest(auto=false){
  const elapsed=Math.max(0,testInitialSeconds-testSeconds),timeLabel=Math.floor(elapsed/60)+' min '+(elapsed%60)+' sec',avgTime=testQs.length?Math.round(elapsed/testQs.length):0;
  const subjectCards=Object.entries(subjectStats).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,x])=>'<article class="dh-result-subject"><div class="dh-result-subject-head"><b>'+escapeHistoryText(name)+'</b><strong>'+x.accuracy+'%</strong></div><div class="dh-result-subject-total">'+x.total+' Total MCQ</div><div class="dh-result-subject-counts"><span class="is-correct">'+x.correct+' Correct</span><span class="is-wrong">'+x.wrong+' Wrong</span><span class="is-skip">'+x.skipped+' Skipped</span></div><div class="dh-result-bar"><i style="width:'+x.accuracy+'%"></i></div></article>').join('');
  const resultBody='<section class="dh-result-dashboard"><header class="dh-result-heading"><div><span class="dh-result-eyebrow">TEST COMPLETED</span><h1>Test Result</h1><p>'+escapeHistoryText(testTitle)+'</p></div><span class="dh-result-done">✓ Completed</span></header><section class="dh-result-score"><small>YOUR FINAL SCORE</small><strong>'+Number(score.toFixed(2))+' / '+testQs.length+'</strong><span>'+accuracy+'% Accuracy</span></section><div class="dh-result-stats"><div><b class="is-correct">'+correct+'</b><span>Correct</span></div><div><b class="is-wrong">'+wrong+'</b><span>Wrong</span></div><div><b>'+skipped+'</b><span>Skipped</span></div></div><section class="dh-result-time"><div><small>TIME TAKEN</small><b>'+timeLabel+'</b></div><div><small>AVERAGE / QUESTION</small><b>'+avgTime+' sec</b></div><div><small>TOTAL QUESTIONS</small><b>'+testQs.length+'</b></div></section><section class="dh-result-subjects"><div class="dh-result-section-title"><h2>Subject-wise Performance</h2><span>'+Object.keys(subjectStats).length+' Subjects</span></div>'+subjectCards+'</section><button id="openTestAnalysis" class="primary-button dh-result-review-button">Detailed Question Analysis →</button></section>';
+ testResultBody=resultBody;
  moduleView.className='module-view dh-test-result-screen';
- moduleView.innerHTML=resultBody;
+ moduleView.innerHTML=testResultBody;
  setTestScreenMode(true);
  document.getElementById('openTestAnalysis').onclick=()=>showTestAnalysis(rows);
  window.scrollTo(0,0);
@@ -572,7 +574,7 @@ function showTestAnalysis(rows){
  const renderSlide=()=>{
   moduleView.innerHTML='<section class="dh-analysis-slide"><div class="dh-analysis-count">QUESTION '+(reviewIndex+1)+' / '+testQs.length+'</div>'+rows[reviewIndex]+'<div class="dh-analysis-navigation"><button id="analysisPrev" class="outline-button" '+(reviewIndex===0?'disabled':'')+'>← Previous</button><button id="analysisNext" class="primary-button">'+(reviewIndex===testQs.length-1?'Finish Review':'Next Question →')+'</button></div></section>';
   document.getElementById('analysisPrev').onclick=()=>{if(reviewIndex>0){reviewIndex--;renderSlide();window.scrollTo(0,0)}};
-  document.getElementById('analysisNext').onclick=()=>{if(reviewIndex<testQs.length-1){reviewIndex++;renderSlide();window.scrollTo(0,0)}else{setTestScreenMode(false);go('tests')}};
+  document.getElementById('analysisNext').onclick=()=>{if(reviewIndex<testQs.length-1){reviewIndex++;renderSlide();window.scrollTo(0,0)}else{moduleView.className='module-view dh-test-result-screen';moduleView.innerHTML=testResultBody;setTestScreenMode(true);document.getElementById('openTestAnalysis').onclick=()=>showTestAnalysis(rows);window.scrollTo(0,0)}};
  };
  setTestScreenMode(true);renderSlide();window.scrollTo(0,0);
 }
