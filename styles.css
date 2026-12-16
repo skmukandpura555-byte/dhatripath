@@ -1454,3 +1454,29 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 /* Remove remaining descriptive copy directly below course titles and empty-folder notices; keep headings and test lists intact. */
 .course-product-card>p,
 .module-notice>p{display:none!important}
+
+
+/* DHATRIPATH professional course cards with live admin pricing */
+.course-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.course-product-card{display:flex;flex-direction:column;min-width:0;padding:17px;border:1px solid #dbe5ef;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#f7fbff 100%);box-shadow:0 5px 18px rgba(24,54,86,.07);overflow:hidden}
+.course-product-card.course-norcet{border-top:4px solid #1769d2}
+.course-product-card.course-norcet-alt{border-top:4px solid #7650c9}
+.course-product-card.course-lmr{border-top:4px solid #15966a}
+.course-product-card.course-platinum{border-top:4px solid #c18a22;background:linear-gradient(145deg,#fffdf7,#fff8e8)}
+.course-product-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.course-availability{margin-left:auto;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:900;letter-spacing:.35px;white-space:nowrap}
+.course-availability.is-available{background:#e5f7ed;color:#167445}
+.course-availability.is-coming{background:#fff1dc;color:#9b6100}
+.course-product-card h2{font-size:19px;line-height:1.25;margin:15px 0 5px;color:#142d4d}
+.course-product-card>p{min-height:34px;margin:0;color:#66788b;font-size:11px;line-height:1.5}
+.course-product-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px 0;margin-top:10px;border-top:1px solid #e4ebf2;border-bottom:1px solid #e4ebf2;font-size:10px;color:#52667b}
+.course-price-block{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;padding:10px 0}
+.course-price-block>div>small{font-size:8px;letter-spacing:.8px;font-weight:800;color:#718197}
+.course-price-line{display:flex;align-items:center;gap:8px}
+.course-price-line strong{font-size:25px;line-height:1.2;color:#153e70;font-weight:900}
+.course-price-line s{font-size:12px;color:#8793a1}
+.course-discount-badge{padding:6px 8px;border-radius:7px;background:#fff0ed;color:#c52d36;font-size:11px;font-weight:900;white-space:nowrap}
+.course-price-soon strong{font-size:12px;color:#98610a}
+.course-open-button,.course-coming-button{width:100%;min-height:42px;justify-content:center;border-radius:10px;font-size:12px}
+.course-coming-button{border:1px solid #e4c98e;background:#fff6e5;color:#97630b;font-weight:900;cursor:not-allowed}
+@media(max-width:600px){.course-product-grid{grid-template-columns:1fr;gap:12px}.course-product-card{padding:15px}.course-product-card h2{font-size:18px}.course-product-meta{font-size:9px}}
