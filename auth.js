@@ -267,7 +267,7 @@
   if(!adminMode)query=query.eq('is_published',true);
   else if(!adminUser)throw new Error('Admin access required.');
   const {data,error}=await query;if(error)throw error;
-  const rows=(data||[]).map(row=>({...row,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(row.subject):row.subject}));
+  const rows=(data||[]).map(row=>{const count=Array.isArray(row.questions)?row.questions.length:0;return {...row,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(row.subject):row.subject,duration_minutes:count*0.9,duration_seconds:count*54}});
   if(adminMode||adminUser)return rows;
   const now=Date.now();
   const visibleRows=rows.filter(row=>!row.is_daily_live||!row.daily_live_starts_at||now>=new Date(row.daily_live_starts_at).getTime());
@@ -280,7 +280,7 @@
   if(!client)throw new Error('Supabase connection is not configured.');
   const {data,error}=await client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,is_daily_live,daily_live_starts_at,created_at').eq('is_daily_live',true).eq('is_published',true).order('created_at',{ascending:false}).limit(1);
   if(error)throw error;
-  const row=(data||[])[0];return row?{...row,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(row.subject):row.subject}:null;
+  const row=(data||[])[0];return row?{...row,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(row.subject):row.subject,duration_minutes:(row.questions||[]).length*0.9,duration_seconds:(row.questions||[]).length*54}:null;
  }
  async function uploadTestMedia(file){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
@@ -296,7 +296,8 @@
  async function importAdminTestPackage(record,bankRecords){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   if(!Array.isArray(bankRecords)||!bankRecords.length)throw new Error('Question Bank records missing.');
-  const {data,error}=await client.functions.invoke('admin-import-test',{body:{record,bankRecords}});
+  const fixedRecord={...record,duration_minutes:Math.max(1,Math.round((record.questions||[]).length*0.9))};
+   const {data,error}=await client.functions.invoke('admin-import-test',{body:{record:fixedRecord,bankRecords}});
   if(error){
    let message=error.message||'Secure test import failed.';
    try{const context=error.context;if(context&&typeof context.json==='function'){const body=await context.json();if(body?.error)message=body.error}}catch(e){}
@@ -310,8 +311,8 @@
   const questions=Array.isArray(record.questions)?record.questions:[];
   if(!questions.length)throw new Error('Test mein kam se kam 1 MCQ hona zaroori hai.');
   if(questions.length>500)throw new Error('Ek test mein maximum 500 MCQs save ho sakte hain. PDF Batch Test se multiple tests banayein.');
-  const duration=Number(record.duration_minutes);
-  if(!Number.isInteger(duration)||duration<1||duration>600)throw new Error('Test duration 1 se 600 minutes ke beech honi chahiye.');
+  const duration=Math.max(1,Math.round(questions.length*0.9));
+  if(duration>600)throw new Error('Test duration 600 minutes se zyada nahi ho sakti.');
   const cleanQuestions=questions.map((q,i)=>{
    const options=Array.isArray(q.options)?q.options.map(v=>String(v??'').trim()):[];
    const correct=Number(q.correct??q.correct_index);
