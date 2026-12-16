@@ -1419,3 +1419,20 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .daily-live-countdown{margin:10px 0 13px;font:800 17px Manrope,sans-serif;letter-spacing:.3px;color:#bd263d}
 .daily-live-published .primary-button{min-height:42px;padding:10px 18px;border-radius:8px}
 .daily-live-published .primary-button:disabled{opacity:.55;cursor:not-allowed;background:#aab1b7}
+
+
+/* DHATRIPATH home student reviews — compact dashboard style */
+.dh-reviews-panel{grid-column:1/-1}
+.dh-reviews-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dh-reviews-heading h3{margin:5px 0 0;font-size:18px;color:inherit}
+.dh-review-stars{color:#e0a12c;letter-spacing:2px;font-size:14px;white-space:nowrap}
+.dh-reviews-intro{margin:8px 0 14px;font-size:12px;color:var(--muted,#71858c)}
+.dh-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dh-review-item{min-width:0;padding:12px;border:1px solid rgba(120,140,150,.2);border-radius:11px;background:rgba(120,140,150,.045)}
+.dh-review-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dh-review-top b{color:#e0a12c;letter-spacing:1px;font-size:12px}
+.dh-review-top small,.dh-review-disclaimer{font-size:9px;color:var(--muted,#71858c)}
+.dh-review-item p{font-size:12px;line-height:1.6;margin:8px 0;color:inherit}
+.dh-review-author{font-size:10px;color:var(--muted,#71858c)}
+.dh-review-disclaimer{margin:9px 0 0}
+@media(max-width:600px){.dh-review-list{grid-template-columns:1fr}.dh-reviews-heading h3{font-size:16px}}
