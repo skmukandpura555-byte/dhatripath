@@ -293,6 +293,18 @@
   const {data:publicData}=client.storage.from('test-media').getPublicUrl(data.path);
   return publicData.publicUrl;
  }
+ async function importAdminTestPackage(record,bankRecords){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!Array.isArray(bankRecords)||!bankRecords.length)throw new Error('Question Bank records missing.');
+  const {data,error}=await client.functions.invoke('admin-import-test',{body:{record,bankRecords}});
+  if(error){
+   let message=error.message||'Secure test import failed.';
+   try{const context=error.context;if(context&&typeof context.json==='function'){const body=await context.json();if(body?.error)message=body.error}}catch(e){}
+   throw new Error(message);
+  }
+  if(!data?.success)throw new Error(data?.error||'Test import did not complete.');
+  return data;
+ }
  async function saveAdminTest(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const questions=Array.isArray(record.questions)?record.questions:[];
@@ -445,6 +457,6 @@
   if(error)throw error;return data;
  }
 
- window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,uploadTestMedia,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents,listStudentReminders,saveStudentReminder};
+ window.DHATRI_AUTH={ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,importAdminTestPackage,uploadTestMedia,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents,listStudentReminders,saveStudentReminder};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
