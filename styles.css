@@ -1554,7 +1554,7 @@ input:focus,select:focus,textarea:focus{border-color:#c62838!important;box-shado
 .n12-preview-block p{font-size:12px;line-height:1.6;margin:5px 0;color:#475569;overflow-wrap:anywhere}
 .n12-preview-qr{display:block;width:150px;height:150px;object-fit:contain;margin:12px auto 0;border:1px solid #e5eaf2;border-radius:8px}
 .n12-preview-note{margin-top:13px;padding:11px;border-radius:9px;background:#fff8e8;color:#805b16;font-size:10px;line-height:1.5}
-@media(max-width:760px){.n12-buy-fixed.n12-buy-compact{left:10px;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));padding:7px 10px!important;min-height:54px}.n12-buy-compact .n12-buy-copy{gap:6px}.n12-buy-compact .n12-buy-copy>small{font-size:7px}.n12-buy-compact .n12-buy-copy h3{font-size:17px}.n12-buy-compact .n12-buy-action button{min-height:36px;padding:7px 12px;font-size:10px}.n12-admin-purchase-sheet{padding:16px;border-radius:16px}}
+@media(max-width:760px){.n12-buy-fixed.n12-buy-compact{left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));padding:7px 10px!important;min-height:54px}.n12-buy-compact .n12-buy-copy{gap:6px}.n12-buy-compact .n12-buy-copy>small{font-size:7px}.n12-buy-compact .n12-buy-copy h3{font-size:17px}.n12-buy-compact .n12-buy-action button{min-height:36px;padding:7px 12px;font-size:10px}.n12-admin-purchase-sheet{padding:16px;border-radius:16px}}
 
 /* Fix inline NORCET 12 layout without hiding the Home dashboard (higher-specificity override) */
 #moduleView:has(#dashboardN12Panel .n12-scroll-card){padding:0 14px 100px!important;margin:0!important;min-width:0}
