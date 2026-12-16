@@ -568,7 +568,7 @@ function showTestAnalysis(rows){
  const renderSlide=()=>{
   moduleView.innerHTML='<section class="dh-analysis-slide"><div class="dh-analysis-count">QUESTION '+(reviewIndex+1)+' / '+testQs.length+'</div>'+rows[reviewIndex]+'<div class="dh-analysis-navigation"><button id="analysisPrev" class="outline-button" '+(reviewIndex===0?'disabled':'')+'>← Previous</button><button id="analysisNext" class="primary-button">'+(reviewIndex===testQs.length-1?'Finish Review':'Next Question →')+'</button></div></section>';
   document.getElementById('analysisPrev').onclick=()=>{if(reviewIndex>0){reviewIndex--;renderSlide();window.scrollTo(0,0)}};
-  document.getElementById('analysisNext').onclick=()=>{if(reviewIndex<testQs.length-1){reviewIndex++;renderSlide();window.scrollTo(0,0)}else{moduleView.innerHTML='<section class="dh-analysis-finished"><button id="backToTestList" class="outline-button">Finish Review</button></section>';document.getElementById('backToTestList').onclick=()=>{setTestScreenMode(false);go('norcet12-full-mock')}}};
+  document.getElementById('analysisNext').onclick=()=>{if(reviewIndex<testQs.length-1){reviewIndex++;renderSlide();window.scrollTo(0,0)}else{setTestScreenMode(false);go('tests')}};
  };
  setTestScreenMode(true);renderSlide();window.scrollTo(0,0);
 }
