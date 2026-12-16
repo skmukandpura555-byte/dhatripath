@@ -593,7 +593,7 @@ async function courseDetails(id,catalog,inline=false){
   {
    const products=await api.listCourseProducts(false),product=products.find(p=>p.course_id===id);
    if(!adminUser&&id==='norcet12'&&api.getUser?.()&&api.claimNorcet12LaunchFree){try{await api.claimNorcet12LaunchFree()}catch(freeOfferError){console.info('NORCET-12 launch free offer:',freeOfferError.message)}}
-   const hasAccess=adminUser?false:await api.hasCourseAccess(id);
+   const hasAccess=adminUser?true:await api.hasCourseAccess(id);
    if(!hasAccess){
     let pending=[];if(api.getUser?.())pending=(await api.listCourseOrders(false)).filter(o=>o.course_id===id&&o.status==='pending');
     const activeOffer=!!(product?.offer_price&&(!product.offer_starts_at||new Date(product.offer_starts_at)<=new Date())&&(!product.offer_ends_at||new Date(product.offer_ends_at)>new Date()));
