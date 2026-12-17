@@ -1368,7 +1368,21 @@ async function admin(){
  categoryLibrarySection.innerHTML='<iframe id="dhatripathCategoryLibraryFrame" title="DHATRIPATH Category Library" src="admin-panel/category-library/index.html" style="display:block;width:100%;height:1200px;border:0;border-radius:0;background:transparent" loading="eager"></iframe>';
  moduleView.appendChild(categoryLibrarySection);
  const categoryLibraryFrame=categoryLibrarySection.querySelector('iframe');
- window.addEventListener('message',event=>{if(event.source!==categoryLibraryFrame.contentWindow||event.data?.type!=='dhatripath-category-resize')return;const height=Math.max(900,Math.min(7000,Number(event.data.height)||1200));categoryLibraryFrame.style.height=height+'px'});
+ window.addEventListener('message',async event=>{
+  if(event.source!==categoryLibraryFrame.contentWindow||event.origin!==location.origin)return;
+  if(event.data?.type==='dhatripath-category-resize'){
+   const height=Math.max(900,Math.min(7000,Number(event.data.height)||1200));categoryLibraryFrame.style.height=height+'px';return;
+  }
+  if(event.data?.type==='dhatripath-import-request'){
+   const requestId=event.data.requestId;
+   try{
+    const parsed=await unpackNnlHtml(event.data.file);
+    categoryLibraryFrame.contentWindow.postMessage({type:'dhatripath-import-result',requestId,ok:true,data:parsed},location.origin);
+   }catch(error){
+    categoryLibraryFrame.contentWindow.postMessage({type:'dhatripath-import-result',requestId,ok:false,error:error?.message||String(error)},location.origin);
+   }
+  }
+ });
  // HTML importer is kept out of the approved nine-item Admin Panel menu.
  htmlImport.hidden=true;htmlImport.style.setProperty('display','none','important');
  // Admin navigation: explicitly connect each menu item to its own content section.
