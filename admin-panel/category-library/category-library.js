@@ -46,7 +46,7 @@ const status=(message)=>{$('uploadStatus').textContent=message};
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function selectedCategory(){return categories.find(c=>c.id===selected)||null}
 function drawOptions(){
- const active=categories.filter(c=>c.status!=='Archived');
+ const active=categories.filter(c=>c.status!=='Archived'&&c.course_id===selectedCourse());
  $('uploadCategory').innerHTML=active.filter(c=>!c.name.startsWith(subjectPrefix)&&!norcetFolders.includes(c.name)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
  if(selected&&active.some(c=>c.id===selected))$('uploadCategory').value=selected;
  drawFolderBrowser();
