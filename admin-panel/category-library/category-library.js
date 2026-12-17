@@ -30,7 +30,7 @@ function drawFolderBrowser(){
   const category=folderLevel==='subject'?categoryForSubject(chosenSubject):categoryForFolder(chosenFolder);
   title=folderLevel==='subject'?chosenSubject:chosenFolder;
   crumb=folderLevel==='subject'?'NORCET 12 / Subject Tests / '+chosenSubject:'NORCET 12 / '+chosenFolder;
-  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category)+(category?'');
+  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category);
  }
  host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid '+(folderLevel==='root'||folderLevel==='subjects'?'folder-grid-cards':'folder-grid-open')+'">'+body+'</div>';
 }
