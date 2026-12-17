@@ -212,9 +212,22 @@ $('uploadFiles').onclick=async()=>{
     const item={file,html:await file.text(),data,questions:mappedQuestions};
     let finalQuestions=mappedQuestions;
     if(typeof parent.moveInlineTestImages==='function'){
-     status('Processing images in '+item.file.name+'...');
-     const imageProcessed=[];
-     for(let i=0;i<item.questions.length;i++){const q=item.questions[i];imageProcessed.push({question:await parent.moveInlineTestImages(q.question),options:await Promise.all(q.options.map(o=>parent.moveInlineTestImages(o))),correct:q.correct,explanation:await parent.moveInlineTestImages(q.explanation),subject:q.subject,topic:q.topic,source_file_name:q.source_file_name})}
+     const imageProcessed=[],imageUrlCache=new Map();
+     const processImageText=async(value)=>{
+      let output=String(value||'');
+      const matches=[...new Set(output.match(/data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+/g)||[])];
+      for(const dataUri of matches){
+       let hosted=imageUrlCache.get(dataUri);
+       if(!hosted){hosted=await parent.moveInlineTestImages(dataUri);imageUrlCache.set(dataUri,hosted)}
+       output=output.split(dataUri).join(hosted);
+      }
+      return output;
+     };
+     for(let i=0;i<item.questions.length;i++){
+      const q=item.questions[i];
+      status('Processing images: '+item.file.name+' · MCQ '+(i+1)+'/'+item.questions.length);
+      imageProcessed.push({question:await processImageText(q.question),options:await Promise.all(q.options.map(processImageText)),correct:q.correct,explanation:await processImageText(q.explanation),subject:q.subject,topic:q.topic,source_file_name:q.source_file_name});
+     }
      finalQuestions=imageProcessed;
     }
     const counts={};finalQuestions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
