@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=()=>{try{return parent.DHATRI_AUTH||null}catch(e){return null}};
+const selectedCourse=()=>$('uploadCourse')?.value||'norcet12';
 let categories=[],files=[],scanned=[],selected=null;
 const status=(message)=>{$('uploadStatus').textContent=message};
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -96,7 +97,7 @@ $('htmlFiles').onchange=e=>setFiles(e.target.files);
 $('scanFiles').onclick=scan;$('runValidation').onclick=scan;
 $('previewFirst').onclick=async()=>{if(!files.length)return;preview(await files[0].text(),files[0].name)};
 $('uploadFiles').onclick=async()=>{
- const a=api(),categoryId=$('uploadCategory').value,category=categories.find(c=>c.id===categoryId),valid=scanned.filter(x=>!x.error);
+ const a=api(),categoryId=$('uploadCategory').value,category=categories.find(c=>c.id===categoryId),courseId=selectedCourse(),valid=scanned.filter(x=>!x.error);
  if(!category||!valid.length){status('Pehle category select karein aur valid HTML files scan karein.');return}
  const button=$('uploadFiles');button.disabled=true;let saved=0,bankSaved=0;
  try{
@@ -112,15 +113,15 @@ $('uploadFiles').onclick=async()=>{
    const counts={};questions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
    const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
    status('Saving '+(n+1)+'/'+valid.length+': '+item.file.name);
-   await a.saveAdminTest({course_id:'norcet12',title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false});
+   await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false});
    const rows=await a.listAdminTests(true),record=rows.find(x=>!beforeIds.has(x.id));
    if(!record)throw new Error('Test saved but could not find its database record to attach to category: '+item.file.name);
    await a.linkTestToCategory(categoryId,record.id,saved);
-   const bankRecords=questions.map(q=>({course_id:'norcet12',subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
+   const bankRecords=questions.map(q=>({course_id:courseId==='general'?null:courseId,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
    try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){console.warn('Question Bank import warning:',bankError.message||bankError)}
    saved++;
   }
-  await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) Supabase mein Draft ke roop mein save hue aur '+category.name+' se link ho gaye. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ko dikhane ke liye test par Publish dabayein.');
+  await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) '+$('uploadCourse').selectedOptions[0].textContent+' course mein, '+category.name+' folder se link hokar Draft save hue. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ko dikhane ke liye test par Publish dabayein.');
  }catch(error){status('Import ruk gaya. '+saved+' test(s) successfully save hue. Error: '+(error.message||String(error)));await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
