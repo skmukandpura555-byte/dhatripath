@@ -17,22 +17,22 @@ function folderTestsHtml(category){
  return '<div class="folder-test-list">'+(tests.length?tests.map(t=>'<div class="folder-test-item"><b>'+esc(t.title)+'</b><small>'+(t.questions||[]).length+' MCQs · '+(t.is_published?'Published':'Draft')+'</small></div>').join(''):'<p class="empty">Is folder mein abhi koi test upload nahi hua.</p>')+'</div>';
 }
 function drawFolderBrowser(){
- const host=$('norcetFolderBrowser');if(host)host.hidden=true;
- $('otherCategoryWrap').hidden=false;
- return;
+ const host=$('norcetFolderBrowser');if(!host)return;
+ if(selectedCourse()!=='norcet12'){host.hidden=true;return}
+ host.hidden=false;$('otherCategoryWrap').hidden=true;
  let title='NORCET 12 Content',crumb='NORCET 12',body='';
  if(folderLevel==='root'){
-  body=norcetFolders.map(name=>{const c=categoryForFolder(name);const count=(c?.tests||[]).length;return '<button type="button" class="folder-card" data-folder="'+esc(name)+'"><span class="folder-icon">'+(folderIcons[name]||'▣')+'</span><span class="folder-copy"><b>'+esc(name)+'</b><small>'+(name==='Subject Tests'?'25 Subject Folders':count+' Tests')+'</small></span><span class="folder-arrow">›</span></button>'}).join('');
+  body=norcetFolders.map(name=>{const category=categoryForFolder(name),count=(category?.tests||[]).length;return '<button type="button" class="folder-card" data-folder="'+esc(name)+'"><span class="folder-icon">'+(folderIcons[name]||'▣')+'</span><span class="folder-copy"><b>'+esc(name)+'</b><small>'+(name==='Subject Tests'?'25 Subject Folders':count+' Tests')+'</small></span><span class="folder-arrow">›</span></button>'}).join('');
  }else if(folderLevel==='subjects'){
   title='Subject Tests';crumb='NORCET 12 / Subject Tests';
-  body=norcetSubjects.map(name=>{const c=categoryForSubject(name);return '<button type="button" class="folder-card" data-subject="'+esc(name)+'"><span class="folder-icon">▣</span><span class="folder-copy"><b>'+esc(name)+'</b><small>'+(c?.tests||[]).length+' Tests</small></span><span class="folder-arrow">›</span></button>'}).join('');
+  body=norcetSubjects.map(name=>{const category=categoryForSubject(name);return '<button type="button" class="folder-card" data-subject="'+esc(name)+'"><span class="folder-icon">▣</span><span class="folder-copy"><b>'+esc(name)+'</b><small>'+(category?.tests||[]).length+' Tests</small></span><span class="folder-arrow">›</span></button>'}).join('');
  }else{
-  const c=folderLevel==='subject'?categoryForSubject(chosenSubject):categoryForFolder(chosenFolder);
+  const category=folderLevel==='subject'?categoryForSubject(chosenSubject):categoryForFolder(chosenFolder);
   title=folderLevel==='subject'?chosenSubject:chosenFolder;
   crumb=folderLevel==='subject'?'NORCET 12 / Subject Tests / '+chosenSubject:'NORCET 12 / '+chosenFolder;
-  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b><small>Selected upload destination</small></div><span class="pill">'+((c?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(c)+'<button type="button" class="choose-folder-btn" data-choose-folder="1">✓ Use this folder for upload</button>';
+  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b><small>Upload destination</small></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category)+(category?'<button type="button" class="choose-folder-btn" data-choose-folder="1">✓ Use this folder for upload</button>':'<p class="notice">Is folder ka database record nahi mila. Add Category se folder create karein.</p>');
  }
- host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid">'+body+'</div>'+(chosenCategoryId?'<p class="folder-selected">Selected destination: '+esc(categories.find(c=>c.id===chosenCategoryId)?.name||'')+'</p>':'');
+ host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid">'+body+'</div>'+(chosenCategoryId?'<p class="folder-selected">Selected destination: '+esc(categories.find(x=>x.id===chosenCategoryId)?.name||'')+'</p>':'');
 }
 async function ensureNorcetFolders(a){
  let rows=await a.listTestCategories(true),names=new Set(rows.map(x=>x.name));
@@ -40,19 +40,25 @@ async function ensureNorcetFolders(a){
  for(let i=0;i<norcetSubjects.length;i++){const name=subjectPrefix+norcetSubjects[i];if(!names.has(name)){await a.saveTestCategory({course_id:'norcet12',name,description:'NORCET12_SUBJECT',status:'Draft',sort_order:200+i});names.add(name)}}
  return await a.listTestCategories(true);
 }
-function selectedUploadCategoryId(){return $('uploadCategory').value}
+function selectedUploadCategoryId(){return selectedCourse()==='norcet12'?chosenCategoryId:$('uploadCategory').value}
 const status=(message)=>{$('uploadStatus').textContent=message};
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function selectedCategory(){return categories.find(c=>c.id===selected)||null}
 function drawOptions(){
  const course=selectedCourse();
- const active=categories.filter(c=>c.status!=='Archived'&&((c.course_id||'general')===course));
+ if(course==='norcet12'){
+  $('otherCategoryWrap').hidden=true;
+  $('norcetFolderBrowser').hidden=false;
+  drawFolderBrowser();
+  return;
+ }
+ $('norcetFolderBrowser').hidden=true;
+ $('otherCategoryWrap').hidden=false;
+ const active=categories.filter(x=>x.status!=='Archived'&&(x.course_id||'general')===course);
  const current=$('uploadCategory').value;
- $('uploadCategory').innerHTML=active.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name.replace(subjectPrefix,''))+'</option>').join('');
- if(active.some(c=>c.id===current))$('uploadCategory').value=current;
- else if(active.some(c=>c.id===selected))$('uploadCategory').value=selected;
+ $('uploadCategory').innerHTML=active.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
+ if(active.some(x=>x.id===current))$('uploadCategory').value=current;
  else if(active.length)$('uploadCategory').selectedIndex=0;
- drawFolderBrowser();
 }
 function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);if($('totalCategories'))$('totalCategories').textContent=categories.filter(c=>c.status!=='Archived').length;if($('totalTests'))$('totalTests').textContent=tests.length;if($('publishedTests'))$('publishedTests').textContent=tests.filter(t=>t.is_published).length;if($('questionTotal'))$('questionTotal').textContent=tests.reduce((n,t)=>n+(t.questions||[]).length,0)}
 function draw(){
@@ -68,7 +74,7 @@ function drawTests(){
  $('testList').innerHTML=c?((c.tests||[]).length?c.tests.map((t,i)=>'<div class="test-row"><div><b>'+esc(t.title)+'</b><small>'+(t.questions||[]).length+' questions · '+(t.is_published?'Published':'Draft')+' · '+Math.round(((t.questions||[]).length)*0.9)+' min</small></div><div class="row-actions"><button class="secondary" data-test-action="preview" data-index="'+i+'">Preview</button><button class="secondary" data-test-action="move" data-index="'+i+'">Move</button><button class="secondary" data-test-action="duplicate" data-index="'+i+'">Duplicate</button><button class="secondary" data-test-action="publish" data-index="'+i+'">'+(t.is_published?'Unpublish':'Publish')+'</button><button class="secondary" data-test-action="export" data-index="'+i+'">Export JSON</button><button class="secondary" data-test-action="delete" data-index="'+i+'">Delete</button></div></div>').join(''):'<div class="empty">'+esc(c.name)+' mein abhi koi test nahi hai.</div>'):'<div class="empty">Select a category to see its tests.</div>';
 }
 function preview(html,name){$('studentPreview').srcdoc=html;$('previewTitle').textContent=name||'HTML test preview';$('studentView').scrollIntoView({behavior:'smooth'})}
-function setFiles(list){files=[...list];scanned=[];$('fileList').innerHTML=files.length?files.map(f=>'<div class="file-row"><span>'+esc(f.name)+'</span><span class="status">'+Math.ceil(f.size/1024)+' KB</span></div>').join(''):'No files selected.';$('uploadFiles').disabled=!files.length;$('validationResults').textContent='No validation run yet.';$('validationCount').textContent='Not checked'}
+function updateImportButton(){const hasDestination=!!selectedUploadCategoryId();$('uploadFiles').disabled=!files.length||!scanned.some(x=>!x.error)||!hasDestination}function setFiles(list){files=[...list];scanned=[];$('fileList').innerHTML=files.length?files.map(f=>'<div class="file-row"><span>'+esc(f.name)+'</span><span class="status">'+Math.ceil(f.size/1024)+' KB</span></div>').join(''):'No files selected.';$('validationResults').textContent='No validation run yet.';$('validationCount').textContent='Not checked';updateImportButton()}
 function mapQuestions(data,fileName){
  const source=Array.isArray(data?.questions)?data.questions:[];
  if(!source.length)throw new Error('No MCQs were found in this HTML file.');
@@ -108,7 +114,7 @@ async function scan(){
  $('validationCount').textContent=passed+' / '+scanned.length+' parsed';
  $('validationResults').innerHTML=scanned.map(x=>'<div class="file-row"><div><b>'+esc(x.file.name)+'</b><small>'+(x.error?esc(x.error):x.questions.length+' MCQs parsed · '+x.questions.filter(q=>q.correct>=0).length+' answer keys found · '+x.missingRationales+' rationales blank')+'</small></div><span class="status">'+(x.error?'Needs correction':x.missingRationales?'Review rationales':'Ready to import')+'</span></div>').join('');
  status(passed+' file(s) parsed. Correct answers were checked; please review the rationales and preview before importing.');
- $('uploadFiles').disabled=passed===0;
+ updateImportButton();
 }
 async function refresh(){
  const a=api();if(!a)throw new Error('DHATRI_AUTH connection is unavailable.');
@@ -152,19 +158,35 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('uploadCourse').onchange=async()=>{try{folderLevel='root';chosenFolder='';chosenSubject='';chosenCategoryId='';const a=api();await refresh();drawOptions()}catch(err){status(err.message||String(err))}};
 $('norcetFolderBrowser').onclick=e=>{
- const folder=e.target.closest('[data-folder]')?.dataset.folder,subject=e.target.closest('[data-subject]')?.dataset.subject;
- if(e.target.closest('[data-folder-back]')){folderLevel=folderLevel==='subject'?'subjects':'root';chosenSubject='';drawFolderBrowser();return}
- if(folder){chosenFolder=folder;chosenSubject='';if(folder==='Subject Tests'){folderLevel='subjects';chosenCategoryId=''}else{folderLevel='folder';chosenCategoryId=categoryForFolder(folder)?.id||''}drawFolderBrowser();return}
- if(subject){chosenSubject=subject;folderLevel='subject';chosenCategoryId=categoryForSubject(subject)?.id||'';drawFolderBrowser();return}
- if(e.target.closest('[data-choose-folder]')){const c=categories.find(x=>x.id===chosenCategoryId);if(!c){status('Folder record abhi load nahi hua. Page refresh karke dobara try karein.');return}status('Upload destination selected: '+c.name+'. Ab HTML files choose karke Validate selected files dabayein.');$('htmlFiles').scrollIntoView({behavior:'smooth',block:'center'})}
+ const folder=e.target.closest('[data-folder]')?.dataset.folder;
+ const subject=e.target.closest('[data-subject]')?.dataset.subject;
+ if(e.target.closest('[data-folder-back]')){
+  folderLevel=folderLevel==='subject'?'subjects':'root';chosenSubject='';chosenCategoryId='';drawFolderBrowser();return;
+ }
+ if(folder){
+  chosenFolder=folder;chosenSubject='';chosenCategoryId='';
+  folderLevel=folder==='Subject Tests'?'subjects':'folder';
+  if(folderLevel==='folder')chosenCategoryId=categoryForFolder(folder)?.id||'';
+  drawFolderBrowser();return;
+ }
+ if(subject){
+  chosenSubject=subject;folderLevel='subject';chosenCategoryId=categoryForSubject(subject)?.id||'';
+  drawFolderBrowser();return;
+ }
+ if(e.target.closest('[data-choose-folder]')){
+  const category=categories.find(x=>x.id===chosenCategoryId);
+  if(!category){status('Folder record nahi mila. Add Category mein folder banayein ya refresh karein.');return}
+  status('Destination selected: '+category.name+'. Ab HTML files select karke Validate aur Import karein.');
+  updateImportButton();$('htmlFiles').scrollIntoView({behavior:'smooth',block:'center'});
+ }
 };
-$('uploadCategory').onchange=()=>{selected=$('uploadCategory').value};
+$('uploadCategory').onchange=()=>{selected=$('uploadCategory').value;updateImportButton()};
 $('htmlFiles').onchange=e=>setFiles(e.target.files);
 $('scanFiles').onclick=scan;
 $('previewFirst').onclick=async()=>{if(!files.length)return;preview(await files[0].text(),files[0].name)};
 $('uploadFiles').onclick=async()=>{
  const a=api(),categoryId=selectedUploadCategoryId(),category=categories.find(c=>c.id===categoryId),courseId=selectedCourse(),valid=scanned.filter(x=>!x.error);
- if(!category||!valid.length){status('Pehle category select karein aur valid HTML files scan karein.');return}
+ if(!category||!valid.length){status('Pehle course ka folder select karein, HTML files validate karein, phir import karein.');return}if(courseId==='norcet12'&&category.course_id!=='norcet12'){status('Selected folder NORCET 12 course ka nahi hai.');return}if(courseId!=='norcet12'&&(category.course_id||'general')!==courseId){status('Selected category aur course match nahi karte.');return}
  const button=$('uploadFiles');button.disabled=true;let saved=0,bankSaved=0;
  try{
   await a.ready();if(!(await a.isAdmin()))throw new Error('Admin access required.');
@@ -181,14 +203,14 @@ $('uploadFiles').onclick=async()=>{
    status('Saving '+(n+1)+'/'+valid.length+': '+item.file.name);
    await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false});
    const rows=await a.listAdminTests(true),record=rows.find(x=>!beforeIds.has(x.id));
-   if(!record)throw new Error('Test saved but could not find its database record to attach to category: '+item.file.name);
+   if(!record)throw new Error('Test save hone ke baad database list mein nahi mila. Supabase admin_tests insert ya read permission check karein: '+item.file.name);
    await a.linkTestToCategory(categoryId,record.id,saved);
    const bankRecords=questions.map(q=>({course_id:courseId==='general'?null:courseId,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
    try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){console.warn('Question Bank import warning:',bankError.message||bankError)}
    saved++;
   }
   await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) '+$('uploadCourse').selectedOptions[0].textContent+' course mein, '+category.name+' folder se link hokar Draft save hue. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ko dikhane ke liye test par Publish dabayein.');
- }catch(error){status('Import ruk gaya. '+saved+' test(s) successfully save hue. Error: '+(error.message||String(error)));await refresh().catch(()=>{})}
+ }catch(error){status('Import ruk gaya. '+saved+' test(s) successfully save hue. Error: '+(error.message||String(error)));console.error('DHATRIPATH HTML import failed:',error);await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
 $('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim();if(!name)return;try{const created=await a.saveTestCategory({name,description:$('categoryDesc').value.trim(),status:'Draft',sort_order:categories.length+1});selected=created.id;e.target.reset();await refresh();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
