@@ -213,7 +213,7 @@ $('uploadFiles').onclick=async()=>{
    try{const data=await requestExistingImporter(file);prepared.push({file,questions:mapQuestions(data,file.name),title:file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim()||file.name})}
    catch(fileError){failedFiles.push({name:file.name,error:fileError.message||String(fileError)});console.warn('Skipping unsupported HTML file '+file.name,fileError)}
   }
-  if(!prepared.length)throw new Error('Koi bhi selected HTML file import ke liye valid nahi mili. Failed files: '+failedFiles.map(x=>x.name).join(', '));
+  if(!prepared.length){const details=failedFiles.map(x=>x.name+': '+x.error).join(' | ');throw new Error('Koi bhi HTML file parse nahi hui. Har file ka asli error: '+details);}
   status('Step 2/3: '+prepared.length+' valid files; '+failedFiles.length+' unsupported files alag rakhi gayi hain. Existing tests aur duplicates check ho rahe hain...');
   const existing=await a.listAdminTests(true),courseKey=courseId==='general'?null:courseId,byTitle=new Map();
   for(const test of existing){if((test.course_id??null)!==courseKey)continue;const key=String(test.title||'').trim().toLowerCase();if(!byTitle.has(key))byTitle.set(key,[]);byTitle.get(key).push(test)}
