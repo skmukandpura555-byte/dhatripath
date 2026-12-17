@@ -192,7 +192,7 @@ $('uploadFiles').onclick=async()=>{
   await a.ready();if(!(await a.isAdmin()))throw new Error('Admin access required.');
   for(let n=0;n<valid.length;n++){
    const item=valid[n],base=item.file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim();
-   const beforeRows=await a.listAdminTests(true),beforeIds=new Set(beforeRows.map(x=>x.id));
+   
    let questions=item.questions;
    if(typeof parent.moveInlineTestImages==='function'){
     questions=[];
@@ -201,9 +201,8 @@ $('uploadFiles').onclick=async()=>{
    const counts={};questions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
    const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
    status('Saving '+(n+1)+'/'+valid.length+': '+item.file.name);
-   await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false});
-   const rows=await a.listAdminTests(true),record=rows.find(x=>!beforeIds.has(x.id));
-   if(!record)throw new Error('Test save hone ke baad database list mein nahi mila. Supabase admin_tests insert ya read permission check karein: '+item.file.name);
+   const record=await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false,returnRecord:true});
+   if(!record?.id)throw new Error('Test database se ID return nahi hui: '+item.file.name);
    await a.linkTestToCategory(categoryId,record.id,saved);
    const bankRecords=questions.map(q=>({course_id:courseId==='general'?null:courseId,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
    try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){console.warn('Question Bank import warning:',bankError.message||bankError)}
