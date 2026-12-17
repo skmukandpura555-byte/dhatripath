@@ -211,11 +211,12 @@ $('uploadFiles').onclick=async()=>{
   status('Step 2/3: Existing tests aur duplicate files check ho rahe hain...');
   const existing=await a.listAdminTests(true),courseKey=courseId==='general'?null:courseId,byTitle=new Map();
   for(const test of existing){if((test.course_id??null)!==courseKey)continue;const key=String(test.title||'').trim().toLowerCase();if(!byTitle.has(key))byTitle.set(key,[]);byTitle.get(key).push(test)}
-  const ready=[];
-  for(const item of prepared){const key=item.title.toLowerCase(),matches=byTitle.get(key)||[];if(matches.some(test=>sameQuestions(item.questions,test.questions))){skipped++;continue}if(matches.length)throw new Error('Title conflict: "'+item.title+'" naam ka test pehle se hai lekin MCQs alag hain. Is file ka naam badal kar dobara upload karein. Abhi koi naya test save nahi hua.');ready.push(item);byTitle.set(key,[{title:item.title,questions:item.questions}])}
+  const ready=[],reused=[];
+  for(const item of prepared){const key=item.title.toLowerCase(),matches=byTitle.get(key)||[],same=matches.find(test=>sameQuestions(item.questions,test.questions));if(same){skipped++;if(same.id)reused.push(same);continue}if(matches.length)throw new Error('Title conflict: "'+item.title+'" naam ka test pehle se hai lekin MCQs alag hain. Is file ka naam badal kar dobara upload karein. Abhi koi naya test save nahi hua.');ready.push(item);byTitle.set(key,[{title:item.title,questions:item.questions}])}
   if(!ready.length){await refresh();status('Koi naya test upload nahi hua. '+skipped+' test(s) pehle se same title aur MCQs ke saath maujood the; duplicate nahi banaye.');return}
   status('Step 3/3: '+ready.length+' naye tests upload ho rahe hain. Existing '+skipped+' duplicate tests skip hue.');
   await a.setTestCategoryStatus(categoryId,'Published');
+  for(let i=0;i<reused.length;i++)await a.linkTestToCategory(categoryId,reused[i].id,i);
   for(let n=0;n<ready.length;n++){
    const item=ready[n];currentFile=item.file.name;let finalQuestions=item.questions;
    if(typeof parent.moveInlineTestImages==='function'){
