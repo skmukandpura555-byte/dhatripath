@@ -57,3 +57,13 @@ body{background:#f5f6f8;color:#172235}
  .actions button:last-child{grid-column:auto}
  #categoryPanel .toolbar{grid-template-columns:1fr}
 }
+
+
+/* Full-page layout inside DHATRIPATH Admin */
+html,body{width:100%;min-height:100%;margin:0;padding:0}
+body{background:#f5f6f8}
+.wrap{width:100%;max-width:none;min-height:100vh;margin:0;padding:12px 14px 30px;box-sizing:border-box}
+.top{margin-top:0;padding-top:2px}
+#bulk,#categoryPanel>.panel{width:100%;box-sizing:border-box}
+@media(min-width:900px){.wrap{padding:18px 24px 36px}.panel{max-width:none}}
+@media(max-width:600px){.wrap{padding:8px 10px 24px}.top{padding-top:0}.panel{width:100%}}
