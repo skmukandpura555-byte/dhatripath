@@ -861,22 +861,30 @@ async function admin(){
   const questions=[];
   for(let n=0;n<starts.length;n++){
    const block=lines.slice(starts[n],starts[n+1]??lines.length);
-   let questionText=block[0].replace(/^(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)\-:]\s*/i,'').trim();
-   const options=[],answerLines=[];let explanation='',inExplanation=false;
-   for(const line of block.slice(1)){
-    const opt=line.match(/^([A-D])\s*[).:\-]\s*(.+)$/i);
-    const ans=line.match(/^(?:correct\s*)?(?:answer|ans)\s*[:.\-]?\s*([A-D])\b/i);
-    if(opt){inExplanation=false;options.push({letter:opt[1].toUpperCase(),text:opt[2].trim(),correct:false});continue}
-    if(ans){answerLines.push(ans[1].toUpperCase());inExplanation=false;continue}
-    if(/^(?:explanation|rationale|solution)\s*[:.\-]/i.test(line)){inExplanation=true;explanation+=(explanation?' ':'')+line.replace(/^(?:explanation|rationale|solution)\s*[:.\-]\s*/i,'');continue}
-    if(inExplanation){explanation+=(explanation?' ':'')+line;continue}
-    if(options.length===0)questionText+=' '+line;
+   const questionHead=block[0].replace(/^(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)\-:]\s*/i,'').trim();
+   const rest=block.slice(1).join('\n');
+   const answerMatch=/(?:^|\n)\s*(?:correct\s*)?(?:answer|ans)\s*[:.\-]?\s*\(?([A-D])\)?\b/i.exec(rest);
+   const explanationMatch=/(?:^|\n)\s*(?:explanation|rationale|solution)\s*[:.\-]/i.exec(rest);
+   const cutPoints=[answerMatch?.index,explanationMatch?.index].filter(x=>x!==undefined);
+   const optionArea=rest.slice(0,cutPoints.length?Math.min(...cutPoints):rest.length);
+   const markerRe=/\b([A-D])\s*[).:\-]\s*/gi,markers=[...optionArea.matchAll(markerRe)];
+   let sequence=-1;
+   for(let k=0;k<=markers.length-4;k++){
+    if(markers[k][1].toUpperCase()==='A'&&markers[k+1][1].toUpperCase()==='B'&&markers[k+2][1].toUpperCase()==='C'&&markers[k+3][1].toUpperCase()==='D'){sequence=k;break}
    }
-   if(options.length!==4)throw new Error('Question '+(n+1)+' does not contain all four A–D options. Put A), B), C) and D) on separate lines.');
-   if(!answerLines.length)throw new Error('Question '+(n+1)+' does not include a correct answer. Use the format Answer: B.');
-   const answer=answerLines[0];if(!options.some(o=>o.letter===answer))throw new Error('Question '+(n+1)+' has an answer that does not match options A–D.');
-   options.forEach(o=>o.correct=o.letter===answer);
-   questions.push({questionText,options,explanation});
+   if(sequence<0)throw new Error('Question '+(n+1)+' options ka format identify nahi hua. Bulk importer ab A-D ko same line ya alag lines dono mein read karta hai; is question mein A), B), C), D) labels verify karein.');
+   const chosen=markers.slice(sequence,sequence+4);
+   const before=optionArea.slice(0,chosen[0].index).replace(/\s+/g,' ').trim();
+   const questionText=(questionHead+(before?' '+before:'')).trim();
+   const options=chosen.map((m,j)=>{
+    const textStart=m.index+m[0].length,endAt=j<3?chosen[j+1].index:optionArea.length;
+    return optionArea.slice(textStart,endAt).replace(/[\n\r]+/g,' ').replace(/\s+/g,' ').trim();
+   });
+   if(options.some(x=>!x))throw new Error('Question '+(n+1)+' has an empty A-D option. Please check the source HTML.');
+   const answer=answerMatch?.[1]?.toUpperCase();
+   if(!answer)throw new Error('Question '+(n+1)+' does not include a correct answer. Use the format Answer: B.');
+   const explanation=explanationMatch?rest.slice(explanationMatch.index).replace(/^\s*(?:explanation|rationale|solution)\s*[:.\-]\s*/i,'').replace(/\s+/g,' ').trim():'';
+   questions.push({questionText,options:options.map((text,i)=>({letter:'ABCD'[i],text,correct:'ABCD'[i]===answer})),explanation});
   }
   return {title:'Pasted MCQ Test',durationMinutes:dhatriDurationMinutes(questions.length),questions};
  }
