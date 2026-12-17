@@ -51,8 +51,9 @@ function drawOptions(){
  if(selected&&active.some(c=>c.id===selected))$('uploadCategory').value=selected;
  drawFolderBrowser();
 }
+function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);$('totalCategories').textContent=categories.filter(c=>c.status!=='Archived').length;$('totalTests').textContent=tests.length;$('publishedTests').textContent=tests.filter(t=>t.is_published).length;$('questionTotal').textContent=tests.reduce((n,t)=>n+(t.questions||[]).length,0)}
 function draw(){
- drawOptions();
+ updateStats();drawOptions();
  const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
  const list=categories.filter(c=>(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
  $('categoryList').innerHTML=list.map(c=>'<div class="category-row '+(c.id===selected?'active':'')+'" data-category="'+esc(c.id)+'"><div><b>'+esc(c.name)+'</b><small>'+esc(c.description)+' · '+(c.tests||[]).length+' tests</small></div><div class="row-actions"><span class="status">'+esc(c.status)+'</span><button class="secondary" data-action="rename" data-id="'+esc(c.id)+'">Rename</button><button class="secondary" data-action="up" data-id="'+esc(c.id)+'">↑</button><button class="secondary" data-action="down" data-id="'+esc(c.id)+'">↓</button><button class="secondary" data-action="publish-category" data-id="'+esc(c.id)+'">'+(c.status==='Published'?'Unpublish':'Publish')+'</button><button class="secondary" data-action="archive" data-id="'+esc(c.id)+'">'+(c.status==='Archived'?'Restore':'Archive')+'</button><button class="secondary" data-action="export-category" data-id="'+esc(c.id)+'">Export</button><button class="secondary" data-action="delete-category" data-id="'+esc(c.id)+'">Delete</button></div></div>').join('')||'<p class="empty">No categories match.</p>';
