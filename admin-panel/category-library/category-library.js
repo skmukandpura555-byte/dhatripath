@@ -45,7 +45,6 @@ function selectedUploadCategoryId(){return selectedCourse()==='norcet12'?chosenC
 const status=(message)=>{$('uploadStatus').textContent=message};
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function selectedCategory(){return categories.find(c=>c.id===selected)||null}
-function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);$('totalCategories').textContent=categories.filter(c=>c.status!=='Archived').length;$('totalTests').textContent=tests.length;$('publishedTests').textContent=tests.filter(t=>t.is_published).length;$('questionTotal').textContent=tests.reduce((n,t)=>n+(t.questions||[]).length,0)}
 function drawOptions(){
  const active=categories.filter(c=>c.status!=='Archived');
  $('uploadCategory').innerHTML=active.filter(c=>!c.name.startsWith(subjectPrefix)&&!norcetFolders.includes(c.name)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
@@ -53,7 +52,7 @@ function drawOptions(){
  drawFolderBrowser();
 }
 function draw(){
- updateStats();drawOptions();
+ drawOptions();
  const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
  const list=categories.filter(c=>(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
  $('categoryList').innerHTML=list.map(c=>'<div class="category-row '+(c.id===selected?'active':'')+'" data-category="'+esc(c.id)+'"><div><b>'+esc(c.name)+'</b><small>'+esc(c.description)+' · '+(c.tests||[]).length+' tests</small></div><div class="row-actions"><span class="status">'+esc(c.status)+'</span><button class="secondary" data-action="rename" data-id="'+esc(c.id)+'">Rename</button><button class="secondary" data-action="up" data-id="'+esc(c.id)+'">↑</button><button class="secondary" data-action="down" data-id="'+esc(c.id)+'">↓</button><button class="secondary" data-action="publish-category" data-id="'+esc(c.id)+'">'+(c.status==='Published'?'Unpublish':'Publish')+'</button><button class="secondary" data-action="archive" data-id="'+esc(c.id)+'">'+(c.status==='Archived'?'Restore':'Archive')+'</button><button class="secondary" data-action="export-category" data-id="'+esc(c.id)+'">Export</button><button class="secondary" data-action="delete-category" data-id="'+esc(c.id)+'">Delete</button></div></div>').join('')||'<p class="empty">No categories match.</p>';
@@ -145,7 +144,7 @@ $('norcetFolderBrowser').onclick=e=>{
 };
 $('uploadCategory').onchange=()=>{selected=$('uploadCategory').value};
 $('htmlFiles').onchange=e=>setFiles(e.target.files);
-$('scanFiles').onclick=scan;$('runValidation').onclick=scan;
+$('scanFiles').onclick=scan;
 $('previewFirst').onclick=async()=>{if(!files.length)return;preview(await files[0].text(),files[0].name)};
 $('uploadFiles').onclick=async()=>{
  const a=api(),categoryId=selectedUploadCategoryId(),category=categories.find(c=>c.id===categoryId),courseId=selectedCourse(),valid=scanned.filter(x=>!x.error);
@@ -182,10 +181,6 @@ $('exportLibrary').onclick=()=>download('dhatripath-category-library.json',JSON.
 $('previewMobile').onclick=()=>$('studentPreview').classList.add('mobile');$('previewDesktop').onclick=()=>$('studentPreview').classList.remove('mobile');
 $('categoryList').onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;e.stopPropagation();b.disabled=true;try{await categoryAction(b.dataset.action,b.dataset.id)}catch(err){alert(err.message||String(err))}finally{b.disabled=false}};
 $('testList').onclick=async e=>{const b=e.target.closest('[data-test-action]');if(!b)return;b.disabled=true;try{await testAction(b.dataset.testAction,Number(b.dataset.index))}catch(err){alert(err.message||String(err))}finally{b.disabled=false}};
-$('refreshReports').onclick=async()=>{
- const a=api();$('reportRows').textContent='Loading reports...';
- try{await a.ready();if(!(await a.isAdmin()))throw new Error('Admin sign-in required.');const rows=await a.getAdminAttemptAnalytics(),arr=Array.isArray(rows)?rows:[];const attempts=arr.reduce((s,r)=>s+Number(r.attempts||r.total_attempts||1),0),avg=arr.length?arr.reduce((s,r)=>s+Number(r.average_accuracy??r.accuracy??0),0)/arr.length:0,students=new Set(arr.map(r=>r.user_id||r.student_id).filter(Boolean)).size;$('reportSummary').innerHTML='<article><b>'+attempts+'</b><span>Attempts / records</span></article><article><b>'+avg.toFixed(1)+'%</b><span>Average accuracy</span></article><article><b>'+students+'</b><span>Students identified</span></article><article><b>'+arr.length+'</b><span>Report rows</span></article>';$('reportRows').innerHTML=arr.length?arr.slice(0,100).map(r=>'<div class="file-row"><div><b>'+esc(r.test_title||r.title||r.test_name||'Student test activity')+'</b><small>Attempts: '+esc(r.attempts??r.total_attempts??'—')+' · Accuracy: '+esc(r.average_accuracy??r.accuracy??'—')+' · Score: '+esc(r.average_score??r.score??'—')+'</small></div><span class="status">'+esc(r.student_name||r.email||'Analytics')+'</span></div>').join(''):'<div class="empty">No analytics rows returned yet.</div>'}catch(err){$('reportRows').textContent=err.message||'Reports could not be loaded.'}
-};
 (async()=>{
  const a=api();if(!a){$('connectionState').textContent='CONNECTION MISSING';status('Main app ke saath connection nahi bana. DHATRIPATH refresh karein.');return}
  $('connectionState').textContent='CONNECTING TO SUPABASE';
