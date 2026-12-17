@@ -1189,12 +1189,6 @@ async function admin(){
  document.getElementById('mcqLibSearch').addEventListener('input',e=>drawMcqLibrary(e.target.value));
  let mcqLibrarySendTargets=[];
  drawMcqUploadSummary();
- // Additive module entry: keep all existing admin sections and their order unchanged.
- const categoryLibrarySection=document.createElement('section');
- categoryLibrarySection.className='admin-form-card';
- categoryLibrarySection.id='dhatripathCategoryLibrary';
- categoryLibrarySection.innerHTML='<span class="module-kicker">TEST MANAGEMENT</span><h2>Category Library</h2><p class="muted">Bulk HTML upload, category management, validation, student preview and reports.</p><iframe title="DHATRIPATH Category Library" src="admin-panel/category-library/index.html" style="width:100%;min-height:1100px;border:0;border-radius:12px;background:transparent" loading="lazy"></iframe>';
- moduleView.appendChild(categoryLibrarySection);
  // Admin navigation: open one section at a time, like separate pages.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
@@ -1210,8 +1204,7 @@ async function admin(){
   ['PDF to MCQ Test','PDF se 20, 50, 100 ya saare MCQs ka test banayein.','⇧'],
     ['Student Performance','Students ke test attempts aur learning report dekhein.','▥'],
   ['Students Folder','Registered students, profile, purchase status aur manual reminders dekhein.','👥'],
-  ['MCQ Folder Library','Subject → PDF/Test → har MCQ ki list dekhein.','📁'],
-  ['Category Library','Bulk HTML upload, test categories, validation, preview aur reports.','🗂️']
+  ['MCQ Folder Library','Subject → PDF/Test → har MCQ ki list dekhein.','📁']
  ];
  const backButton=document.createElement('button');backButton.type='button';backButton.className='outline-button';backButton.textContent='← Back to Admin Panel';backButton.style.cssText='width:100%;margin:0 0 14px';
  function showAdminMenu(){
