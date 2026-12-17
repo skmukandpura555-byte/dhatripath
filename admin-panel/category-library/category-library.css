@@ -67,3 +67,66 @@ body{background:#f5f6f8}
 #bulk,#categoryPanel>.panel{width:100%;box-sizing:border-box}
 @media(min-width:900px){.wrap{padding:18px 24px 36px}.panel{max-width:none}}
 @media(max-width:600px){.wrap{padding:8px 10px 24px}.top{padding-top:0}.panel{width:100%}}
+
+
+/* Full-bleed, top-aligned Category Library workspace */
+html{min-height:100%;background:#f3f5f8}
+body{min-height:100vh;margin:0;padding:0;background:#f3f5f8}
+.wrap{display:flex;flex-direction:column;gap:12px;width:100%;max-width:none;min-height:100vh;margin:0;padding:10px 12px 22px}
+.top{width:100%;margin:0;padding:4px 2px 12px;align-items:center}
+.top>div{min-width:0}
+.top h1{font-size:clamp(21px,3vw,27px);line-height:1.15}
+.top p{font-size:12px;line-height:1.4}
+.tab-switch{width:100%;margin:0;gap:8px}
+.tab-switch button{min-height:50px}
+.tab-switch button small{display:none}
+.tab-panel,.panel{width:100%;max-width:none}
+#bulk{flex:1}
+#bulk.panel{margin:0;padding:clamp(14px,2vw,22px)}
+#bulk .heading{margin-bottom:12px}
+#bulk .section-help{max-width:680px}
+#bulk>label{max-width:none}
+#norcetFolderBrowser{width:100%;margin:12px 0;padding:clamp(11px,1.5vw,16px);background:#f8fafc;border-color:#dce2ea}
+.folder-browser-head{margin-bottom:10px}
+.folder-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.folder-card{min-width:0;min-height:76px;padding:12px;border-radius:12px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.folder-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(20,35,55,.06)}
+.folder-copy b{line-height:1.3}
+.folder-copy small{line-height:1.35}
+#htmlFiles{width:100%}
+.filelist{width:100%;margin:10px 0}
+.actions{width:100%;grid-template-columns:1fr 1fr}
+.actions button:last-child{grid-column:auto}
+.notice{width:100%;margin-bottom:0}
+#categoryPanel{width:100%}
+#categoryPanel>.panel{margin:0 0 12px}
+#studentView{width:100%;margin:0}
+#studentPreview{min-height:72vh}
+footer{width:100%;padding:8px 0 0}
+@media(min-width:1100px){
+ .wrap{padding:14px 20px 24px;gap:14px}
+ .folder-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .wrap{padding:8px 9px 18px;gap:9px}
+ .top{padding:2px 1px 10px}
+ .top h1{font-size:21px}
+ .tab-switch{padding:4px;gap:5px}
+ .tab-switch button{min-height:46px;padding:8px 5px}
+ .panel{margin:0 0 9px}
+ #bulk.panel{padding:13px}
+ .folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .folder-card{min-height:70px;padding:9px;gap:8px}
+ .folder-icon{width:31px;height:31px;font-size:17px}
+ .folder-copy b{font-size:12px}
+ .folder-copy small{font-size:10px}
+ .folder-arrow{font-size:20px}
+ .actions{grid-template-columns:1fr 1fr;gap:7px}
+ .actions button{min-height:44px;padding:9px 7px;font-size:11px}
+ .actions button:last-child{grid-column:auto}
+ #studentPreview{min-height:65vh}
+}
+@media(max-width:360px){
+ .folder-grid{grid-template-columns:1fr}
+ .actions{grid-template-columns:1fr}
+}
