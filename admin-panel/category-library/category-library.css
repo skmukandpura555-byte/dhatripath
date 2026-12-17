@@ -130,3 +130,40 @@ footer{width:100%;padding:8px 0 0}
  .folder-grid{grid-template-columns:1fr}
  .actions{grid-template-columns:1fr}
 }
+
+
+/* Compact folder tiles and remove grid gaps in the selected-folder view */
+.tab-switch{order:0;margin:0 0 8px}
+.top{order:1}
+#bulk{order:2}
+#categoryPanel{order:2}
+#studentView{order:3}
+#norcetFolderBrowser{margin:8px 0;padding:10px 12px}
+.folder-browser-head{margin:0 0 8px}
+.folder-browser-head h3{font-size:16px;margin:2px 0}
+.folder-breadcrumb{padding:6px 9px;margin-bottom:8px;font-size:10px}
+.folder-grid-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.folder-grid-cards .folder-card{min-height:54px;padding:7px 9px;gap:7px;border-radius:9px}
+.folder-grid-cards .folder-icon{width:27px;height:27px;font-size:15px;border-radius:7px}
+.folder-grid-cards .folder-copy b{font-size:11px;line-height:1.2}
+.folder-grid-cards .folder-copy small{font-size:9px;margin-top:2px;line-height:1.2}
+.folder-grid-cards .folder-arrow{font-size:19px}
+.folder-grid-open{display:block;width:100%}
+.folder-grid-open .folder-open-head{margin:0 0 7px;padding:9px 11px}
+.folder-grid-open .folder-test-list{margin:0 0 8px}
+.folder-grid-open .folder-test-item{padding:8px 10px;margin:5px 0}
+.choose-folder-btn{display:block;width:auto;max-width:100%;min-height:38px;margin:6px 0 0;padding:8px 14px;border-radius:9px;font-size:12px;line-height:1.2}
+.folder-selected{display:inline-block;margin:7px 0 0;padding:6px 9px;font-size:10px}
+@media(max-width:700px){
+ .tab-switch{margin-bottom:6px}
+ .folder-grid-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .folder-grid-cards .folder-card{min-height:49px;padding:6px 7px}
+ .folder-grid-cards .folder-icon{width:24px;height:24px;font-size:13px}
+ .folder-grid-cards .folder-copy b{font-size:10px}
+ .folder-grid-cards .folder-copy small{font-size:8px}
+ .folder-grid-cards .folder-arrow{font-size:17px}
+ #norcetFolderBrowser{padding:8px;margin:6px 0}
+ .folder-grid-open .folder-open-head{padding:8px}
+ .choose-folder-btn{min-height:36px;margin-top:5px;padding:7px 11px}
+}
+@media(max-width:360px){.folder-grid-cards{grid-template-columns:1fr 1fr}}
