@@ -897,6 +897,11 @@ async function admin(){
   }
   return output;
  }
+
+ // Expose the existing approved importer to the isolated Category Library iframe.
+ window.unpackNnlHtml=unpackNnlHtml;
+ window.detectImportedSubject=detectImportedSubject;
+ window.moveInlineTestImages=moveInlineTestImages;
  document.getElementById('htmlImportPreviewBtn').onclick=async()=>{
   const file=document.getElementById('htmlImportFile').files[0],status=document.getElementById('htmlImportStatus'),btn=document.getElementById('htmlImportPreviewBtn');
   if(!file){status.textContent='Upload an HTML file.';return}
