@@ -224,4 +224,6 @@ $('testList').onclick=async e=>{const b=e.target.closest('[data-test-action]');i
  try{await a.ready();if(!(await a.isAdmin()))throw new Error('SIGN IN REQUIRED');await refresh();$('connectionState').textContent='SUPABASE CONNECTED · ADMIN';status('Connected. Categories aur tests Supabase database se load hue.')}
  catch(err){$('connectionState').textContent='SETUP REQUIRED';status(err.message||String(err));$('categoryList').innerHTML='<p class="empty">'+esc(err.message||String(err))+'</p>'}
 })();
+
+try{const reportHeight=()=>parent.postMessage({type:'dhatripath-category-resize',height:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)},location.origin);new ResizeObserver(reportHeight).observe(document.body);window.addEventListener('load',reportHeight);setTimeout(reportHeight,100);setTimeout(reportHeight,500)}catch(e){}
 })();
