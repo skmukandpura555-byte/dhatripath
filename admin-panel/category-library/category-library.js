@@ -37,8 +37,8 @@ function drawFolderBrowser(){
 }
 async function ensureNorcetFolders(a){
  let rows=await a.listTestCategories(true),names=new Set(rows.map(x=>x.name));
- for(let i=0;i<norcetFolders.length;i++){const name=norcetFolders[i];if(!names.has(name)){await a.saveTestCategory({name,description:'NORCET12_FOLDER',status:'Draft',sort_order:100+i});names.add(name)}}
- for(let i=0;i<norcetSubjects.length;i++){const name=subjectPrefix+norcetSubjects[i];if(!names.has(name)){await a.saveTestCategory({name,description:'NORCET12_SUBJECT',status:'Draft',sort_order:200+i});names.add(name)}}
+ for(let i=0;i<norcetFolders.length;i++){const name=norcetFolders[i];if(!names.has(name)){await a.saveTestCategory({course_id:'norcet12',name,description:'NORCET12_FOLDER',status:'Draft',sort_order:100+i});names.add(name)}}
+ for(let i=0;i<norcetSubjects.length;i++){const name=subjectPrefix+norcetSubjects[i];if(!names.has(name)){await a.saveTestCategory({course_id:'norcet12',name,description:'NORCET12_SUBJECT',status:'Draft',sort_order:200+i});names.add(name)}}
  return await a.listTestCategories(true);
 }
 function selectedUploadCategoryId(){return selectedCourse()==='norcet12'?chosenCategoryId:$('uploadCategory').value}
@@ -56,7 +56,7 @@ function draw(){
  updateStats();drawOptions();
  const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
  const course=$('categoryCourse')?.value||'norcet12';
- const list=categories.filter(c=>(!c.course_id||c.course_id===course)&&(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
+ const list=categories.filter(c=>c.course_id===course&&(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
  $('categoryList').innerHTML=list.map(c=>'<div class="category-row '+(c.id===selected?'active':'')+'" data-category="'+esc(c.id)+'"><div><b>'+esc(c.name)+'</b><small>'+(c.course_id?esc(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum',general:'General Practice'})[c.course_id]||c.course_id):'General / Legacy')+' · '+(c.tests||[]).length+' tests</small></div><div class="row-actions"><span class="status">'+esc(c.status)+'</span><button class="secondary" data-action="rename" data-id="'+esc(c.id)+'">Rename</button><button class="secondary" data-action="up" data-id="'+esc(c.id)+'">↑</button><button class="secondary" data-action="down" data-id="'+esc(c.id)+'">↓</button><button class="secondary" data-action="publish-category" data-id="'+esc(c.id)+'">'+(c.status==='Published'?'Unpublish':'Publish')+'</button><button class="secondary" data-action="archive" data-id="'+esc(c.id)+'">'+(c.status==='Archived'?'Restore':'Archive')+'</button><button class="secondary" data-action="export-category" data-id="'+esc(c.id)+'">Export</button><button class="secondary" data-action="delete-category" data-id="'+esc(c.id)+'">Delete</button></div></div>').join('')||'<p class="empty">No categories match.</p>';
  $('categoryList').querySelectorAll('[data-category]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;selected=el.dataset.category;draw()});
  drawTests();
