@@ -10,6 +10,7 @@ let categories=[],files=[],scanned=[],selected=null;
 const subjectPrefix='Subject Tests / ';
 let folderLevel='root',chosenFolder='',chosenSubject='',chosenCategoryId='';
 const folderIcons={'Grand Test':'▤','Mini Tests':'▣','Subject Tests':'▦','Previous Year Questions (PYQ)':'▤','Special Practice':'◎','Daily Challenge':'◷'};
+function displayFolderName(name){return name==='Grand Test'?'Full Mock Tests':name}
 function categoryForFolder(name){return categories.find(c=>c.name===name&&c.course_id==='norcet12')||null}
 function categoryForSubject(name){return categories.find(c=>c.name===subjectPrefix+name&&c.course_id==='norcet12')||null}
 function folderTestsHtml(category){
@@ -28,8 +29,8 @@ function drawFolderBrowser(){
   body=norcetSubjects.map(name=>{const category=categoryForSubject(name);return '<button type="button" class="folder-card" data-subject="'+esc(name)+'"><span class="folder-icon">▣</span><span class="folder-copy"><b>'+esc(name)+'</b><small>'+(category?.tests||[]).length+' Tests</small></span><span class="folder-arrow">›</span></button>'}).join('');
  }else{
   const category=folderLevel==='subject'?categoryForSubject(chosenSubject):categoryForFolder(chosenFolder);
-  title=folderLevel==='subject'?chosenSubject:chosenFolder;
-  crumb=folderLevel==='subject'?'NORCET 12 / Subject Tests / '+chosenSubject:'NORCET 12 / '+chosenFolder;
+  title=folderLevel==='subject'?chosenSubject:displayFolderName(chosenFolder);
+  crumb=folderLevel==='subject'?'NORCET 12 / Subject Tests / '+chosenSubject:'NORCET 12 / '+displayFolderName(chosenFolder);
   body='<div class="folder-open-head"><div><b>'+esc(title)+'</b></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category);
  }
  host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid '+(folderLevel==='root'||folderLevel==='subjects'?'folder-grid-cards':'folder-grid-open')+'">'+body+'</div>';
