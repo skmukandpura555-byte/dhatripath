@@ -54,7 +54,7 @@ function drawOptions(){
  else if(active.length)$('uploadCategory').selectedIndex=0;
  drawFolderBrowser();
 }
-function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);$('totalCategories').textContent=categories.filter(c=>c.status!=='Archived').length;$('totalTests').textContent=tests.length;$('publishedTests').textContent=tests.filter(t=>t.is_published).length;$('questionTotal').textContent=tests.reduce((n,t)=>n+(t.questions||[]).length,0)}
+function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);if($('totalCategories'))$('totalCategories').textContent=categories.filter(c=>c.status!=='Archived').length;if($('totalTests'))$('totalTests').textContent=tests.length;if($('publishedTests'))$('publishedTests').textContent=tests.filter(t=>t.is_published).length;if($('questionTotal'))$('questionTotal').textContent=tests.reduce((n,t)=>n+(t.questions||[]).length,0)}
 function draw(){
  updateStats();drawOptions();
  const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
