@@ -98,10 +98,24 @@ function mapQuestions(data,fileName){
   return {question,options,correct,explanation,subject:subjectInfo.subject||'Nursing Foundation',topic:subjectInfo.topic||'General',source_file_name:fileName};
  });
 }
+async function getExistingImporter(){
+ const owners=[window.parent,window.top,window];
+ for(let attempt=0;attempt<20;attempt++){
+  for(const owner of owners){
+   try{const fn=owner&&owner.unpackNnlHtml;if(typeof fn==='function')return fn.bind(owner)}catch(e){}
+  }
+  await new Promise(resolve=>setTimeout(resolve,150));
+ }
+ return null;
+}
 async function scan(){
  if(!files.length){status('Pehle HTML files select karein.');return}
- const unpack=parent.unpackNnlHtml;
- if(typeof unpack!=='function'){status('Existing DHATRIPATH HTML importer load nahi hua. Main app ko refresh karke dobara try karein.');return}
+ const unpack=await getExistingImporter();
+ if(typeof unpack!=='function'){
+  status('Importer bridge nahi mila. Admin Panel ko main DHATRIPATH page se kholkar dobara try karein; direct Category Library URL se nahi.');
+  $('validationResults').textContent='Main app importer unavailable. Open Admin Panel from DHATRIPATH home page.';
+  return;
+ }
  scanned=[];$('validationResults').textContent='Files are being checked...';
  for(const file of files){
   try{
