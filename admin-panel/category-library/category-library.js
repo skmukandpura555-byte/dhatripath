@@ -55,7 +55,8 @@ function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);$('totalCa
 function draw(){
  updateStats();drawOptions();
  const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
- const course=$('categoryCourse')?.value||'norcet12';\n const list=categories.filter(c=>(!c.course_id||c.course_id===course)&&(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
+ const course=$('categoryCourse')?.value||'norcet12';
+ const list=categories.filter(c=>(!c.course_id||c.course_id===course)&&(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
  $('categoryList').innerHTML=list.map(c=>'<div class="category-row '+(c.id===selected?'active':'')+'" data-category="'+esc(c.id)+'"><div><b>'+esc(c.name)+'</b><small>'+(c.course_id?esc(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum',general:'General Practice'})[c.course_id]||c.course_id):'General / Legacy')+' · '+(c.tests||[]).length+' tests</small></div><div class="row-actions"><span class="status">'+esc(c.status)+'</span><button class="secondary" data-action="rename" data-id="'+esc(c.id)+'">Rename</button><button class="secondary" data-action="up" data-id="'+esc(c.id)+'">↑</button><button class="secondary" data-action="down" data-id="'+esc(c.id)+'">↓</button><button class="secondary" data-action="publish-category" data-id="'+esc(c.id)+'">'+(c.status==='Published'?'Unpublish':'Publish')+'</button><button class="secondary" data-action="archive" data-id="'+esc(c.id)+'">'+(c.status==='Archived'?'Restore':'Archive')+'</button><button class="secondary" data-action="export-category" data-id="'+esc(c.id)+'">Export</button><button class="secondary" data-action="delete-category" data-id="'+esc(c.id)+'">Delete</button></div></div>').join('')||'<p class="empty">No categories match.</p>';
  $('categoryList').querySelectorAll('[data-category]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;selected=el.dataset.category;draw()});
  drawTests();
@@ -127,7 +128,9 @@ async function categoryAction(action,id){
 async function testAction(action,index){
  const a=api(),c=selectedCategory(),t=c?.tests?.[index];if(!c||!t)return;
  if(action==='preview'){const source=files.find(f=>f.name===t.source_file_name);if(source)preview(await source.text(),t.title);else if(t.questions?.length){const html='<main style="font:16px Arial;padding:20px;max-width:760px;margin:auto"><h2>'+esc(t.title)+'</h2>'+t.questions.map((q,i)=>'<section style="padding:14px 0;border-bottom:1px solid #ddd"><b>Q'+(i+1)+'. '+esc(q.question)+'</b><ol>'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol><p><b>Correct:</b> '+esc(q.options[q.correct]||'')+'</p><p>'+esc(q.explanation||'Rationale not provided')+'</p></section>').join('')+'</main>';preview(html,t.title)}return}
- if(action==='move'){const choices=categories.filter(x=>x.id!==c.id&&x.status!=='Archived');if(!choices.length){alert('Pehle doosri category banayein.');return}const answer=prompt('Move to category number:\\n'+choices.map((x,i)=>(i+1)+'. '+x.name).join('\\n'),'1'),dest=choices[Number(answer)-1];if(dest){await a.linkTestToCategory(dest.id,t.id,0);await a.unlinkTestFromCategory(c.id,t.id)}}
+ if(action==='move'){const choices=categories.filter(x=>x.id!==c.id&&x.status!=='Archived');if(!choices.length){alert('Pehle doosri category banayein.');return}const answer=prompt('Move to category number:\
+'+choices.map((x,i)=>(i+1)+'. '+x.name).join('\
+'),'1'),dest=choices[Number(answer)-1];if(dest){await a.linkTestToCategory(dest.id,t.id,0);await a.unlinkTestFromCategory(c.id,t.id)}}
  if(action==='duplicate'){if(!confirm('Is test ki copy Draft status mein banayein?'))return;const before=await a.listAdminTests(true),ids=new Set(before.map(x=>x.id));await a.saveAdminTest({course_id:t.course_id,title:t.title+' (Copy)',subject:t.subject,questions:t.questions,is_published:false,is_daily_live:false});const rows=await a.listAdminTests(true),copy=rows.find(x=>!ids.has(x.id));if(!copy)throw new Error('Copy saved, but new test record could not be located.');await a.linkTestToCategory(c.id,copy.id,0)}
  if(action==='publish'){await a.setAdminTestPublished(t.id,!t.is_published)}
  if(action==='export')download(t.title+'.json',JSON.stringify(t,null,2),'application/json');
@@ -186,7 +189,8 @@ $('uploadFiles').onclick=async()=>{
  }catch(error){status('Import ruk gaya. '+saved+' test(s) successfully save hue. Error: '+(error.message||String(error)));await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
-$('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim(),course_id=$('categoryCourse').value;if(!name)return;try{const created=await a.saveTestCategory({course_id,name,description:'',status:'Draft',sort_order:categories.length+1});selected=created.id;$('categoryName').value='';await refresh();draw();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};\n$('categoryCourse').onchange=()=>{selected=null;draw()};
+$('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim(),course_id=$('categoryCourse').value;if(!name)return;try{const created=await a.saveTestCategory({course_id,name,description:'',status:'Draft',sort_order:categories.length+1});selected=created.id;$('categoryName').value='';await refresh();draw();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
+$('categoryCourse').onchange=()=>{selected=null;draw()};
 $('searchCategory').oninput=draw;$('filterCategory').onchange=draw;
 $('exportLibrary').onclick=()=>download('dhatripath-category-library.json',JSON.stringify(categories,null,2),'application/json');
 $('previewMobile').onclick=()=>$('studentPreview').classList.add('mobile');$('previewDesktop').onclick=()=>$('studentPreview').classList.remove('mobile');
