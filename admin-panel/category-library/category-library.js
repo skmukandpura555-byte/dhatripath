@@ -35,7 +35,7 @@ function drawFolderBrowser(){
  host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid">'+body+'</div>'+(chosenCategoryId?'<p class="folder-selected">Selected destination: '+esc(categories.find(x=>x.id===chosenCategoryId)?.name||'')+'</p>':'');
 }
 async function ensureNorcetFolders(a){
- let rows=await a.listTestCategories(true),names=new Set(rows.map(x=>x.name));
+ let rows=await a.listTestCategories(true),names=new Set(rows.filter(x=>x.course_id==='norcet12').map(x=>x.name));
  for(let i=0;i<norcetFolders.length;i++){const name=norcetFolders[i];if(!names.has(name)){await a.saveTestCategory({course_id:'norcet12',name,description:'NORCET12_FOLDER',status:'Draft',sort_order:100+i});names.add(name)}}
  for(let i=0;i<norcetSubjects.length;i++){const name=subjectPrefix+norcetSubjects[i];if(!names.has(name)){await a.saveTestCategory({course_id:'norcet12',name,description:'NORCET12_SUBJECT',status:'Draft',sort_order:200+i});names.add(name)}}
  return await a.listTestCategories(true);
@@ -167,16 +167,16 @@ $('norcetFolderBrowser').onclick=e=>{
   chosenFolder=folder;chosenSubject='';chosenCategoryId='';
   folderLevel=folder==='Subject Tests'?'subjects':'folder';
   if(folderLevel==='folder')chosenCategoryId=categoryForFolder(folder)?.id||'';
-  drawFolderBrowser();return;
+  selected=chosenCategoryId||selected;drawFolderBrowser();return;
  }
  if(subject){
   chosenSubject=subject;folderLevel='subject';chosenCategoryId=categoryForSubject(subject)?.id||'';
-  drawFolderBrowser();return;
+  selected=chosenCategoryId||selected;drawFolderBrowser();return;
  }
  if(e.target.closest('[data-choose-folder]')){
   const category=categories.find(x=>x.id===chosenCategoryId);
   if(!category){status('Folder record nahi mila. Add Category mein folder banayein ya refresh karein.');return}
-  status('Destination selected: '+category.name+'. Ab HTML files select karke Validate aur Import karein.');
+  selected=category.id;status('Destination selected: '+category.name+'. Ab HTML files select karke Validate aur Import karein.');
   updateImportButton();$('htmlFiles').scrollIntoView({behavior:'smooth',block:'center'});
  }
 };
