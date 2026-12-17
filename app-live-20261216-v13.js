@@ -1373,7 +1373,7 @@ async function admin(){
  categoryLibrarySection.className='admin-form-card';
  categoryLibrarySection.id='dhatripathCategoryLibrary';
  categoryLibrarySection.style.cssText='padding:0!important;margin:0!important;width:100%;max-width:none;border:0!important;box-shadow:none!important;background:transparent!important;';
- categoryLibrarySection.innerHTML='<iframe id="dhatripathCategoryLibraryFrame" title="DHATRIPATH Category Library" src="admin-panel/category-library/index.html?v=15" style="display:block;width:100%;height:1200px;border:0;border-radius:0;background:transparent" loading="eager"></iframe>';
+ categoryLibrarySection.innerHTML='<iframe id="dhatripathCategoryLibraryFrame" title="DHATRIPATH Category Library" src="admin-panel/category-library/index.html?v=23" style="display:block;width:100%;height:1200px;border:0;border-radius:0;background:transparent" loading="eager"></iframe>';
  moduleView.appendChild(categoryLibrarySection);
  const categoryLibraryFrame=categoryLibrarySection.querySelector('iframe');
  window.addEventListener('message',async event=>{
