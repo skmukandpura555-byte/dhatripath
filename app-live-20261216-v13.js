@@ -863,7 +863,7 @@ async function admin(){
    const block=lines.slice(starts[n],starts[n+1]??lines.length);
    const questionHead=block[0].replace(/^(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)\-:]\s*/i,'').trim();
    const rest=block.slice(1).join('\n');
-   const answerMatch=/(?:^|\n)\s*(?:correct\s*)?(?:answer|ans)\s*[:.\-]?\s*\(?([A-D])\)?\b/i.exec(rest);
+   const answerMatch=/(?:^|\n)\s*(?:correct\s*)?(?:answer|ans)\s*[:.\-]?\s*\(?([A-D])\)?(?:\b|(?=\s|$))/i.exec(rest);
    const explanationMatch=/(?:^|\n)\s*(?:explanation|rationale|solution)\s*[:.\-]/i.exec(rest);
    const cutPoints=[answerMatch?.index,explanationMatch?.index].filter(x=>x!==undefined);
    const optionArea=rest.slice(0,cutPoints.length?Math.min(...cutPoints):rest.length);
