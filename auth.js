@@ -343,7 +343,7 @@
   if(!client)throw new Error('Supabase connection is not configured.');
   const adminUser=!!(currentUser&&await isAdmin());
   if(adminMode&&!adminUser)throw new Error('Admin access required.');
-  let categoryQuery=client.from('test_categories').select('id,course_id,name,description,sort_order,status,created_at').order('sort_order',{ascending:true}).order('created_at',{ascending:true});
+  let categoryQuery=client.from('test_categories').select('id,name,description,sort_order,status,created_at').order('sort_order',{ascending:true}).order('created_at',{ascending:true});
   if(!adminUser)categoryQuery=categoryQuery.eq('status','Published');
   const {data:categories,error:categoryError}=await categoryQuery;if(categoryError)throw categoryError;
   const ids=(categories||[]).map(c=>c.id);if(!ids.length)return [];
@@ -362,10 +362,10 @@
  async function saveTestCategory(record){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const name=String(record.name||'').trim();if(!name)throw new Error('Category name is required.');
-  const payload={course_id:record.course_id||null,name,description:String(record.description||'').trim(),sort_order:Number.isFinite(Number(record.sort_order))?Number(record.sort_order):0,status:['Draft','Published','Archived'].includes(record.status)?record.status:'Draft',updated_at:new Date().toISOString()};
+  const payload={name,description:String(record.description||'').trim(),sort_order:Number.isFinite(Number(record.sort_order))?Number(record.sort_order):0,status:['Draft','Published','Archived'].includes(record.status)?record.status:'Draft',updated_at:new Date().toISOString()};
   if(!record.id)payload.created_by=currentUser.id;
   const query=record.id?client.from('test_categories').update(payload).eq('id',record.id):client.from('test_categories').insert(payload);
-  const {data,error}=await query.select('id,course_id,name,description,sort_order,status,created_at').single();
+  const {data,error}=await query.select('id,name,description,sort_order,status,created_at').single();
   if(error)throw error;return data;
  }
  async function setTestCategoryStatus(id,status){
