@@ -14,7 +14,7 @@ function categoryForFolder(name){return categories.find(c=>c.name===name&&c.cour
 function categoryForSubject(name){return categories.find(c=>c.name===subjectPrefix+name&&c.course_id==='norcet12')||null}
 function folderTestsHtml(category){
  const tests=category?.tests||[];
- return '<div class="folder-test-list">'+(tests.length?tests.map(t=>'<div class="folder-test-item"><b>'+esc(t.title)+'</b><small>'+(t.questions||[]).length+' MCQs · '+(t.is_published?'Published':'Draft')+'</small></div>').join(''):'<p class="empty">Is folder mein abhi koi test upload nahi hua.</p>')+'</div>';
+ return '<div class="folder-test-list">'+(tests.length?tests.map(t=>'<div class="folder-test-item"><b>'+esc(t.title)+'</b><small>'+(t.questions||[]).length+' MCQs · '+(t.is_published?'Published':'Draft')+'</small></div>').join(''):'')+'</div>';
 }
 function drawFolderBrowser(){
  const host=$('norcetFolderBrowser');if(!host)return;
@@ -30,9 +30,9 @@ function drawFolderBrowser(){
   const category=folderLevel==='subject'?categoryForSubject(chosenSubject):categoryForFolder(chosenFolder);
   title=folderLevel==='subject'?chosenSubject:chosenFolder;
   crumb=folderLevel==='subject'?'NORCET 12 / Subject Tests / '+chosenSubject:'NORCET 12 / '+chosenFolder;
-  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b><small>Upload destination</small></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category)+(category?'':'<p class="notice">Is folder ka database record nahi mila. Add Category se folder create karein.</p>');
+  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category)+(category?'');
  }
- host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid '+(folderLevel==='root'||folderLevel==='subjects'?'folder-grid-cards':'folder-grid-open')+'">'+body+'</div>'+(chosenCategoryId?'<p class="folder-selected">Selected destination: '+esc(categories.find(x=>x.id===chosenCategoryId)?.name||'')+'</p>':'');
+ host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid '+(folderLevel==='root'||folderLevel==='subjects'?'folder-grid-cards':'folder-grid-open')+'">'+body+'</div>';
 }
 async function ensureNorcetFolders(a){
  let rows=await a.listTestCategories(true),names=new Set(rows.filter(x=>x.course_id==='norcet12').map(x=>x.name));
@@ -71,7 +71,7 @@ function draw(){
 }
 function drawTests(){
  const c=selectedCategory();
- $('testList').innerHTML=c?((c.tests||[]).length?c.tests.map((t,i)=>'<div class="test-row"><div><b>'+esc(t.title)+'</b><small>'+(t.questions||[]).length+' questions · '+(t.is_published?'Published':'Draft')+' · '+Math.round(((t.questions||[]).length)*0.9)+' min</small></div><div class="row-actions"><button class="secondary" data-test-action="preview" data-index="'+i+'">Preview</button><button class="secondary" data-test-action="move" data-index="'+i+'">Move</button><button class="secondary" data-test-action="duplicate" data-index="'+i+'">Duplicate</button><button class="secondary" data-test-action="publish" data-index="'+i+'">'+(t.is_published?'Unpublish':'Publish')+'</button><button class="secondary" data-test-action="export" data-index="'+i+'">Export JSON</button><button class="secondary" data-test-action="delete" data-index="'+i+'">Delete</button></div></div>').join(''):'<div class="empty">'+esc(c.name)+' mein abhi koi test nahi hai.</div>'):'<div class="empty">Select a category to see its tests.</div>';
+ $('testList').innerHTML=c?((c.tests||[]).length?c.tests.map((t,i)=>'<div class="test-row"><div><b>'+esc(t.title)+'</b><small>'+(t.questions||[]).length+' questions · '+(t.is_published?'Published':'Draft')+' · '+Math.round(((t.questions||[]).length)*0.9)+' min</small></div><div class="row-actions"><button class="secondary" data-test-action="preview" data-index="'+i+'">Preview</button><button class="secondary" data-test-action="move" data-index="'+i+'">Move</button><button class="secondary" data-test-action="duplicate" data-index="'+i+'">Duplicate</button><button class="secondary" data-test-action="publish" data-index="'+i+'">'+(t.is_published?'Unpublish':'Publish')+'</button><button class="secondary" data-test-action="export" data-index="'+i+'">Export JSON</button><button class="secondary" data-test-action="delete" data-index="'+i+'">Delete</button></div></div>').join(''):'<div class="empty">'+esc(c.name)+' mein abhi koi test nahi hai.</div>') :'';
 }
 function preview(html,name){const view=$('studentView'),frame=$('studentPreview');if(!view||!frame)throw new Error('Preview panel load nahi hua. Page refresh karke dobara try karein.');view.hidden=false;view.style.display='block';frame.srcdoc=html;$('previewTitle').textContent=name||'HTML test preview';view.scrollIntoView({behavior:'smooth',block:'start'});}
 function updateImportButton(){$('uploadFiles').disabled=!files.length||!selectedUploadCategoryId()}function setFiles(list){files=[...list];scanned=[];$('fileList').innerHTML=files.length?files.map(f=>'<div class="file-row"><span>'+esc(f.name)+'</span><span class="status">'+Math.ceil(f.size/1024)+' KB</span></div>').join(''):'No files selected.';updateImportButton()}
