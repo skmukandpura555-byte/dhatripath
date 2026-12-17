@@ -115,9 +115,14 @@ function requestExistingImporter(file){
 async function scan(){
  if(!files.length){status('Pehle HTML files select karein.');return}
  scanned=[];$('validationResults').textContent='Existing DHATRIPATH importer se files check ho rahi hain...';
+ for(const file of files){
+  try{
+   const html=await file.text(),data=await requestExistingImporter(file),questions=mapQuestions(data,file.name);
    const missingRationales=questions.filter(q=>!q.explanation).length;
    scanned.push({file,html,data,questions,error:'',missingRationales});
-  }catch(error){scanned.push({file,html:await file.text(),data:null,questions:[],error:error.message||String(error),missingRationales:0})}
+  }catch(error){
+   scanned.push({file,html:await file.text(),data:null,questions:[],error:error.message||String(error),missingRationales:0});
+  }
  }
  const passed=scanned.filter(x=>!x.error).length;
  $('validationCount').textContent=passed+' / '+scanned.length+' parsed';
