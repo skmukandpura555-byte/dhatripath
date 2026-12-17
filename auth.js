@@ -324,7 +324,7 @@
   const subject=window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(record.subject):record.subject;
   const payload={course_id:record.course_id||'norcet12',title:String(record.title||'').trim(),subject,duration_minutes:duration,questions:cleanQuestions,is_published:!!record.is_published,is_daily_live:!!record.is_daily_live,created_by:currentUser.id};
   if(!payload.title)throw new Error('Test title is required.');
-  if(payload.is_daily_live){const {error:clearError}=await client.from('admin_tests').update({is_daily_live:false}).eq('is_daily_live',true);if(clearError)throw clearError;}const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
+  if(payload.is_daily_live){const {error:clearError}=await client.from('admin_tests').update({is_daily_live:false}).eq('is_daily_live',true);if(clearError)throw clearError;}if(record.returnRecord&&!record.id){const {data,error}=await client.from('admin_tests').insert(payload).select('id').single();if(error)throw error;return data;}const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
   if(error)throw error;return true;
  }
  async function deleteAdminTest(id){
