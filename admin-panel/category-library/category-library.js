@@ -46,7 +46,7 @@ const status=(message)=>{$('uploadStatus').textContent=message};
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function selectedCategory(){return categories.find(c=>c.id===selected)||null}
 function drawOptions(){
- const active=categories.filter(c=>c.status!=='Archived'&&c.course_id===selectedCourse());
+ const active=categories.filter(c=>c.status!=='Archived');
  $('uploadCategory').innerHTML=active.filter(c=>!c.name.startsWith(subjectPrefix)&&!norcetFolders.includes(c.name)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
  if(selected&&active.some(c=>c.id===selected))$('uploadCategory').value=selected;
  drawFolderBrowser();
@@ -55,8 +55,7 @@ function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);$('totalCa
 function draw(){
  updateStats();drawOptions();
  const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
- const course=$('categoryCourse')?.value||'norcet12';
- const list=categories.filter(c=>c.course_id===course&&(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
+ const list=categories.filter(c=>(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
  $('categoryList').innerHTML=list.map(c=>'<div class="category-row '+(c.id===selected?'active':'')+'" data-category="'+esc(c.id)+'"><div><b>'+esc(c.name)+'</b><small>'+(c.course_id?esc(({norcet12:'NORCET 12',norcet13:'NORCET 13',lmr:'LMR','plan-c-platinum':'Plan C Platinum',general:'General Practice'})[c.course_id]||c.course_id):'General / Legacy')+' · '+(c.tests||[]).length+' tests</small></div><div class="row-actions"><span class="status">'+esc(c.status)+'</span><button class="secondary" data-action="rename" data-id="'+esc(c.id)+'">Rename</button><button class="secondary" data-action="up" data-id="'+esc(c.id)+'">↑</button><button class="secondary" data-action="down" data-id="'+esc(c.id)+'">↓</button><button class="secondary" data-action="publish-category" data-id="'+esc(c.id)+'">'+(c.status==='Published'?'Unpublish':'Publish')+'</button><button class="secondary" data-action="archive" data-id="'+esc(c.id)+'">'+(c.status==='Archived'?'Restore':'Archive')+'</button><button class="secondary" data-action="export-category" data-id="'+esc(c.id)+'">Export</button><button class="secondary" data-action="delete-category" data-id="'+esc(c.id)+'">Delete</button></div></div>').join('')||'<p class="empty">No categories match.</p>';
  $('categoryList').querySelectorAll('[data-category]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;selected=el.dataset.category;draw()});
  drawTests();
@@ -189,8 +188,7 @@ $('uploadFiles').onclick=async()=>{
  }catch(error){status('Import ruk gaya. '+saved+' test(s) successfully save hue. Error: '+(error.message||String(error)));await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
-$('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim(),course_id=$('categoryCourse').value;if(!name)return;try{const created=await a.saveTestCategory({course_id,name,description:'',status:'Draft',sort_order:categories.length+1});selected=created.id;$('categoryName').value='';await refresh();draw();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
-$('categoryCourse').onchange=()=>{selected=null;draw()};
+$('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim();if(!name)return;try{const created=await a.saveTestCategory({name,description:$('categoryDesc').value.trim(),status:'Draft',sort_order:categories.length+1});selected=created.id;e.target.reset();await refresh();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
 $('searchCategory').oninput=draw;$('filterCategory').onchange=draw;
 $('exportLibrary').onclick=()=>download('dhatripath-category-library.json',JSON.stringify(categories,null,2),'application/json');
 $('previewMobile').onclick=()=>$('studentPreview').classList.add('mobile');$('previewDesktop').onclick=()=>$('studentPreview').classList.remove('mobile');
