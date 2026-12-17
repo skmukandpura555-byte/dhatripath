@@ -206,7 +206,8 @@ $('uploadFiles').onclick=async()=>{
   for(let n=0;n<files.length;n++){
    const file=files[n],base=file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim();
    status('Reading '+(n+1)+'/'+files.length+': '+file.name);
-   const data=await requestExistingImporter(file),questions=mapQuestions(data,file.name);
+   const data=await requestExistingImporter(file);
+    let questions=mapQuestions(data,file.name);
    const item={file,html:await file.text(),data,questions};
    
    if(typeof parent.moveInlineTestImages==='function'){
@@ -215,7 +216,7 @@ $('uploadFiles').onclick=async()=>{
    }
    const counts={};questions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
    const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
-   status('Saving '+(n+1)+'/'+valid.length+': '+item.file.name);
+   status('Saving '+(n+1)+'/'+files.length+': '+item.file.name);
    const record=await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false,returnRecord:true});
    if(!record?.id)throw new Error('Test database se ID return nahi hui: '+item.file.name);
    await a.linkTestToCategory(categoryId,record.id,saved);
