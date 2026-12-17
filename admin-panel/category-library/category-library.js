@@ -99,8 +99,9 @@ function mapQuestions(data,fileName){
  });
 }
 let importerRequestNumber=0;
-function requestExistingImporter(file){
- return new Promise((resolve,reject)=>{
+async function requestExistingImporter(file){
+ if(typeof parent.unpackNnlHtml==='function')return await parent.unpackNnlHtml(file);
+ return await new Promise((resolve,reject)=>{
   const requestId='html-import-'+(++importerRequestNumber)+'-'+Date.now();
   const timeout=setTimeout(()=>{window.removeEventListener('message',receive);reject(new Error('Main DHATRIPATH importer se response nahi mila. Admin Panel ko main app ke andar se open karein.'))},30000);
   function receive(event){
@@ -196,7 +197,7 @@ $('norcetFolderBrowser').onclick=e=>{
 };
 $('uploadCategory').onchange=()=>{selected=$('uploadCategory').value;updateImportButton()};
 $('htmlFiles').onchange=e=>setFiles(e.target.files);
-$('previewFirst').onclick=async()=>{if(!files.length)return;preview(await files[0].text(),files[0].name)};
+$('previewFirst').onclick=async()=>{try{if(!files.length){status('Preview ke liye pehle HTML file select karein.');return}status('Opening preview: '+files[0].name);preview(await files[0].text(),files[0].name);status('Preview ready: '+files[0].name)}catch(error){status('Preview error: '+(error.message||String(error)));console.error('DHATRIPATH preview failed:',error)}};
 $('uploadFiles').onclick=async()=>{
  const a=api(),categoryId=selectedUploadCategoryId(),category=categories.find(c=>c.id===categoryId),courseId=selectedCourse();
  if(!category||!files.length){status('Pehle course folder aur HTML files select karein.');return}if(courseId==='norcet12'&&category.course_id!=='norcet12'){status('Selected folder NORCET 12 course ka nahi hai.');return}if(courseId!=='norcet12'&&(category.course_id||'general')!==courseId){status('Selected category aur course match nahi karte.');return}
@@ -227,7 +228,7 @@ $('uploadFiles').onclick=async()=>{
    saved++;
   }
   await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) '+$('uploadCourse').selectedOptions[0].textContent+' course mein, '+category.name+' folder se link hokar Draft upload hue. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ko dikhane ke liye test par Publish dabayein.');
- }catch(error){status('Upload ruk gaya. '+saved+' test(s) save hue. Error: '+(error.message||String(error)));console.error('DHATRIPATH HTML upload failed:',error);await refresh().catch(()=>{})}
+ }catch(error){status('Upload ruk gaya. '+saved+' test(s) save hue. Stage: '+stage+'. Error: '+(error.message||String(error)));console.error('DHATRIPATH HTML upload failed:',error);await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
 $('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim();if(!name)return;try{const created=await a.saveTestCategory({name,description:$('categoryDesc').value.trim(),status:'Draft',sort_order:categories.length+1});selected=created.id;e.target.reset();await refresh();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
