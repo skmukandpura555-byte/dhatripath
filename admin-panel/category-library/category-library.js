@@ -134,7 +134,17 @@ async function testAction(action,index){
  if(action==='delete'){if(!confirm('Test permanently delete hoga aur student Test Series se bhi hat jayega. Continue?'))return;await a.deleteAdminTest(t.id)}
  await refresh();
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>$(b.dataset.tab).scrollIntoView({behavior:'smooth'}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ const tab=b.dataset.tab;
+ $('bulk').hidden=tab!=='bulk';
+ $('categoryPanel').hidden=tab!=='category';
+ document.querySelectorAll('[data-tab]').forEach(x=>{
+  const active=x===b;
+  x.classList.toggle('active',active);
+  x.setAttribute('aria-selected',active?'true':'false');
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+});
 $('uploadCourse').onchange=async()=>{try{folderLevel='root';chosenFolder='';chosenSubject='';chosenCategoryId='';const a=api();await refresh();drawOptions()}catch(err){status(err.message||String(err))}};
 $('norcetFolderBrowser').onclick=e=>{
  const folder=e.target.closest('[data-folder]')?.dataset.folder,subject=e.target.closest('[data-subject]')?.dataset.subject;
