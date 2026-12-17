@@ -32,7 +32,7 @@ function drawFolderBrowser(){
   crumb=folderLevel==='subject'?'NORCET 12 / Subject Tests / '+chosenSubject:'NORCET 12 / '+chosenFolder;
   body='<div class="folder-open-head"><div><b>'+esc(title)+'</b><small>Upload destination</small></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category)+(category?'<button type="button" class="choose-folder-btn" data-choose-folder="1">✓ Use this folder for upload</button>':'<p class="notice">Is folder ka database record nahi mila. Add Category se folder create karein.</p>');
  }
- host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid">'+body+'</div>'+(chosenCategoryId?'<p class="folder-selected">Selected destination: '+esc(categories.find(x=>x.id===chosenCategoryId)?.name||'')+'</p>':'');
+ host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid '+(folderLevel==='root'||folderLevel==='subjects'?'folder-grid-cards':'folder-grid-open')+'">'+body+'</div>'+(chosenCategoryId?'<p class="folder-selected">Selected destination: '+esc(categories.find(x=>x.id===chosenCategoryId)?.name||'')+'</p>':'');
 }
 async function ensureNorcetFolders(a){
  let rows=await a.listTestCategories(true),names=new Set(rows.filter(x=>x.course_id==='norcet12').map(x=>x.name));
@@ -191,7 +191,7 @@ $('norcetFolderBrowser').onclick=e=>{
  if(e.target.closest('[data-choose-folder]')){
   const category=categories.find(x=>x.id===chosenCategoryId);
   if(!category){status('Folder record nahi mila. Add Category mein folder banayein ya refresh karein.');return}
-  selected=category.id;status('Destination selected: '+category.name+'. Ab HTML files select karke Validate aur Import karein.');
+  selected=category.id;status('Destination selected: '+category.name+'. Ab HTML files select karke Upload karein.');
   updateImportButton();$('htmlFiles').scrollIntoView({behavior:'smooth',block:'center'});
  }
 };
@@ -233,15 +233,16 @@ $('uploadFiles').onclick=async()=>{
     const counts={};finalQuestions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
     const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
    status('Saving '+(n+1)+'/'+files.length+': '+item.file.name);
-   const record=await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:finalQuestions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false,returnRecord:true});
+   const record=await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:finalQuestions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:true,is_daily_live:false,returnRecord:true});
    if(!record?.id)throw new Error('Test database se ID return nahi hui: '+item.file.name);
    await a.linkTestToCategory(categoryId,record.id,saved);
+   if(saved===0)await a.setTestCategoryStatus(categoryId,'Published');
    const bankRecords=finalQuestions.map(q=>({course_id:courseId==='general'?null:courseId,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
    try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){console.warn('Question Bank import warning:',bankError.message||bankError)}
    saved++;
   }
-  await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) '+$('uploadCourse').selectedOptions[0].textContent+' course mein, '+category.name+' folder se link hokar Draft upload hue. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ko dikhane ke liye test par Publish dabayein.');
- }catch(error){status('Upload ruk gaya. '+saved+' test(s) save hue. Stage: '+stage+'. Error: '+(error.message||String(error)));console.error('DHATRIPATH HTML upload failed:',error);await refresh().catch(()=>{})}
+  await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) '+$('uploadCourse').selectedOptions[0].textContent+' course mein, '+category.name+' folder mein Published upload hue. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ke liye available hain.');
+ }catch(error){status('Upload ruk gaya. '+saved+' test(s) save hue. Error: '+(error.message||String(error)));console.error('DHATRIPATH HTML upload failed:',error);await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
 $('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim();if(!name)return;try{const created=await a.saveTestCategory({name,description:$('categoryDesc').value.trim(),status:'Draft',sort_order:categories.length+1});selected=created.id;e.target.reset();await refresh();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
