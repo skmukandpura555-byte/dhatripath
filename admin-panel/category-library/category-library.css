@@ -167,3 +167,7 @@ footer{width:100%;padding:8px 0 0}
  .choose-folder-btn{min-height:36px;margin-top:5px;padding:7px 11px}
 }
 @media(max-width:360px){.folder-grid-cards{grid-template-columns:1fr 1fr}}
+
+
+/* Destination is selected by tapping the folder itself; no extra confirmation button */
+.choose-folder-btn{display:none!important}
