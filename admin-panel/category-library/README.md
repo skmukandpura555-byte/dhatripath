@@ -1,16 +1,18 @@
 # DHATRIPATH Category Library
 
-An isolated admin module mounted as one new Admin Panel section. Existing app screens and the existing test engine are not redesigned.
+A separate Category Library section inside the existing Admin Panel. Existing app screens, navigation, test engine and student attempt records are not redesigned or rewritten.
 
-## Included demo workflow
-- Bulk select HTML files, scan common question/option/answer/rationale markers, preview, then stage them by category.
-- Create categories; search/filter; rename, reorder, archive/restore, export and delete.
-- Manage staged tests: preview, move, duplicate, publish/unpublish draft state, export HTML and delete.
-- Student preview runs in a sandboxed iframe and does not submit an attempt.
-- Test Reports reads the existing authenticated admin analytics API and does not mutate student attempt records.
+## Connected workflow
+- Categories are stored in Supabase `test_categories`; test-to-category links are stored in `test_category_items`.
+- Bulk HTML import reuses the existing DHATRIPATH/NNL HTML decoder, validates MCQ text, four options and a recognised correct answer, then saves each test through the existing authenticated `DHATRI_AUTH.saveAdminTest` workflow.
+- Imported MCQs are also sent to the existing Question Bank batch save API. Inline images are uploaded through the existing test-media storage workflow.
+- Imported tests are initially Draft. Admin can publish/unpublish them through the existing `admin_tests.is_published` workflow. Published tests then appear in the existing student Test Series, subject to existing course-access rules.
+- Category management supports create, rename, reorder, publish/unpublish, archive/restore, export and delete. Deleting a category removes its links, not the underlying tests.
+- Test management supports preview, move, duplicate, publish/unpublish, JSON export and delete.
+- Student preview does not submit a real attempt. Test Reports reads the existing admin analytics API.
 
-## Important scope boundary
-The current folder stores imported HTML drafts in this browser's local storage. The local Publish control is a library status only; it does not publish to the live student Test Series or persist to Supabase. Reliable live publishing requires a verified HTML-to-MCQ mapping for the exact test-file format and a reviewed database migration. Do not treat a preliminary scan as proof that answer keys or rationales are correct.
+## Database
+The additive migration creates only `test_categories` and `test_category_items`, with admin RLS policies and published-category read policies. It does not alter `admin_tests`, student attempts, auth, course access or other existing tables.
 
-## Setup
-Open Admin Panel -> Category Library. No existing database tables or test records are changed by this UI-only module.
+## Import safety
+Each HTML file becomes one test, with a maximum of 500 MCQs per test. Missing question text, four-option sets or correct-answer markers stop that file from importing. Rationales are preserved when present; blank rationales are flagged for review. Check each preview before publishing.
