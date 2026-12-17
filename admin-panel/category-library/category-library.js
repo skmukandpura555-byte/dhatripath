@@ -98,28 +98,23 @@ function mapQuestions(data,fileName){
   return {question,options,correct,explanation,subject:subjectInfo.subject||'Nursing Foundation',topic:subjectInfo.topic||'General',source_file_name:fileName};
  });
 }
-async function getExistingImporter(){
- const owners=[window.parent,window.top,window];
- for(let attempt=0;attempt<20;attempt++){
-  for(const owner of owners){
-   try{const fn=owner&&owner.unpackNnlHtml;if(typeof fn==='function')return fn.bind(owner)}catch(e){}
+let importerRequestNumber=0;
+function requestExistingImporter(file){
+ return new Promise((resolve,reject)=>{
+  const requestId='html-import-'+(++importerRequestNumber)+'-'+Date.now();
+  const timeout=setTimeout(()=>{window.removeEventListener('message',receive);reject(new Error('Main DHATRIPATH importer se response nahi mila. Admin Panel ko main app ke andar se open karein.'))},30000);
+  function receive(event){
+   if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='dhatripath-import-result'||event.data.requestId!==requestId)return;
+   clearTimeout(timeout);window.removeEventListener('message',receive);
+   if(event.data.ok)resolve(event.data.data);else reject(new Error(event.data.error||'HTML importer failed'));
   }
-  await new Promise(resolve=>setTimeout(resolve,150));
- }
- return null;
+  window.addEventListener('message',receive);
+  window.parent.postMessage({type:'dhatripath-import-request',requestId,file},location.origin);
+ });
 }
 async function scan(){
  if(!files.length){status('Pehle HTML files select karein.');return}
- const unpack=await getExistingImporter();
- if(typeof unpack!=='function'){
-  status('Importer bridge nahi mila. Admin Panel ko main DHATRIPATH page se kholkar dobara try karein; direct Category Library URL se nahi.');
-  $('validationResults').textContent='Main app importer unavailable. Open Admin Panel from DHATRIPATH home page.';
-  return;
- }
- scanned=[];$('validationResults').textContent='Files are being checked...';
- for(const file of files){
-  try{
-   const html=await file.text(),data=await unpack(html),questions=mapQuestions(data,file.name);
+ scanned=[];$('validationResults').textContent='Existing DHATRIPATH importer se files check ho rahi hain...';
    const missingRationales=questions.filter(q=>!q.explanation).length;
    scanned.push({file,html,data,questions,error:'',missingRationales});
   }catch(error){scanned.push({file,html:await file.text(),data:null,questions:[],error:error.message||String(error),missingRationales:0})}
