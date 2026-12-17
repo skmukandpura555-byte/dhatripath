@@ -194,49 +194,49 @@ $('htmlFiles').onchange=e=>setFiles(e.target.files);
 $('previewFirst').onclick=async()=>{try{if(!files.length){status('Preview ke liye pehle HTML file select karein.');return}status('Opening preview: '+files[0].name);preview(await files[0].text(),files[0].name);status('Preview ready: '+files[0].name)}catch(error){status('Preview error: '+(error.message||String(error)));console.error('DHATRIPATH preview failed:',error)}};
 $('uploadFiles').onclick=async()=>{
  const a=api(),categoryId=selectedUploadCategoryId(),category=categories.find(c=>c.id===categoryId),courseId=selectedCourse();
- if(!category||!files.length){status('Pehle course folder aur HTML files select karein.');return}if(courseId==='norcet12'&&category.course_id!=='norcet12'){status('Selected folder NORCET 12 course ka nahi hai.');return}if(courseId!=='norcet12'&&(category.course_id||'general')!==courseId){status('Selected category aur course match nahi karte.');return}
- const button=$('uploadFiles');button.disabled=true;let saved=0,bankSaved=0;
+ if(!category||!files.length){status('Pehle course folder aur HTML files select karein.');return}
+ if(courseId==='norcet12'&&category.course_id!=='norcet12'){status('Selected folder NORCET 12 course ka nahi hai.');return}
+ if(courseId!=='norcet12'&&(category.course_id||'general')!==courseId){status('Selected category aur course match nahi karte.');return}
+ const button=$('uploadFiles');button.disabled=true;
+ let saved=0,skipped=0,bankSaved=0,bankFailed=0,currentFile='';
+ const sameQuestions=(left,right)=>{
+  if(!Array.isArray(left)||!Array.isArray(right)||left.length!==right.length)return false;
+  return left.every((q,i)=>{const r=right[i]||{};return String(q.question||'').trim()===String(r.question||'').trim()&&JSON.stringify(q.options||[])===JSON.stringify(r.options||[])&&Number(q.correct??q.correct_index)===Number(r.correct??r.correct_index)&&String(q.explanation||q.rationale||'').trim()===String(r.explanation||r.rationale||'').trim()});
+ };
  try{
   await a.ready();if(!(await a.isAdmin()))throw new Error('Admin access required.');
-  for(let n=0;n<files.length;n++){
-   const file=files[n],base=file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim();
-   status('Reading '+(n+1)+'/'+files.length+': '+file.name);
-   const data=await requestExistingImporter(file);
-    const mappedQuestions=mapQuestions(data,file.name);
-    const item={file,html:await file.text(),data,questions:mappedQuestions};
-    let finalQuestions=mappedQuestions;
-    if(typeof parent.moveInlineTestImages==='function'){
-     const imageProcessed=[],imageUrlCache=new Map();
-     const processImageText=async(value)=>{
-      let output=String(value||'');
-      const matches=[...new Set(output.match(/data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+/g)||[])];
-      for(const dataUri of matches){
-       let hosted=imageUrlCache.get(dataUri);
-       if(!hosted){hosted=await parent.moveInlineTestImages(dataUri);imageUrlCache.set(dataUri,hosted)}
-       output=output.split(dataUri).join(hosted);
-      }
-      return output;
-     };
-     for(let i=0;i<item.questions.length;i++){
-      const q=item.questions[i];
-      status('Processing images: '+item.file.name+' · MCQ '+(i+1)+'/'+item.questions.length);
-      imageProcessed.push({question:await processImageText(q.question),options:await Promise.all(q.options.map(processImageText)),correct:q.correct,explanation:await processImageText(q.explanation),subject:q.subject,topic:q.topic,source_file_name:q.source_file_name});
-     }
-     finalQuestions=imageProcessed;
-    }
-    const counts={};finalQuestions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
-    const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
-   status('Saving '+(n+1)+'/'+files.length+': '+item.file.name);
-   const record=await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:finalQuestions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:true,is_daily_live:false,returnRecord:true});
+  status('Step 1/3: '+files.length+' HTML files aur MCQs check ho rahe hain...');
+  const prepared=[];
+  for(let n=0;n<files.length;n++){const file=files[n];currentFile=file.name;status('Checking '+(n+1)+'/'+files.length+': '+file.name);const data=await requestExistingImporter(file);prepared.push({file,questions:mapQuestions(data,file.name),title:file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim()||file.name})}
+  status('Step 2/3: Existing tests aur duplicate files check ho rahe hain...');
+  const existing=await a.listAdminTests(true),courseKey=courseId==='general'?null:courseId,byTitle=new Map();
+  for(const test of existing){if((test.course_id??null)!==courseKey)continue;const key=String(test.title||'').trim().toLowerCase();if(!byTitle.has(key))byTitle.set(key,[]);byTitle.get(key).push(test)}
+  const ready=[];
+  for(const item of prepared){const matches=byTitle.get(item.title.toLowerCase())||[];if(matches.some(test=>sameQuestions(item.questions,test.questions))){skipped++;continue}if(matches.length)throw new Error('Title conflict: "'+item.title+'" naam ka test pehle se hai lekin MCQs alag hain. Is file ka naam badal kar dobara upload karein. Abhi koi naya test save nahi hua.');ready.push(item)}
+  if(!ready.length){await refresh();status('Koi naya test upload nahi hua. '+skipped+' test(s) pehle se same title aur MCQs ke saath maujood the; duplicate nahi banaye.');return}
+  status('Step 3/3: '+ready.length+' naye tests upload ho rahe hain. Existing '+skipped+' duplicate tests skip hue.');
+  await a.setTestCategoryStatus(categoryId,'Published');
+  for(let n=0;n<ready.length;n++){
+   const item=ready[n];currentFile=item.file.name;let finalQuestions=item.questions;
+   if(typeof parent.moveInlineTestImages==='function'){
+    const imageProcessed=[],imageUrlCache=new Map();
+    const processImageText=async(value)=>{let output=String(value||'');const matches=[...new Set(output.match(/data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+/g)||[])];for(const dataUri of matches){let hosted=imageUrlCache.get(dataUri);if(!hosted){hosted=await parent.moveInlineTestImages(dataUri);imageUrlCache.set(dataUri,hosted)}output=output.split(dataUri).join(hosted)}return output};
+    for(let i=0;i<item.questions.length;i++){const q=item.questions[i];status('Uploading '+(n+1)+'/'+ready.length+': '+item.file.name+' · Images/MCQ '+(i+1)+'/'+item.questions.length);imageProcessed.push({question:await processImageText(q.question),options:await Promise.all(q.options.map(processImageText)),correct:q.correct,explanation:await processImageText(q.explanation),subject:q.subject,topic:q.topic,source_file_name:q.source_file_name})}
+    finalQuestions=imageProcessed;
+   }
+   const counts={};finalQuestions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
+   const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
+   status('Saving '+(n+1)+'/'+ready.length+': '+item.file.name);
+   const record=await a.saveAdminTest({course_id:courseKey,title:item.title,subject,questions:finalQuestions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:true,is_daily_live:false,returnRecord:true});
    if(!record?.id)throw new Error('Test database se ID return nahi hui: '+item.file.name);
-   await a.linkTestToCategory(categoryId,record.id,saved);
-   if(saved===0)await a.setTestCategoryStatus(categoryId,'Published');
-   const bankRecords=finalQuestions.map(q=>({course_id:courseId==='general'?null:courseId,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
-   try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){console.warn('Question Bank import warning:',bankError.message||bankError)}
    saved++;
+   await a.linkTestToCategory(categoryId,record.id,n);
+   const bankRecords=finalQuestions.map(q=>({course_id:courseKey,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
+   try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){bankFailed++;console.warn('Question Bank import warning for '+item.file.name+':',bankError.message||bankError)}
   }
-  await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) '+$('uploadCourse').selectedOptions[0].textContent+' course mein, '+category.name+' folder mein Published upload hue. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ke liye available hain.');
- }catch(error){status('Upload ruk gaya. '+saved+' test(s) save hue. Error: '+(error.message||String(error)));console.error('DHATRIPATH HTML upload failed:',error);await refresh().catch(()=>{})}
+  await refresh();$('library').scrollIntoView({behavior:'smooth'});
+  status(saved+' naye test Published upload hue · '+skipped+' duplicate skip hue · Question Bank mein '+bankSaved+' naye MCQs add hue'+(bankFailed?' · '+bankFailed+' file(s) ke Question Bank MCQs save nahi hue; tests upload ho gaye.':' · Sabhi Question Bank batches save hue.')+' Students ke liye available hain.');
+ }catch(error){status('Upload ruk gaya. '+saved+' naye test save hue, '+skipped+' duplicate skip hue. Ruki hui file: '+(currentFile||'unknown')+'. Error: '+(error.message||String(error))+'. Dobara upload karne par same title + same MCQs wale tests skip honge.');console.error('DHATRIPATH HTML bulk upload failed:',error);await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
 $('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim();if(!name)return;try{const created=await a.saveTestCategory({name,description:$('categoryDesc').value.trim(),status:'Draft',sort_order:categories.length+1});selected=created.id;e.target.reset();await refresh();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
