@@ -1355,6 +1355,12 @@ async function admin(){
  document.getElementById('mcqLibSearch').addEventListener('input',e=>drawMcqLibrary(e.target.value));
  let mcqLibrarySendTargets=[];
  drawMcqUploadSummary();
+ // Add one isolated Category Library module; all existing menu items remain unchanged.
+ const categoryLibrarySection=document.createElement('section');
+ categoryLibrarySection.className='admin-form-card';
+ categoryLibrarySection.id='dhatripathCategoryLibrary';
+ categoryLibrarySection.innerHTML='<span class="module-kicker">TEST MANAGEMENT</span><h2>Category Library</h2><p class="muted">Bulk HTML upload, category management, validation, student preview and reports.</p><iframe title="DHATRIPATH Category Library" src="admin-panel/category-library/index.html" style="width:100%;min-height:1100px;border:0;border-radius:12px;background:transparent" loading="lazy"></iframe>';
+ moduleView.appendChild(categoryLibrarySection);
  // HTML importer is kept out of the approved nine-item Admin Panel menu.
  htmlImport.hidden=true;htmlImport.style.setProperty('display','none','important');
  // Admin navigation: explicitly connect each menu item to its own content section.
@@ -1370,7 +1376,8 @@ async function admin(){
   {element:pdfBuilder,meta:['PDF to MCQ Test','PDF se MCQ test banayein.','⇧']},
   {element:adminInsights,meta:['Student Performance','Students ke test attempts aur learning report dekhein.','▥']},
   {element:studentFolder,meta:['Students Folder','Registered students, profile aur purchase status dekhein.','👥']},
-  {element:mcqInventory,meta:['MCQ Folder Library','Subject → PDF/Test → individual MCQs dekhein.','📁']}
+  {element:mcqInventory,meta:['MCQ Folder Library','Subject → PDF/Test → individual MCQs dekhein.','📁']},
+  {element:categoryLibrarySection,meta:['Category Library','Bulk HTML upload, test categories, validation, preview aur reports.','🗂️']}
  ].filter(item=>item.element);
  const backButton=document.createElement('button');backButton.type='button';backButton.className='outline-button';backButton.textContent='← Back to Admin Panel';backButton.style.cssText='width:100%;margin:0 0 14px';
  function showAdminMenu(){

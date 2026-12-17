@@ -1,0 +1,143 @@
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=()=>{try{return parent.DHATRI_AUTH||null}catch(e){return null}};
+let categories=[],files=[],scanned=[],selected=null;
+const status=(message)=>{$('uploadStatus').textContent=message};
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function selectedCategory(){return categories.find(c=>c.id===selected)||null}
+function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);$('totalCategories').textContent=categories.filter(c=>c.status!=='Archived').length;$('totalTests').textContent=tests.length;$('publishedTests').textContent=tests.filter(t=>t.is_published).length;$('questionTotal').textContent=tests.reduce((n,t)=>n+(t.questions||[]).length,0)}
+function drawOptions(){const active=categories.filter(c=>c.status!=='Archived');$('uploadCategory').innerHTML=active.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');if(selected&&active.some(c=>c.id===selected))$('uploadCategory').value=selected}
+function draw(){
+ updateStats();drawOptions();
+ const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
+ const list=categories.filter(c=>(c.name+' '+c.description+' '+(c.tests||[]).map(t=>t.title).join(' ')).toLowerCase().includes(q)&&(filter==='all'||c.status===filter));
+ $('categoryList').innerHTML=list.map(c=>'<div class="category-row '+(c.id===selected?'active':'')+'" data-category="'+esc(c.id)+'"><div><b>'+esc(c.name)+'</b><small>'+esc(c.description)+' · '+(c.tests||[]).length+' tests</small></div><div class="row-actions"><span class="status">'+esc(c.status)+'</span><button class="secondary" data-action="rename" data-id="'+esc(c.id)+'">Rename</button><button class="secondary" data-action="up" data-id="'+esc(c.id)+'">↑</button><button class="secondary" data-action="down" data-id="'+esc(c.id)+'">↓</button><button class="secondary" data-action="publish-category" data-id="'+esc(c.id)+'">'+(c.status==='Published'?'Unpublish':'Publish')+'</button><button class="secondary" data-action="archive" data-id="'+esc(c.id)+'">'+(c.status==='Archived'?'Restore':'Archive')+'</button><button class="secondary" data-action="export-category" data-id="'+esc(c.id)+'">Export</button><button class="secondary" data-action="delete-category" data-id="'+esc(c.id)+'">Delete</button></div></div>').join('')||'<p class="empty">No categories match.</p>';
+ $('categoryList').querySelectorAll('[data-category]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;selected=el.dataset.category;draw()});
+ drawTests();
+}
+function drawTests(){
+ const c=selectedCategory();
+ $('testList').innerHTML=c?((c.tests||[]).length?c.tests.map((t,i)=>'<div class="test-row"><div><b>'+esc(t.title)+'</b><small>'+(t.questions||[]).length+' questions · '+(t.is_published?'Published':'Draft')+' · '+Math.round(((t.questions||[]).length)*0.9)+' min</small></div><div class="row-actions"><button class="secondary" data-test-action="preview" data-index="'+i+'">Preview</button><button class="secondary" data-test-action="move" data-index="'+i+'">Move</button><button class="secondary" data-test-action="duplicate" data-index="'+i+'">Duplicate</button><button class="secondary" data-test-action="publish" data-index="'+i+'">'+(t.is_published?'Unpublish':'Publish')+'</button><button class="secondary" data-test-action="export" data-index="'+i+'">Export JSON</button><button class="secondary" data-test-action="delete" data-index="'+i+'">Delete</button></div></div>').join(''):'<div class="empty">'+esc(c.name)+' mein abhi koi test nahi hai.</div>'):'<div class="empty">Select a category to see its tests.</div>';
+}
+function preview(html,name){$('studentPreview').srcdoc=html;$('previewTitle').textContent=name||'HTML test preview';$('studentView').scrollIntoView({behavior:'smooth'})}
+function setFiles(list){files=[...list];scanned=[];$('fileList').innerHTML=files.length?files.map(f=>'<div class="file-row"><span>'+esc(f.name)+'</span><span class="status">'+Math.ceil(f.size/1024)+' KB</span></div>').join(''):'No files selected.';$('uploadFiles').disabled=!files.length;$('validationResults').textContent='No validation run yet.';$('validationCount').textContent='Not checked'}
+function mapQuestions(data,fileName){
+ const source=Array.isArray(data?.questions)?data.questions:[];
+ if(!source.length)throw new Error('No MCQs were found in this HTML file.');
+ if(source.length>500)throw new Error('This file contains '+source.length+' MCQs. One test can contain at most 500; split it into smaller HTML files.');
+ const detect=parent.detectImportedSubject;
+ return source.map((q,i)=>{
+  const rawOptions=Array.isArray(q.options)?q.options:[];
+  const options=rawOptions.map(o=>typeof o==='string'?o:String(o?.text||o?.label||o?.option||'').trim());
+  let correct=-1;
+  const flag=rawOptions.findIndex(o=>o&&(o.correct===true||o.isCorrect===true||String(o.correct).toLowerCase()==='true'||String(o.correct)==='1'));
+  if(flag>=0)correct=flag;
+  const raw=q.correct_index??q.correctIndex??q.correct;
+  if(correct<0&&raw!==undefined&&raw!==null&&raw!==''&&Number.isInteger(Number(raw))&&Number(raw)>=0&&Number(raw)<=3)correct=Number(raw);
+  if(correct<0&&/^[A-D]$/i.test(String(raw||'')))correct=String(raw).toUpperCase().charCodeAt(0)-65;
+  const question=String(q.questionText||q.question||q.title||'').trim();
+  const explanation=String(q.explanation||q.Rationals||q.rationale||q.solution||'').trim();
+  if(!question)throw new Error('Question '+(i+1)+' has no question text.');
+  if(options.length!==4||options.some(x=>!x.trim()))throw new Error('Question '+(i+1)+' must have exactly four non-empty options.');
+  if(correct<0||correct>3)throw new Error('Question '+(i+1)+' has no recognised correct answer. Please review this file in the existing HTML importer before publishing.');
+  const subjectInfo=typeof detect==='function'?detect(question,options,explanation):{subject:'Nursing Foundation',topic:'General'};
+  return {question,options,correct,explanation,subject:subjectInfo.subject||'Nursing Foundation',topic:subjectInfo.topic||'General',source_file_name:fileName};
+ });
+}
+async function scan(){
+ if(!files.length){status('Pehle HTML files select karein.');return}
+ const unpack=parent.unpackNnlHtml;
+ if(typeof unpack!=='function'){status('Existing DHATRIPATH HTML importer load nahi hua. Main app ko refresh karke dobara try karein.');return}
+ scanned=[];$('validationResults').textContent='Files are being checked...';
+ for(const file of files){
+  try{
+   const html=await file.text(),data=await unpack(html),questions=mapQuestions(data,file.name);
+   const missingRationales=questions.filter(q=>!q.explanation).length;
+   scanned.push({file,html,data,questions,error:'',missingRationales});
+  }catch(error){scanned.push({file,html:await file.text(),data:null,questions:[],error:error.message||String(error),missingRationales:0})}
+ }
+ const passed=scanned.filter(x=>!x.error).length;
+ $('validationCount').textContent=passed+' / '+scanned.length+' parsed';
+ $('validationResults').innerHTML=scanned.map(x=>'<div class="file-row"><div><b>'+esc(x.file.name)+'</b><small>'+(x.error?esc(x.error):x.questions.length+' MCQs parsed · '+x.questions.filter(q=>q.correct>=0).length+' answer keys found · '+x.missingRationales+' rationales blank')+'</small></div><span class="status">'+(x.error?'Needs correction':x.missingRationales?'Review rationales':'Ready to import')+'</span></div>').join('');
+ status(passed+' file(s) parsed. Correct answers were checked; please review the rationales and preview before importing.');
+ $('uploadFiles').disabled=passed===0;
+}
+async function refresh(){
+ const a=api();if(!a)throw new Error('DHATRI_AUTH connection is unavailable.');
+ await a.ready();if(!(await a.isAdmin()))throw new Error('Admin sign-in required. Sign in with the authorised DHATRIPATH admin account.');
+ categories=await a.listTestCategories(true);if(!categories.length)throw new Error('Category list empty. Refresh the module after checking Supabase connection.');
+ if(!selected||!categories.some(c=>c.id===selected))selected=categories[0].id;
+ draw();
+}
+async function categoryAction(action,id){
+ const a=api(),c=categories.find(x=>x.id===id);if(!c)return;
+ if(action==='rename'){const name=prompt('Category name',c.name);if(name?.trim())await a.saveTestCategory({...c,name:name.trim()})}
+ if(action==='up'||action==='down'){const i=categories.findIndex(x=>x.id===id),j=i+(action==='up'?-1:1);if(j<0||j>=categories.length)return;const first=categories[i],second=categories[j];await a.saveTestCategory({...first,sort_order:second.sort_order});await a.saveTestCategory({...second,sort_order:first.sort_order})}
+ if(action==='publish-category')await a.setTestCategoryStatus(id,c.status==='Published'?'Draft':'Published');
+ if(action==='archive')await a.setTestCategoryStatus(id,c.status==='Archived'?'Draft':'Archived');
+ if(action==='export-category')download(c.name+'.json',JSON.stringify(c,null,2),'application/json');
+ if(action==='delete-category'){if(!confirm('Category delete hogi. Iske tests Test Series se delete nahi honge; sirf category links hatenge. Continue?'))return;await a.deleteTestCategory(id);selected=null}
+ await refresh();
+}
+async function testAction(action,index){
+ const a=api(),c=selectedCategory(),t=c?.tests?.[index];if(!c||!t)return;
+ if(action==='preview'){const source=files.find(f=>f.name===t.source_file_name);if(source)preview(await source.text(),t.title);else if(t.questions?.length){const html='<main style="font:16px Arial;padding:20px;max-width:760px;margin:auto"><h2>'+esc(t.title)+'</h2>'+t.questions.map((q,i)=>'<section style="padding:14px 0;border-bottom:1px solid #ddd"><b>Q'+(i+1)+'. '+esc(q.question)+'</b><ol>'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol><p><b>Correct:</b> '+esc(q.options[q.correct]||'')+'</p><p>'+esc(q.explanation||'Rationale not provided')+'</p></section>').join('')+'</main>';preview(html,t.title)}return}
+ if(action==='move'){const choices=categories.filter(x=>x.id!==c.id&&x.status!=='Archived');if(!choices.length){alert('Pehle doosri category banayein.');return}const answer=prompt('Move to category number:\\n'+choices.map((x,i)=>(i+1)+'. '+x.name).join('\\n'),'1'),dest=choices[Number(answer)-1];if(dest){await a.linkTestToCategory(dest.id,t.id,0);await a.unlinkTestFromCategory(c.id,t.id)}}
+ if(action==='duplicate'){if(!confirm('Is test ki copy Draft status mein banayein?'))return;const before=await a.listAdminTests(true),ids=new Set(before.map(x=>x.id));await a.saveAdminTest({course_id:t.course_id,title:t.title+' (Copy)',subject:t.subject,questions:t.questions,is_published:false,is_daily_live:false});const rows=await a.listAdminTests(true),copy=rows.find(x=>!ids.has(x.id));if(!copy)throw new Error('Copy saved, but new test record could not be located.');await a.linkTestToCategory(c.id,copy.id,0)}
+ if(action==='publish'){await a.setAdminTestPublished(t.id,!t.is_published)}
+ if(action==='export')download(t.title+'.json',JSON.stringify(t,null,2),'application/json');
+ if(action==='delete'){if(!confirm('Test permanently delete hoga aur student Test Series se bhi hat jayega. Continue?'))return;await a.deleteAdminTest(t.id)}
+ await refresh();
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>$(b.dataset.tab).scrollIntoView({behavior:'smooth'}));
+$('htmlFiles').onchange=e=>setFiles(e.target.files);
+$('scanFiles').onclick=scan;$('runValidation').onclick=scan;
+$('previewFirst').onclick=async()=>{if(!files.length)return;preview(await files[0].text(),files[0].name)};
+$('uploadFiles').onclick=async()=>{
+ const a=api(),categoryId=$('uploadCategory').value,category=categories.find(c=>c.id===categoryId),valid=scanned.filter(x=>!x.error);
+ if(!category||!valid.length){status('Pehle category select karein aur valid HTML files scan karein.');return}
+ const button=$('uploadFiles');button.disabled=true;let saved=0,bankSaved=0;
+ try{
+  await a.ready();if(!(await a.isAdmin()))throw new Error('Admin access required.');
+  for(let n=0;n<valid.length;n++){
+   const item=valid[n],base=item.file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim();
+   const beforeRows=await a.listAdminTests(true),beforeIds=new Set(beforeRows.map(x=>x.id));
+   let questions=item.questions;
+   if(typeof parent.moveInlineTestImages==='function'){
+    questions=[];
+    for(let i=0;i<item.questions.length;i++){const q=item.questions[i];questions.push({question:await parent.moveInlineTestImages(q.question),options:await Promise.all(q.options.map(o=>parent.moveInlineTestImages(o))),correct:q.correct,explanation:await parent.moveInlineTestImages(q.explanation),subject:q.subject,topic:q.topic,source_file_name:q.source_file_name})}
+   }
+   const counts={};questions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
+   const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
+   status('Saving '+(n+1)+'/'+valid.length+': '+item.file.name);
+   await a.saveAdminTest({course_id:'norcet12',title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false});
+   const rows=await a.listAdminTests(true),record=rows.find(x=>!beforeIds.has(x.id));
+   if(!record)throw new Error('Test saved but could not find its database record to attach to category: '+item.file.name);
+   await a.linkTestToCategory(categoryId,record.id,saved);
+   const bankRecords=questions.map(q=>({course_id:'norcet12',subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
+   try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){console.warn('Question Bank import warning:',bankError.message||bankError)}
+   saved++;
+  }
+  await refresh();$('library').scrollIntoView({behavior:'smooth'});status(saved+' test(s) Supabase mein Draft ke roop mein save hue aur '+category.name+' se link ho gaye. Question Bank mein '+bankSaved+' naye MCQs add hue. Students ko dikhane ke liye test par Publish dabayein.');
+ }catch(error){status('Import ruk gaya. '+saved+' test(s) successfully save hue. Error: '+(error.message||String(error)));await refresh().catch(()=>{})}
+ finally{button.disabled=false}
+};
+$('newCategoryForm').onsubmit=async e=>{e.preventDefault();const a=api(),name=$('categoryName').value.trim();if(!name)return;try{const created=await a.saveTestCategory({name,description:$('categoryDesc').value.trim(),status:'Draft',sort_order:categories.length+1});selected=created.id;e.target.reset();await refresh();$('library').scrollIntoView({behavior:'smooth'})}catch(err){alert('Category save nahi hui: '+(err.message||String(err)))}};
+$('searchCategory').oninput=draw;$('filterCategory').onchange=draw;
+$('exportLibrary').onclick=()=>download('dhatripath-category-library.json',JSON.stringify(categories,null,2),'application/json');
+$('previewMobile').onclick=()=>$('studentPreview').classList.add('mobile');$('previewDesktop').onclick=()=>$('studentPreview').classList.remove('mobile');
+$('categoryList').onclick=async e=>{const b=e.target.closest('[data-action]');if(!b)return;e.stopPropagation();b.disabled=true;try{await categoryAction(b.dataset.action,b.dataset.id)}catch(err){alert(err.message||String(err))}finally{b.disabled=false}};
+$('testList').onclick=async e=>{const b=e.target.closest('[data-test-action]');if(!b)return;b.disabled=true;try{await testAction(b.dataset.testAction,Number(b.dataset.index))}catch(err){alert(err.message||String(err))}finally{b.disabled=false}};
+$('refreshReports').onclick=async()=>{
+ const a=api();$('reportRows').textContent='Loading reports...';
+ try{await a.ready();if(!(await a.isAdmin()))throw new Error('Admin sign-in required.');const rows=await a.getAdminAttemptAnalytics(),arr=Array.isArray(rows)?rows:[];const attempts=arr.reduce((s,r)=>s+Number(r.attempts||r.total_attempts||1),0),avg=arr.length?arr.reduce((s,r)=>s+Number(r.average_accuracy??r.accuracy??0),0)/arr.length:0,students=new Set(arr.map(r=>r.user_id||r.student_id).filter(Boolean)).size;$('reportSummary').innerHTML='<article><b>'+attempts+'</b><span>Attempts / records</span></article><article><b>'+avg.toFixed(1)+'%</b><span>Average accuracy</span></article><article><b>'+students+'</b><span>Students identified</span></article><article><b>'+arr.length+'</b><span>Report rows</span></article>';$('reportRows').innerHTML=arr.length?arr.slice(0,100).map(r=>'<div class="file-row"><div><b>'+esc(r.test_title||r.title||r.test_name||'Student test activity')+'</b><small>Attempts: '+esc(r.attempts??r.total_attempts??'—')+' · Accuracy: '+esc(r.average_accuracy??r.accuracy??'—')+' · Score: '+esc(r.average_score??r.score??'—')+'</small></div><span class="status">'+esc(r.student_name||r.email||'Analytics')+'</span></div>').join(''):'<div class="empty">No analytics rows returned yet.</div>'}catch(err){$('reportRows').textContent=err.message||'Reports could not be loaded.'}
+};
+(async()=>{
+ const a=api();if(!a){$('connectionState').textContent='CONNECTION MISSING';status('Main app ke saath connection nahi bana. DHATRIPATH refresh karein.');return}
+ $('connectionState').textContent='CONNECTING TO SUPABASE';
+ try{await a.ready();if(!(await a.isAdmin()))throw new Error('SIGN IN REQUIRED');await refresh();$('connectionState').textContent='SUPABASE CONNECTED · ADMIN';status('Connected. Categories aur tests Supabase database se load hue.')}
+ catch(err){$('connectionState').textContent='SETUP REQUIRED';status(err.message||String(err));$('categoryList').innerHTML='<p class="empty">'+esc(err.message||String(err))+'</p>'}
+})();
+})();

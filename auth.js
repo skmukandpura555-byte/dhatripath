@@ -339,6 +339,54 @@
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const {error}=await client.from('study_resources').delete().eq('id',id);if(error)throw error;return true;
  }
+ async function listTestCategories(adminMode=false){
+  if(!client)throw new Error('Supabase connection is not configured.');
+  const adminUser=!!(currentUser&&await isAdmin());
+  if(adminMode&&!adminUser)throw new Error('Admin access required.');
+  let categoryQuery=client.from('test_categories').select('id,name,description,sort_order,status,created_at').order('sort_order',{ascending:true}).order('created_at',{ascending:true});
+  if(!adminUser)categoryQuery=categoryQuery.eq('status','Published');
+  const {data:categories,error:categoryError}=await categoryQuery;if(categoryError)throw categoryError;
+  const ids=(categories||[]).map(c=>c.id);if(!ids.length)return [];
+  const {data:links,error:linkError}=await client.from('test_category_items').select('id,category_id,admin_test_id,sort_order').in('category_id',ids).order('sort_order',{ascending:true});
+  if(linkError)throw linkError;
+  const testIds=[...new Set((links||[]).map(x=>x.admin_test_id))];
+  let tests=[];
+  if(testIds.length){
+   let testQuery=client.from('admin_tests').select('id,course_id,title,subject,duration_minutes,questions,is_published,is_daily_live,daily_live_starts_at,created_at').in('id',testIds);
+   if(!adminUser)testQuery=testQuery.eq('is_published',true);
+   const {data,error}=await testQuery;if(error)throw error;tests=data||[];
+  }
+  const byId=new Map(tests.map(t=>[t.id,{...t,subject:window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(t.subject):t.subject,duration_minutes:(t.questions||[]).length*0.9,duration_seconds:(t.questions||[]).length*54}]));
+  return (categories||[]).map(c=>({...c,tests:(links||[]).filter(x=>x.category_id===c.id).map(x=>({...byId.get(x.admin_test_id),link_id:x.id,sort_order:x.sort_order})).filter(x=>x.id)}));
+ }
+ async function saveTestCategory(record){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const name=String(record.name||'').trim();if(!name)throw new Error('Category name is required.');
+  const payload={name,description:String(record.description||'').trim(),sort_order:Number.isFinite(Number(record.sort_order))?Number(record.sort_order):0,status:['Draft','Published','Archived'].includes(record.status)?record.status:'Draft',updated_at:new Date().toISOString()};
+  if(!record.id)payload.created_by=currentUser.id;
+  const query=record.id?client.from('test_categories').update(payload).eq('id',record.id):client.from('test_categories').insert(payload);
+  const {data,error}=await query.select('id,name,description,sort_order,status,created_at').single();
+  if(error)throw error;return data;
+ }
+ async function setTestCategoryStatus(id,status){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  if(!['Draft','Published','Archived'].includes(status))throw new Error('Invalid category status.');
+  const {data,error}=await client.from('test_categories').update({status,updated_at:new Date().toISOString()}).eq('id',id).select('id,status').single();
+  if(error)throw error;return data;
+ }
+ async function deleteTestCategory(id){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {error}=await client.from('test_categories').delete().eq('id',id);if(error)throw error;return true;
+ }
+ async function linkTestToCategory(categoryId,testId,sortOrder=0){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {data,error}=await client.from('test_category_items').upsert({category_id:categoryId,admin_test_id:testId,sort_order:Number(sortOrder)||0},{onConflict:'category_id,admin_test_id'}).select('id').single();
+  if(error)throw error;return data;
+ }
+ async function unlinkTestFromCategory(categoryId,testId){
+  if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
+  const {error}=await client.from('test_category_items').delete().eq('category_id',categoryId).eq('admin_test_id',testId);if(error)throw error;return true;
+ }
  let adminLinkRefresh=null;
  async function refreshAdminLink(){
   if(adminLinkRefresh)return adminLinkRefresh;
@@ -479,6 +527,6 @@
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   const {error}=await client.from('site_content').delete().eq('id',id);if(error)throw error;return true;
  }
- window.DHATRI_AUTH={listSiteContent,saveSiteContent,deleteSiteContent,ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,importAdminTestPackage,uploadTestMedia,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents,listStudentReminders,saveStudentReminder};
+ window.DHATRI_AUTH={listTestCategories,saveTestCategory,setTestCategoryStatus,deleteTestCategory,linkTestToCategory,unlinkTestFromCategory,listSiteContent,saveSiteContent,deleteSiteContent,ready:()=>authReady,open:show,updateProfile:updateStudentProfile,listQuestionBank,listQuestionBankUploads,saveQuestionBankBatch,reviewQuestionBankItem,reviewQuestionBankItems,deleteQuestionBankItem,saveAttempt,getAttempts,getUser:()=>currentUser,isAdmin,listResources,uploadResource,saveResource,deleteResource,setResourcePublished,setAdminTestPublished,isConfigured:()=>configured,getAdminAttemptAnalytics,listAdminTests,listDailyLiveTest,saveAdminTest,importAdminTestPackage,uploadTestMedia,deleteAdminTest,listCourseProducts,saveCourseProduct,createCourseOrder,listCourseOrders,reviewCourseOrder,hasCourseAccess,claimNorcet12LaunchFree,getMyReferralCode,enrollDemo,getCourseNotifications,markCourseNotificationRead,requestCourseRefund,quoteCoursePurchase,saveCourseCoupon,listCourseCoupons,setCourseCouponActive,setCourseRefundStatus,getStudentLearningState,saveStudentLearningState,listAdminStudents,listStudentReminders,saveStudentReminder};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
