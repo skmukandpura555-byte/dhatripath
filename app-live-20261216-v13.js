@@ -1364,8 +1364,11 @@ async function admin(){
  const categoryLibrarySection=document.createElement('section');
  categoryLibrarySection.className='admin-form-card';
  categoryLibrarySection.id='dhatripathCategoryLibrary';
- categoryLibrarySection.innerHTML='<span class="module-kicker">TEST MANAGEMENT</span><h2>Category Library</h2><p class="muted">Bulk HTML upload, category management, validation, student preview and reports.</p><iframe title="DHATRIPATH Category Library" src="admin-panel/category-library/index.html" style="width:100%;min-height:1100px;border:0;border-radius:12px;background:transparent" loading="lazy"></iframe>';
+ categoryLibrarySection.style.cssText='padding:0!important;margin:0!important;width:100%;max-width:none;border:0!important;box-shadow:none!important;background:transparent!important;';
+ categoryLibrarySection.innerHTML='<iframe id="dhatripathCategoryLibraryFrame" title="DHATRIPATH Category Library" src="admin-panel/category-library/index.html" style="display:block;width:100%;height:1200px;border:0;border-radius:0;background:transparent" loading="eager"></iframe>';
  moduleView.appendChild(categoryLibrarySection);
+ const categoryLibraryFrame=categoryLibrarySection.querySelector('iframe');
+ window.addEventListener('message',event=>{if(event.source!==categoryLibraryFrame.contentWindow||event.data?.type!=='dhatripath-category-resize')return;const height=Math.max(900,Math.min(7000,Number(event.data.height)||1200));categoryLibraryFrame.style.height=height+'px'});
  // HTML importer is kept out of the approved nine-item Admin Panel menu.
  htmlImport.hidden=true;htmlImport.style.setProperty('display','none','important');
  // Admin navigation: explicitly connect each menu item to its own content section.
