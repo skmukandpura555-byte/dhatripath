@@ -4,12 +4,36 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=()=>{try{return parent.DHATRI_AUTH||null}catch(e){return null}};
 const selectedCourse=()=>$('uploadCourse')?.value||'norcet12';
+const norcetFolders=['Grand Test','Mini Tests','Subject Tests','Previous Year Questions (PYQ)','Special Practice','Daily Challenge'];
+const norcetSubjects=['Anatomy & Physiology','Biochemistry','Child Health Nursing','Community Health Nursing','Critical Care & Emergency Nursing','Environmental Hygiene','Forensic Nursing','Geriatric Nursing','Infection Prevention & Control','Medical-Surgical Nursing','Mental Health Nursing','Microbiology','Midwifery','Nursing Administration','Nursing Education','Nursing Foundation','Nursing Informatics','Nursing Research & Statistics','Nutrition & Dietetics','Obstetrics & Gynaecological Nursing','Other Speciality Nursing','Pathology & Genetics','Pharmacology','Psychology','Sociology'];
 let categories=[],files=[],scanned=[],selected=null;
+const subjectPrefix='Subject Tests / ';
+async function ensureNorcetFolders(a){
+ let rows=await a.listTestCategories(true),names=new Set(rows.map(x=>x.name));
+ for(let i=0;i<norcetFolders.length;i++){const name=norcetFolders[i];if(!names.has(name)){await a.saveTestCategory({name,description:'NORCET12_FOLDER',status:'Draft',sort_order:100+i});names.add(name)}}
+ for(let i=0;i<norcetSubjects.length;i++){const name=subjectPrefix+norcetSubjects[i];if(!names.has(name)){await a.saveTestCategory({name,description:'NORCET12_SUBJECT',status:'Draft',sort_order:200+i});names.add(name)}}
+ return await a.listTestCategories(true);
+}
+function selectedUploadCategoryId(){
+ if(selectedCourse()==='norcet12'&&$('uploadCategory').value==='Subject Tests')return $('uploadSubject').value;
+ return $('uploadCategory').value;
+}
 const status=(message)=>{$('uploadStatus').textContent=message};
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function selectedCategory(){return categories.find(c=>c.id===selected)||null}
 function updateStats(){const tests=categories.flatMap(c=>c.tests||[]);$('totalCategories').textContent=categories.filter(c=>c.status!=='Archived').length;$('totalTests').textContent=tests.length;$('publishedTests').textContent=tests.filter(t=>t.is_published).length;$('questionTotal').textContent=tests.reduce((n,t)=>n+(t.questions||[]).length,0)}
-function drawOptions(){const active=categories.filter(c=>c.status!=='Archived');$('uploadCategory').innerHTML=active.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');if(selected&&active.some(c=>c.id===selected))$('uploadCategory').value=selected}
+function drawOptions(){
+ const active=categories.filter(c=>c.status!=='Archived');
+ if(selectedCourse()==='norcet12'){
+  $('uploadCategory').innerHTML=norcetFolders.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+  $('uploadSubject').innerHTML=norcetSubjects.map(s=>{const c=categories.find(x=>x.name===subjectPrefix+s);return '<option value="'+esc(c?.id||'')+'">'+esc(s)+'</option>'}).join('');
+  $('subjectFolderWrap').hidden=$('uploadCategory').value!=='Subject Tests';
+ }else{
+  $('uploadCategory').innerHTML=active.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+  $('subjectFolderWrap').hidden=true;
+  if(selected&&active.some(c=>c.id===selected))$('uploadCategory').value=selected;
+ }
+}
 function draw(){
  updateStats();drawOptions();
  const q=$('searchCategory').value.toLowerCase(),filter=$('filterCategory').value;
@@ -68,7 +92,7 @@ async function scan(){
 async function refresh(){
  const a=api();if(!a)throw new Error('DHATRI_AUTH connection is unavailable.');
  await a.ready();if(!(await a.isAdmin()))throw new Error('Admin sign-in required. Sign in with the authorised DHATRIPATH admin account.');
- categories=await a.listTestCategories(true);if(!categories.length)throw new Error('Category list empty. Refresh the module after checking Supabase connection.');
+ categories=selectedCourse()==='norcet12'?await ensureNorcetFolders(a):await a.listTestCategories(true);if(!categories.length)throw new Error('Category list empty. Refresh the module after checking Supabase connection.');
  if(!selected||!categories.some(c=>c.id===selected))selected=categories[0].id;
  draw();
 }
@@ -93,11 +117,13 @@ async function testAction(action,index){
  await refresh();
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>$(b.dataset.tab).scrollIntoView({behavior:'smooth'}));
+$('uploadCourse').onchange=async()=>{try{const a=api();await refresh();drawOptions()}catch(err){status(err.message||String(err))}};
+$('uploadCategory').onchange=()=>{if($('subjectFolderWrap'))$('subjectFolderWrap').hidden=$('uploadCategory').value!=='Subject Tests'};
 $('htmlFiles').onchange=e=>setFiles(e.target.files);
 $('scanFiles').onclick=scan;$('runValidation').onclick=scan;
 $('previewFirst').onclick=async()=>{if(!files.length)return;preview(await files[0].text(),files[0].name)};
 $('uploadFiles').onclick=async()=>{
- const a=api(),categoryId=$('uploadCategory').value,category=categories.find(c=>c.id===categoryId),courseId=selectedCourse(),valid=scanned.filter(x=>!x.error);
+ const a=api(),categoryId=selectedUploadCategoryId(),category=categories.find(c=>c.id===categoryId),courseId=selectedCourse(),valid=scanned.filter(x=>!x.error);
  if(!category||!valid.length){status('Pehle category select karein aur valid HTML files scan karein.');return}
  const button=$('uploadFiles');button.disabled=true;let saved=0,bankSaved=0;
  try{
