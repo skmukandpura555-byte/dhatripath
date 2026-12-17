@@ -7,3 +7,53 @@
 .tab-switch button.active{border:2px solid var(--red);background:#fff7f7;box-shadow:0 3px 12px rgba(184,50,50,.08)}
 .tab-switch button.active b{color:var(--red)}
 .tab-switch button[aria-selected="true"]{outline:none}
+
+
+/* Clean compact admin layout */
+body{background:#f5f6f8;color:#172235}
+.wrap{max-width:900px;padding:18px 20px 28px}
+.top{align-items:center;padding:5px 2px 16px;border-bottom:1px solid #e5e8ed;margin-bottom:14px}
+.top h1{font-size:25px;letter-spacing:-.5px;margin:4px 0}
+.top p{margin:4px 0 0;font-size:12px}
+.top .pill{font-size:9px;color:#17623e;background:#eff8f2;border-color:#d7eadc}
+.tab-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#e9edf2;border:1px solid #e0e5eb;border-radius:13px;margin:0 0 14px}
+.tab-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#344258;text-align:center}
+.tab-switch button strong{font-size:17px;line-height:1;margin:0;color:#657187}
+.tab-switch button b{font-size:13px}
+.tab-switch button small{display:none}
+.tab-switch button.active{background:#fff;border:1px solid #d9dee6;box-shadow:0 1px 4px rgba(20,35,55,.08)}
+.tab-switch button.active strong,.tab-switch button.active b{color:#a92735}
+.panel{padding:20px;border-radius:15px;margin:0 0 14px;box-shadow:0 2px 8px rgba(22,35,52,.035)}
+.heading{align-items:flex-start;margin-bottom:16px}
+.heading h2{font-size:21px;letter-spacing:-.35px;margin:4px 0}
+.section-help{margin:5px 0 0!important;font-size:12px!important;line-height:1.45}
+.panel label{font-size:13px;margin:15px 0}
+.panel input,.panel select{min-height:46px;padding:12px 13px;border-radius:10px;font-size:14px}
+.panel select{appearance:auto}
+.drop{background:#fafbfd;border-style:dashed;padding:16px}
+.drop input{min-height:auto;padding:8px 0;border:0;background:transparent}
+.drop small{font-size:11px;line-height:1.45}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{min-height:44px;font-size:12px}
+.actions button:last-child{grid-column:1/-1;background:#a92735}
+.notice{line-height:1.5;margin-top:14px}
+.filelist{line-height:1.45}
+.file-row{padding:10px 12px}
+#categoryPanel .panel+.panel{margin-top:14px}
+#categoryPanel .toolbar{display:grid;grid-template-columns:1fr 170px}
+#categoryPanel .toolbar input{min-width:0}
+#categoryPanel .toolbar input,#categoryPanel .toolbar select{margin:0}
+@media(max-width:600px){
+ .wrap{padding:12px 12px 24px}
+ .top{gap:8px;padding:4px 2px 13px}
+ .top h1{font-size:22px}
+ .top p{font-size:11px}
+ .tab-switch{gap:6px;padding:4px}
+ .tab-switch button{min-height:46px;padding:8px 5px;gap:6px}
+ .tab-switch button b{font-size:12px}
+ .panel{padding:15px;border-radius:13px}
+ .heading h2{font-size:19px}
+ .actions{grid-template-columns:1fr}
+ .actions button:last-child{grid-column:auto}
+ #categoryPanel .toolbar{grid-template-columns:1fr}
+}
