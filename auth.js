@@ -238,7 +238,7 @@
  async function saveQuestionBankBatch(records){
   if(!client||!currentUser||!(await isAdmin()))throw new Error('Admin access required.');
   if(!Array.isArray(records)||!records.length)throw new Error('No MCQs were found to save.');
-  const payload=records.slice(0,500).map(q=>({course_id:q.course_id||'norcet12',subject:String(q.subject||'Nursing Foundation'),topic:String(q.topic||'General'),question:String(q.question||'').trim(),options:q.options||[],correct_index:Number(q.correct_index),rationale:String(q.rationale||'').trim(),difficulty:q.difficulty||'moderate',target_categories:Array.isArray(q.target_categories)?q.target_categories:[],source_file_name:q.source_file_name||null,source_page:q.source_page||null,status:'approved',created_by:currentUser.id}));
+  const payload=records.slice(0,500).map(q=>({course_id:q.course_id??'norcet12',subject:String(q.subject||'Nursing Foundation'),topic:String(q.topic||'General'),question:String(q.question||'').trim(),options:q.options||[],correct_index:Number(q.correct_index),rationale:String(q.rationale||'').trim(),difficulty:q.difficulty||'moderate',target_categories:Array.isArray(q.target_categories)?q.target_categories:[],source_file_name:q.source_file_name||null,source_page:q.source_page||null,status:'approved',created_by:currentUser.id}));
   if(payload.some(q=>!q.question||q.options.length!==4||q.correct_index<0||q.correct_index>3))throw new Error('Each MCQ must include a question, four options and the correct answer.');
   const {data,error}=await client.from('question_bank').upsert(payload,{onConflict:'duplicate_fingerprint',ignoreDuplicates:true}).select('id,question_code');
   if(error)throw error;return {saved:(data||[]).length,duplicates:payload.length-(data||[]).length,items:data||[]};
@@ -322,7 +322,7 @@
    return {question:String(q.question).trim(),options,correct,explanation:String(q.explanation||q.rationale||'').trim()};
   });
   const subject=window.DHATRI_NORMALIZE_SUBJECT?window.DHATRI_NORMALIZE_SUBJECT(record.subject):record.subject;
-  const payload={course_id:record.course_id||'norcet12',title:String(record.title||'').trim(),subject,duration_minutes:duration,questions:cleanQuestions,is_published:!!record.is_published,is_daily_live:!!record.is_daily_live,created_by:currentUser.id};
+  const payload={course_id:record.course_id??'norcet12',title:String(record.title||'').trim(),subject,duration_minutes:duration,questions:cleanQuestions,is_published:!!record.is_published,is_daily_live:!!record.is_daily_live,created_by:currentUser.id};
   if(!payload.title)throw new Error('Test title is required.');
   if(payload.is_daily_live){const {error:clearError}=await client.from('admin_tests').update({is_daily_live:false}).eq('is_daily_live',true);if(clearError)throw clearError;}if(record.returnRecord&&!record.id){const {data,error}=await client.from('admin_tests').insert(payload).select('id').single();if(error)throw error;return data;}const {error}=record.id?await client.from('admin_tests').update(payload).eq('id',record.id):await client.from('admin_tests').insert(payload);
   if(error)throw error;return true;
