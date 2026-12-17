@@ -23,7 +23,7 @@ function drawFolderBrowser(){
  host.hidden=false;$('otherCategoryWrap').hidden=true;
  let title='NORCET 12 Content',crumb='NORCET 12',body='';
  if(folderLevel==='root'){
-  body=norcetFolders.map(name=>{const category=categoryForFolder(name),count=(category?.tests||[]).length;return '<button type="button" class="folder-card" data-folder="'+esc(name)+'"><span class="folder-icon">'+(folderIcons[name]||'▣')+'</span><span class="folder-copy"><b>'+esc(name)+'</b><small>'+(name==='Subject Tests'?'25 Subject Folders':count+' Tests')+'</small></span><span class="folder-arrow">›</span></button>'}).join('');
+  body=norcetFolders.map(name=>{const category=categoryForFolder(name),count=(category?.tests||[]).length;return '<button type="button" class="folder-card" data-folder="'+esc(name)+'"><span class="folder-icon">'+(folderIcons[name]||'▣')+'</span><span class="folder-copy"><b>'+esc(displayFolderName(name))+'</b><small>'+(name==='Subject Tests'?'25 Subject Folders':count+' Tests')+'</small></span><span class="folder-arrow">›</span></button>'}).join('');
  }else if(folderLevel==='subjects'){
   title='Subject Tests';crumb='NORCET 12 / Subject Tests';
   body=norcetSubjects.map(name=>{const category=categoryForSubject(name);return '<button type="button" class="folder-card" data-subject="'+esc(name)+'"><span class="folder-icon">▣</span><span class="folder-copy"><b>'+esc(name)+'</b><small>'+(category?.tests||[]).length+' Tests</small></span><span class="folder-arrow">›</span></button>'}).join('');
