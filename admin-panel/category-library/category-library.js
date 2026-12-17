@@ -199,7 +199,7 @@ $('uploadFiles').onclick=async()=>{
  if(courseId==='norcet12'&&category.course_id!=='norcet12'){status('Selected folder NORCET 12 course ka nahi hai.');return}
  if(courseId!=='norcet12'&&(category.course_id||'general')!==courseId){status('Selected category aur course match nahi karte.');return}
  const button=$('uploadFiles');button.disabled=true;
- let saved=0,skipped=0,bankSaved=0,bankFailed=0,currentFile='';
+ let saved=0,skipped=0,bankSaved=0,bankFailed=0,currentFile='',failedFiles=[];
  const sameQuestions=(left,right)=>{
   if(!Array.isArray(left)||!Array.isArray(right)||left.length!==right.length)return false;
   return left.every((q,i)=>{const r=right[i]||{};return String(q.question||'').trim()===String(r.question||'').trim()&&JSON.stringify(q.options||[])===JSON.stringify(r.options||[])&&Number(q.correct??q.correct_index)===Number(r.correct??r.correct_index)&&String(q.explanation||q.rationale||'').trim()===String(r.explanation||r.rationale||'').trim()});
@@ -208,8 +208,13 @@ $('uploadFiles').onclick=async()=>{
   await a.ready();if(!(await a.isAdmin()))throw new Error('Admin access required.');
   status('Step 1/3: '+files.length+' HTML files aur MCQs check ho rahe hain...');
   const prepared=[];
-  for(let n=0;n<files.length;n++){const file=files[n];currentFile=file.name;status('Checking '+(n+1)+'/'+files.length+': '+file.name);const data=await requestExistingImporter(file);prepared.push({file,questions:mapQuestions(data,file.name),title:file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim()||file.name})}
-  status('Step 2/3: Existing tests aur duplicate files check ho rahe hain...');
+  for(let n=0;n<files.length;n++){
+   const file=files[n];currentFile=file.name;status('Checking '+(n+1)+'/'+files.length+': '+file.name);
+   try{const data=await requestExistingImporter(file);prepared.push({file,questions:mapQuestions(data,file.name),title:file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim()||file.name})}
+   catch(fileError){failedFiles.push({name:file.name,error:fileError.message||String(fileError)});console.warn('Skipping unsupported HTML file '+file.name,fileError)}
+  }
+  if(!prepared.length)throw new Error('Koi bhi selected HTML file import ke liye valid nahi mili. Failed files: '+failedFiles.map(x=>x.name).join(', '));
+  status('Step 2/3: '+prepared.length+' valid files; '+failedFiles.length+' unsupported files alag rakhi gayi hain. Existing tests aur duplicates check ho rahe hain...');
   const existing=await a.listAdminTests(true),courseKey=courseId==='general'?null:courseId,byTitle=new Map();
   for(const test of existing){if((test.course_id??null)!==courseKey)continue;const key=String(test.title||'').trim().toLowerCase();if(!byTitle.has(key))byTitle.set(key,[]);byTitle.get(key).push(test)}
   const ready=[],reused=[];
@@ -237,7 +242,7 @@ $('uploadFiles').onclick=async()=>{
    try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){bankFailed++;console.warn('Question Bank import warning for '+item.file.name+':',bankError.message||bankError)}
   }
   await refresh();$('library').scrollIntoView({behavior:'smooth'});
-  status(saved+' naye test Published upload hue · '+skipped+' duplicate skip hue · Question Bank mein '+bankSaved+' naye MCQs add hue'+(bankFailed?' · '+bankFailed+' file(s) ke Question Bank MCQs save nahi hue; tests upload ho gaye.':' · Sabhi Question Bank batches save hue.')+' Students ke liye available hain.');
+  status(saved+' naye test Published upload hue · '+skipped+' duplicate skip hue · Question Bank mein '+bankSaved+' naye MCQs add hue'+(bankFailed?' · '+bankFailed+' file(s) ke Question Bank MCQs save nahi hue; tests upload ho gaye.':' · Sabhi Question Bank batches save hue.')+(failedFiles.length?' · '+failedFiles.length+' file(s) format issue ki wajah se skip hui: '+failedFiles.map(x=>x.name+' ('+x.error+')').join(' | '):' · Sabhi selected files process hui.')+' Students ke liye available hain.');
  }catch(error){status('Upload ruk gaya. '+saved+' naye test save hue, '+skipped+' duplicate skip hue. Ruki hui file: '+(currentFile||'unknown')+'. Error: '+(error.message||String(error))+'. Dobara upload karne par same title + same MCQs wale tests skip honge.');console.error('DHATRIPATH HTML bulk upload failed:',error);await refresh().catch(()=>{})}
  finally{button.disabled=false}
 };
