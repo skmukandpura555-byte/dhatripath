@@ -30,7 +30,7 @@ function drawFolderBrowser(){
   const category=folderLevel==='subject'?categoryForSubject(chosenSubject):categoryForFolder(chosenFolder);
   title=folderLevel==='subject'?chosenSubject:chosenFolder;
   crumb=folderLevel==='subject'?'NORCET 12 / Subject Tests / '+chosenSubject:'NORCET 12 / '+chosenFolder;
-  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b><small>Upload destination</small></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category)+(category?'<button type="button" class="choose-folder-btn" data-choose-folder="1">✓ Use this folder for upload</button>':'<p class="notice">Is folder ka database record nahi mila. Add Category se folder create karein.</p>');
+  body='<div class="folder-open-head"><div><b>'+esc(title)+'</b><small>Upload destination</small></div><span class="pill">'+((category?.tests||[]).length)+' Tests</span></div>'+folderTestsHtml(category)+(category?'':'<p class="notice">Is folder ka database record nahi mila. Add Category se folder create karein.</p>');
  }
  host.innerHTML='<div class="folder-breadcrumb">'+esc(crumb)+'</div><div class="folder-browser-head"><div><small>FOLDER LIBRARY</small><h3>'+esc(title)+'</h3></div>'+(folderLevel!=='root'?'<button type="button" class="secondary" data-folder-back="1">← Back</button>':'')+'</div><div class="folder-grid '+(folderLevel==='root'||folderLevel==='subjects'?'folder-grid-cards':'folder-grid-open')+'">'+body+'</div>'+(chosenCategoryId?'<p class="folder-selected">Selected destination: '+esc(categories.find(x=>x.id===chosenCategoryId)?.name||'')+'</p>':'');
 }
@@ -182,17 +182,11 @@ $('norcetFolderBrowser').onclick=e=>{
   chosenFolder=folder;chosenSubject='';chosenCategoryId='';
   folderLevel=folder==='Subject Tests'?'subjects':'folder';
   if(folderLevel==='folder')chosenCategoryId=categoryForFolder(folder)?.id||'';
-  selected=chosenCategoryId||selected;drawFolderBrowser();return;
+  selected=chosenCategoryId||selected;drawFolderBrowser();updateImportButton();return;
  }
  if(subject){
   chosenSubject=subject;folderLevel='subject';chosenCategoryId=categoryForSubject(subject)?.id||'';
-  selected=chosenCategoryId||selected;drawFolderBrowser();return;
- }
- if(e.target.closest('[data-choose-folder]')){
-  const category=categories.find(x=>x.id===chosenCategoryId);
-  if(!category){status('Folder record nahi mila. Add Category mein folder banayein ya refresh karein.');return}
-  selected=category.id;status('Destination selected: '+category.name+'. Ab HTML files select karke Upload karein.');
-  updateImportButton();$('htmlFiles').scrollIntoView({behavior:'smooth',block:'center'});
+  selected=chosenCategoryId||selected;drawFolderBrowser();updateImportButton();return;
  }
 };
 $('uploadCategory').onchange=()=>{selected=$('uploadCategory').value;updateImportButton()};
