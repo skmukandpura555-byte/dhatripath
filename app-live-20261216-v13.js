@@ -1391,23 +1391,27 @@ async function admin(){
    }
   }
  });
- // HTML importer is kept out of the approved nine-item Admin Panel menu.
- htmlImport.hidden=true;htmlImport.style.setProperty('display','none','important');
- // Admin navigation: explicitly connect each menu item to its own content section.
+ // Keep both import methods available: one HTML file here, bulk upload in Category Library.
+ htmlImport.hidden=true;htmlImport.style.removeProperty('display');
+ // Admin navigation: compact, numbered menu with every admin folder.
  const controlMenu=document.createElement('section');
  controlMenu.className='admin-control-list';
- controlMenu.innerHTML='';
+ controlMenu.style.cssText='display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 16px';
+ const adminMenuStyle=document.createElement('style');
+ adminMenuStyle.textContent='.admin-control-list .admin-accordion-trigger{display:flex;align-items:center;gap:10px;min-height:64px;padding:9px 12px;border:1px solid #ece8e8;border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(60,30,40,.045);color:#30252b;font:600 14px/1.25 inherit}.admin-control-list .admin-number{width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:#f0edff;color:#6557c8;display:grid;place-items:center;font-size:11px;font-weight:800}.admin-control-list .admin-accordion-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f2f0ff;color:#6557c8;display:grid;place-items:center;font-size:17px}.admin-control-list .admin-accordion-copy{flex:1;min-width:0}.admin-control-list .admin-accordion-copy b{font-size:14px;font-weight:700}.admin-control-list .admin-accordion-arrow{width:30px;height:30px;flex:0 0 30px;border:1px solid #eee;border-radius:50%;display:grid;place-items:center;color:#c51d4b;font-size:18px}@media(min-width:700px){.admin-control-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
+ moduleView.appendChild(adminMenuStyle);
  const adminSections=[
-  {element:moduleView.querySelector('#resourceForm')?.closest('.admin-form-card'),meta:['PDF Upload','Study notes ki PDF upload karein.','↑']},
-  {element:moduleView.querySelector('#adminResourceList')?.closest('.admin-list-card'),meta:['Uploaded PDFs','Uploaded PDFs dekhein, edit, publish ya delete karein.','▤']},
-  {element:testBuilder,meta:['Manual Test Builder','Khud questions add karke MCQ test banayein.','☷']},
-  {element:paidAdmin,meta:['Course Price & Payments','Course price, validity, UPI aur payment requests manage karein.','₹']},
-  {element:commerceAdmin,meta:['Coupons & Offers','Discount coupons aur referral offers manage karein.','％']},
+  {element:moduleView.querySelector('#resourceForm')?.closest('.admin-form-card'),meta:['PDF Upload','Study notes PDF upload karein.','↑']},
+  {element:moduleView.querySelector('#adminResourceList')?.closest('.admin-list-card'),meta:['Uploaded PDFs','PDFs manage karein.','▤']},
+  {element:testBuilder,meta:['Manual Test Builder','MCQs khud add karein.','☷']},
+  {element:htmlImport,meta:['Import Test HTML','Ek-ek HTML test file upload karein.','⇧']},
+  {element:paidAdmin,meta:['Course Price & Payments','Price aur payment manage karein.','₹']},
+  {element:commerceAdmin,meta:['Coupons & Offers','Discount aur referral offers.','％']},
   {element:pdfBuilder,meta:['PDF to MCQ Test','PDF se MCQ test banayein.','⇧']},
-  {element:adminInsights,meta:['Student Performance','Students ke test attempts aur learning report dekhein.','▥']},
-  {element:studentFolder,meta:['Students Folder','Registered students, profile aur purchase status dekhein.','👥']},
-  {element:mcqInventory,meta:['MCQ Folder Library','Subject → PDF/Test → individual MCQs dekhein.','📁']},
-  {element:categoryLibrarySection,meta:['Category Library','Bulk HTML upload, test categories, validation, preview aur reports.','🗂️']}
+  {element:adminInsights,meta:['Student Performance','Student test reports dekhein.','▥']},
+  {element:studentFolder,meta:['Students Folder','Student profiles dekhein.','👥']},
+  {element:mcqInventory,meta:['MCQ Folder Library','Subject-wise MCQ library.','📁']},
+  {element:categoryLibrarySection,meta:['Category Library','Bulk HTML upload aur folders.','🗂️']}
  ].filter(item=>item.element);
  const backButton=document.createElement('button');backButton.type='button';backButton.className='outline-button';backButton.textContent='← Back to Admin Panel';backButton.style.cssText='width:100%;margin:0 0 14px';
  function showAdminMenu(){
@@ -1421,7 +1425,7 @@ async function admin(){
  adminSections.forEach(({element,meta},index)=>{
   element.hidden=true;element.style.setProperty('display','none','important');
   const item=document.createElement('button');item.type='button';item.className='admin-accordion-trigger';item.dataset.adminOpen=String(index);item.style.cssText='width:100%;text-align:left;margin:7px 0;cursor:pointer';
-  item.innerHTML='<span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b></span><span class="admin-accordion-arrow" aria-hidden="true">→</span>';
+  item.innerHTML='<span class="admin-number">'+String(index+1).padStart(2,'0')+'</span><span class="admin-accordion-icon">'+meta[2]+'</span><span class="admin-accordion-copy"><b>'+meta[0]+'</b></span><span class="admin-accordion-arrow" aria-hidden="true">→</span>';
   item.addEventListener('click',()=>{
    controlMenu.style.display='none';
    adminSections.forEach(({element:section})=>{const active=section===element;section.hidden=!active;if(active)section.style.removeProperty('display');else section.style.setProperty('display','none','important')});
