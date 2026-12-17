@@ -207,20 +207,22 @@ $('uploadFiles').onclick=async()=>{
    const file=files[n],base=file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim();
    status('Reading '+(n+1)+'/'+files.length+': '+file.name);
    const data=await requestExistingImporter(file);
-    let questions=mapQuestions(data,file.name);
-   const item={file,html:await file.text(),data,questions};
-   
-   if(typeof parent.moveInlineTestImages==='function'){
-    questions=[];
-    for(let i=0;i<item.questions.length;i++){const q=item.questions[i];questions.push({question:await parent.moveInlineTestImages(q.question),options:await Promise.all(q.options.map(o=>parent.moveInlineTestImages(o))),correct:q.correct,explanation:await parent.moveInlineTestImages(q.explanation),subject:q.subject,topic:q.topic,source_file_name:q.source_file_name})}
-   }
-   const counts={};questions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
-   const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
+    const mappedQuestions=mapQuestions(data,file.name);
+    const item={file,html:await file.text(),data,questions:mappedQuestions};
+    let finalQuestions=mappedQuestions;
+    if(typeof parent.moveInlineTestImages==='function'){
+     status('Processing images in '+item.file.name+'...');
+     const imageProcessed=[];
+     for(let i=0;i<item.questions.length;i++){const q=item.questions[i];imageProcessed.push({question:await parent.moveInlineTestImages(q.question),options:await Promise.all(q.options.map(o=>parent.moveInlineTestImages(o))),correct:q.correct,explanation:await parent.moveInlineTestImages(q.explanation),subject:q.subject,topic:q.topic,source_file_name:q.source_file_name})}
+     finalQuestions=imageProcessed;
+    }
+    const counts={};finalQuestions.forEach(q=>counts[q.subject]=(counts[q.subject]||0)+1);
+    const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
    status('Saving '+(n+1)+'/'+files.length+': '+item.file.name);
-   const record=await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false,returnRecord:true});
+   const record=await a.saveAdminTest({course_id:courseId==='general'?null:courseId,title:base||item.file.name,subject,questions:finalQuestions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false,returnRecord:true});
    if(!record?.id)throw new Error('Test database se ID return nahi hui: '+item.file.name);
    await a.linkTestToCategory(categoryId,record.id,saved);
-   const bankRecords=questions.map(q=>({course_id:courseId==='general'?null:courseId,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
+   const bankRecords=finalQuestions.map(q=>({course_id:courseId==='general'?null:courseId,subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
    try{const result=await a.saveQuestionBankBatch(bankRecords);bankSaved+=Number(result.saved)||0}catch(bankError){console.warn('Question Bank import warning:',bankError.message||bankError)}
    saved++;
   }
