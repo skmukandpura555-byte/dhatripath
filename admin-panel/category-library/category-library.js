@@ -15,7 +15,10 @@ async function ensureNorcetFolders(a){
  return await a.listTestCategories(true);
 }
 function selectedUploadCategoryId(){
- if(selectedCourse()==='norcet12'&&$('uploadCategory').value==='Subject Tests')return $('uploadSubject').value;
+ if(selectedCourse()==='norcet12'){
+  if($('uploadCategory').value==='Subject Tests')return $('uploadSubject').value;
+  return categories.find(c=>c.name===$('uploadCategory').value)?.id||'';
+ }
  return $('uploadCategory').value;
 }
 const status=(message)=>{$('uploadStatus').textContent=message};
