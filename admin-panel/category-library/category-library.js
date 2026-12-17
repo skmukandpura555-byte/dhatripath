@@ -35,7 +35,7 @@ function mapQuestions(data,fileName){
   const flag=rawOptions.findIndex(o=>o&&(o.correct===true||o.isCorrect===true||String(o.correct).toLowerCase()==='true'||String(o.correct)==='1'));
   if(flag>=0)correct=flag;
   const raw=q.correct_index??q.correctIndex??q.correct;
-  if(correct<0&&Number.isInteger(Number(raw))&&String(raw).trim()!==''&&Number(raw)>=0&&Number(raw)<=3)correct=Number(raw);
+  if(correct<0&&raw!==undefined&&raw!==null&&raw!==''&&Number.isInteger(Number(raw))&&Number(raw)>=0&&Number(raw)<=3)correct=Number(raw);
   if(correct<0&&/^[A-D]$/i.test(String(raw||'')))correct=String(raw).toUpperCase().charCodeAt(0)-65;
   const question=String(q.questionText||q.question||q.title||'').trim();
   const explanation=String(q.explanation||q.Rationals||q.rationale||q.solution||'').trim();
@@ -85,7 +85,7 @@ async function testAction(action,index){
  const a=api(),c=selectedCategory(),t=c?.tests?.[index];if(!c||!t)return;
  if(action==='preview'){const source=files.find(f=>f.name===t.source_file_name);if(source)preview(await source.text(),t.title);else if(t.questions?.length){const html='<main style="font:16px Arial;padding:20px;max-width:760px;margin:auto"><h2>'+esc(t.title)+'</h2>'+t.questions.map((q,i)=>'<section style="padding:14px 0;border-bottom:1px solid #ddd"><b>Q'+(i+1)+'. '+esc(q.question)+'</b><ol>'+q.options.map(o=>'<li>'+esc(o)+'</li>').join('')+'</ol><p><b>Correct:</b> '+esc(q.options[q.correct]||'')+'</p><p>'+esc(q.explanation||'Rationale not provided')+'</p></section>').join('')+'</main>';preview(html,t.title)}return}
  if(action==='move'){const choices=categories.filter(x=>x.id!==c.id&&x.status!=='Archived');if(!choices.length){alert('Pehle doosri category banayein.');return}const answer=prompt('Move to category number:\\n'+choices.map((x,i)=>(i+1)+'. '+x.name).join('\\n'),'1'),dest=choices[Number(answer)-1];if(dest){await a.linkTestToCategory(dest.id,t.id,0);await a.unlinkTestFromCategory(c.id,t.id)}}
- if(action==='duplicate'){if(!confirm('Is test ki copy Draft status mein banayein?'))return;await a.saveAdminTest({course_id:t.course_id,title:t.title+' (Copy)',subject:t.subject,questions:t.questions,is_published:false,is_daily_live:false});const rows=await a.listAdminTests(true),copy=rows.find(x=>x.title===t.title+' (Copy)'&&!c.tests.some(old=>old.id===x.id));if(!copy)throw new Error('Copy saved, but new test record could not be located.');await a.linkTestToCategory(c.id,copy.id,0)}
+ if(action==='duplicate'){if(!confirm('Is test ki copy Draft status mein banayein?'))return;const before=await a.listAdminTests(true),ids=new Set(before.map(x=>x.id));await a.saveAdminTest({course_id:t.course_id,title:t.title+' (Copy)',subject:t.subject,questions:t.questions,is_published:false,is_daily_live:false});const rows=await a.listAdminTests(true),copy=rows.find(x=>!ids.has(x.id));if(!copy)throw new Error('Copy saved, but new test record could not be located.');await a.linkTestToCategory(c.id,copy.id,0)}
  if(action==='publish'){await a.setAdminTestPublished(t.id,!t.is_published)}
  if(action==='export')download(t.title+'.json',JSON.stringify(t,null,2),'application/json');
  if(action==='delete'){if(!confirm('Test permanently delete hoga aur student Test Series se bhi hat jayega. Continue?'))return;await a.deleteAdminTest(t.id)}
@@ -103,6 +103,7 @@ $('uploadFiles').onclick=async()=>{
   await a.ready();if(!(await a.isAdmin()))throw new Error('Admin access required.');
   for(let n=0;n<valid.length;n++){
    const item=valid[n],base=item.file.name.replace(/\.html?$/i,'').replace(/[_-]+/g,' ').trim();
+   const beforeRows=await a.listAdminTests(true),beforeIds=new Set(beforeRows.map(x=>x.id));
    let questions=item.questions;
    if(typeof parent.moveInlineTestImages==='function'){
     questions=[];
@@ -112,7 +113,7 @@ $('uploadFiles').onclick=async()=>{
    const subject=Object.entries(counts).sort((x,y)=>y[1]-x[1])[0]?.[0]||'Nursing Foundation';
    status('Saving '+(n+1)+'/'+valid.length+': '+item.file.name);
    await a.saveAdminTest({course_id:'norcet12',title:base||item.file.name,subject,questions:questions.map(q=>({question:q.question,options:q.options,correct:q.correct,explanation:q.explanation})),is_published:false,is_daily_live:false});
-   const rows=await a.listAdminTests(true),record=rows.find(x=>x.title===(base||item.file.name)&&!categories.some(cat=>(cat.tests||[]).some(t=>t.id===x.id)));
+   const rows=await a.listAdminTests(true),record=rows.find(x=>!beforeIds.has(x.id));
    if(!record)throw new Error('Test saved but could not find its database record to attach to category: '+item.file.name);
    await a.linkTestToCategory(categoryId,record.id,saved);
    const bankRecords=questions.map(q=>({course_id:'norcet12',subject:q.subject,topic:q.topic,question:q.question,options:q.options,correct_index:q.correct,rationale:q.explanation,difficulty:'moderate',target_categories:[category.name],source_file_name:item.file.name}));
