@@ -6,7 +6,7 @@
 <title>DHATRIPATH | Admin Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=8">
+<link rel="stylesheet" href="admin.css?v=9">
 </head>
 <body>
 <div class="admin-shell">
@@ -14,7 +14,7 @@
  <a class="brand" href="./"><span class="brand-mark">D<span>+</span></span><span><b>DHATRIPATH</b><small>ADMIN CONSOLE</small></span></a>
  <div class="nav-label">WORKSPACE</div>
  <nav id="adminNav">
-  <button class="nav-item active" data-page="dashboard"><i>⌂</i><span>Overview</span></button>
+  <button class="nav-item active" data-page="dashboard"><i>⌂</i><span>Home</span></button>
   <div class="nav-caption">CONTENT MANAGEMENT</div>
   <button class="nav-item" data-page="uploads"><i>⇧</i><span>PDF & MCQ Upload</span></button>
   <button class="nav-item" data-page="tests"><i>▤</i><span>Test Builder</span></button>
@@ -30,23 +30,34 @@
  <header class="topbar"><div><div class="crumb">DHATRIPATH <span>/</span> <b id="pageTitle">Overview</b></div><h1 id="heading">Admin Dashboard</h1></div><div class="top-actions"><span class="admin-status" id="authStatus">Checking access…</span><button class="outline-btn" id="loginBtn">Admin Login</button></div></header>
  <div class="notice" id="notice" role="status" hidden></div>
  <section id="page-dashboard" class="page active">
-  <div class="welcome"><div><span class="eyebrow">ADMINISTRATOR WORKSPACE</span><h2>Everything under control.</h2><p>Manage learning content, student access, payments and performance from one place.</p><div class="welcome-actions"><button class="gold-btn" data-go="uploads">Upload Content <span>↗</span></button><button class="welcome-link" data-go="tests">Create a Test</button></div></div><div class="welcome-art"><div class="art-ring"></div><div class="art-monogram">D<span>+</span></div><small>LEARN · PRACTICE · SUCCEED</small></div></div>
-  <div class="section-head"><div><span class="eyebrow">AT A GLANCE</span><h3>Platform overview</h3></div><span class="live-tag"><i></i> LIVE DATA</span></div>
+  <div class="student-welcome"><div><span class="eyebrow">ADMIN HOME</span><h2>Welcome to DHATRIPATH</h2><p>Manage your courses and upload tests directly inside each folder.</p></div><div class="admin-pill">ADMIN MODE</div></div>
+  <div class="section-head"><div><span class="eyebrow">YOUR CONTENT</span><h3>My Courses</h3><p class="muted">Select a course to manage its test folders.</p></div></div>
+  <div class="admin-course-grid">
+   <button class="admin-course-card" data-course="norcet12"><span class="course-symbol">✚</span><small>AIIMS NURSING OFFICER</small><b>NORCET 12 Test Series</b><em>Grand Tests · Mini Tests · Subject Tests</em><span class="course-open">Open course →</span></button>
+   <button class="admin-course-card" data-course="norcet13"><span class="course-symbol">✚</span><small>AIIMS NURSING OFFICER</small><b>NORCET 13 Test Series</b><em>Mock tests · PYQs · Practice</em><span class="course-open">Open course →</span></button>
+   <button class="admin-course-card" data-course="lmr"><span class="course-symbol">♡</span><small>LEARNING PROGRAMME</small><b>LMR Course</b><em>Notes · Topic tests · Practice</em><span class="course-open">Open course →</span></button>
+   <button class="admin-course-card" data-course="plan-c"><span class="course-symbol">✦</span><small>PREMIUM LEARNING PATH</small><b>Plan C Platinum</b><em>Study material · Tests · Progress</em><span class="course-open">Open course →</span></button>
+  </div>
+  <div class="section-head"><div><span class="eyebrow">ADMIN OVERVIEW</span><h3>Platform summary</h3></div><span class="live-tag"><i></i> LIVE DATA</span></div>
   <div class="stat-grid">
    <article class="stat"><div class="stat-top"><span>Total Students</span><span class="stat-icon">♙</span></div><b id="statStudents">—</b><small>Registered accounts</small></article>
    <article class="stat"><div class="stat-top"><span>Approved MCQs</span><span class="stat-icon">✓</span></div><b id="statMcqs">—</b><small>Question bank</small></article>
    <article class="stat"><div class="stat-top"><span>Published Tests</span><span class="stat-icon">▤</span></div><b id="statTests">—</b><small>Test library</small></article>
    <article class="stat"><div class="stat-top"><span>Payment Requests</span><span class="stat-icon">₹</span></div><b id="statOrders">—</b><small>All transactions</small></article>
   </div>
-  <div class="section-head"><div><span class="eyebrow">QUICK ACCESS</span><h3>Choose your next action</h3></div></div>
-  <div class="action-grid">
-   <button class="action-card" data-go="uploads"><span class="action-icon">⇧</span><b>Upload PDF / MCQs</b><small>Add course resources and question batches.</small><span>Open content manager ↗</span></button>
-   <button class="action-card" data-go="tests"><span class="action-icon">▤</span><b>Build a Test</b><small>Create, review and publish mock tests.</small><span>Open test builder ↗</span></button>
-   <button class="action-card" data-go="students"><span class="action-icon">♙</span><b>Manage Students</b><small>Find student records and set reminders.</small><span>Open student directory ↗</span></button>
-   <button class="action-card" data-go="payments"><span class="action-icon">₹</span><b>Review Payments</b><small>Verify UPI transactions and course access.</small><span>Open payments ↗</span></button>
-  </div>
   <div class="two-col"><section class="panel"><div class="panel-head"><div><span class="eyebrow">LATEST TRANSACTIONS</span><h3>Recent payment requests</h3></div><button class="text-btn" data-go="payments">View all ↗</button></div><div id="recentOrders" class="table-wrap"><p class="muted">Log in as admin to view records.</p></div></section>
-  <section class="panel"><div class="panel-head"><div><span class="eyebrow">SYSTEM STATUS</span><h3>Access & environment</h3></div><span class="status-pill" id="accessPill">Checking</span></div><p class="muted" id="accessMessage">Your account must be listed in Supabase admin_users.</p><div class="check-row"><span>Student App</span><b>Separate / unchanged</b></div><div class="check-row"><span>Database</span><b>Existing Supabase</b></div><div class="check-row"><span>Permissions</span><b>Admin allowlist</b></div></section></div>
+  <section class="panel"><div class="panel-head"><div><span class="eyebrow">SYSTEM STATUS</span><h3>Access & environment</h3></div><span class="status-pill" id="accessPill">Checking</span></div><p class="muted" id="accessMessage">Your account must be listed in Supabase admin_users.</p><div class="check-row"><span>Student App</span><b>Same design / unchanged</b></div><div class="check-row"><span>Database</span><b>Existing Supabase</b></div><div class="check-row"><span>Permissions</span><b>Admin allowlist</b></div></section></div>
+ </section>
+ <section id="page-folders" class="page">
+  <div class="page-intro"><button class="back-link" id="backCourses">← All Courses</button><span class="eyebrow">COURSE CONTENT</span><h2 id="folderCourseTitle">NORCET 12 Test Series</h2><p>Select a folder. Upload and manage content directly inside it.</p></div>
+  <div class="folder-grid">
+   <button class="folder-card" data-category="Grand Tests"><span>01</span><b>Grand Tests</b><small>Full-length mock examinations</small><em>Open folder →</em></button>
+   <button class="folder-card" data-category="Mini Tests"><span>02</span><b>Mini Tests</b><small>Short topic-wise tests</small><em>Open folder →</em></button>
+   <button class="folder-card" data-category="Subject Tests"><span>03</span><b>Subject Tests</b><small>Practice by nursing subject</small><em>Open folder →</em></button>
+   <button class="folder-card" data-category="PYQ"><span>04</span><b>PYQ</b><small>Previous year questions</small><em>Open folder →</em></button>
+   <button class="folder-card" data-category="Special Practice"><span>05</span><b>Special Practice</b><small>Important and difficult questions</small><em>Open folder →</em></button>
+   <button class="folder-card" data-category="Daily Challenge"><span>06</span><b>Daily Challenge</b><small>Daily practice tests</small><em>Open folder →</em></button>
+  </div>
  </section>
  <section id="page-uploads" class="page">
   <div class="page-intro"><span class="eyebrow">CONTENT MANAGEMENT</span><h2>Upload & organize learning content</h2><p>Choose a course, add study resources or import a question batch.</p></div>
@@ -87,5 +98,5 @@
  </section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=6"></script>
+<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=7"></script>
 </body></html>
