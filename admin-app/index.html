@@ -6,7 +6,7 @@
 <title>DHATRIPATH | Admin Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 </head>
 <body>
 <div class="admin-shell">
@@ -50,7 +50,7 @@
  </section>
  <section id="page-folders" class="page">
   <div class="page-intro"><button class="back-link" id="backCourses">← All Courses</button><span class="eyebrow">COURSE CONTENT</span><h2 id="folderCourseTitle">NORCET 12 Test Series</h2><p>Select a folder. Upload and manage content directly inside it.</p></div>
-  <div class="folder-grid">
+  <div class="folder-grid" id="courseFolderGrid">
    <button class="folder-card" data-category="Grand Tests"><span>01</span><b>Grand Tests</b><small>Full-length mock examinations</small><em>Open folder →</em></button>
    <button class="folder-card" data-category="Mini Tests"><span>02</span><b>Mini Tests</b><small>Short topic-wise tests</small><em>Open folder →</em></button>
    <button class="folder-card" data-category="Subject Tests"><span>03</span><b>Subject Tests</b><small>Practice by nursing subject</small><em>Open folder →</em></button>
@@ -58,6 +58,17 @@
    <button class="folder-card" data-category="Special Practice"><span>05</span><b>Special Practice</b><small>Important and difficult questions</small><em>Open folder →</em></button>
    <button class="folder-card" data-category="Daily Challenge"><span>06</span><b>Daily Challenge</b><small>Daily practice tests</small><em>Open folder →</em></button>
   </div>
+  <section class="panel folder-manager" id="folderManager" hidden>
+   <div class="panel-head"><div><span class="eyebrow">SELECTED FOLDER</span><h3 id="activeFolderTitle">Mini Tests</h3><p class="muted" id="activeFolderMeta">Tests in this folder</p></div><button class="outline-btn" id="backToFolders">All folders</button></div>
+   <div class="folder-actions">
+    <button class="primary-btn" id="openFolderBuilder" type="button">＋ Create Test</button>
+    <label class="outline-btn upload-file-btn">Upload Test Package<input id="folderTestFile" type="file" accept=".json,application/json" multiple hidden></label>
+    <button class="outline-btn" id="refreshFolderTests" type="button">Refresh</button>
+   </div>
+   <div class="hint">Upload one JSON test package or select multiple files. Each file must contain a test title and a questions array. Each MCQ needs a question, four options and correct answer (0–3).</div>
+   <div id="folderUploadMessage" class="inline-message" role="status"></div>
+   <div id="folderTestList" class="list-stack"><p class="muted">Open a folder to load its tests.</p></div>
+  </section>
  </section>
  <section id="page-uploads" class="page">
   <div class="page-intro"><span class="eyebrow">CONTENT MANAGEMENT</span><h2>Upload & organize learning content</h2><p>Choose a course, add study resources or import a question batch.</p></div>
@@ -98,5 +109,5 @@
  </section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=7"></script>
+<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=8"></script>
 </body></html>
