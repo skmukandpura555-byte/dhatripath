@@ -6,7 +6,7 @@
 <title>DHATRIPATH | Admin Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=10">
+<link rel="stylesheet" href="admin.css?v=11">
 </head>
 <body>
 <div class="admin-shell">
@@ -18,6 +18,7 @@
   <div class="nav-caption">CONTENT MANAGEMENT</div>
   <button class="nav-item" data-page="uploads"><i>⇧</i><span>PDF & MCQ Upload</span></button>
   <button class="nav-item" data-page="tests"><i>▤</i><span>Test Builder</span></button>
+  <button class="nav-item" data-page="questionbank"><i>☷</i><span>Question Bank</span></button>
   <div class="nav-caption">STUDENT OPERATIONS</div>
   <button class="nav-item" data-page="students"><i>♙</i><span>Students</span></button>
   <button class="nav-item" data-page="payments"><i>₹</i><span>Payments & Pricing</span></button>
@@ -89,6 +90,13 @@
    <form id="testForm" class="form-grid"><label>Test Name<input id="testTitle" required placeholder="e.g. NORCET 12 · Grand Test 1"></label><label>Course<select id="testCourse"><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Subject<input id="testSubject" value="Mixed Nursing" required></label><label>Question Count<select id="testCount"><option>20</option><option>25</option><option>30</option><option>50</option><option>100</option><option>200</option></select></label><label class="full">Questions JSON<textarea id="testQuestions" rows="12" placeholder='[{"question":"Question text","options":["A","B","C","D"],"correct":0,"explanation":"Explanation"}]' required></textarea></label><label class="check-label full"><input id="testPublish" type="checkbox"> Publish immediately</label><button class="primary-btn full" type="submit">Create Test</button></form><div id="testMessage" class="inline-message"></div>
   </section><section class="panel"><div class="panel-head"><div><span class="eyebrow">TEST LIBRARY</span><h3>Existing tests</h3></div><button class="outline-btn" id="refreshTests">Refresh</button></div><div id="testList" class="list-stack"><p class="muted">Log in to view tests.</p></div><div class="hint">HTML test import remains available through the existing importer. This section manages manual tests and their publish status.</div></section></div>
  </section>
+ <section id="page-questionbank" class="page">
+  <div class="page-intro"><span class="eyebrow">MCQ LIBRARY</span><h2>Question Bank</h2><p>Search, review and manage approved nursing MCQs.</p></div>
+  <section class="panel"><div class="panel-head"><div><span class="eyebrow">QUESTION COLLECTION</span><h3>MCQ records</h3></div><button class="outline-btn" id="refreshQuestionBank">Refresh</button></div>
+   <div class="form-grid"><label>Course<select id="qbCourse"><option value="">All Courses</option><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Status<select id="qbStatus"><option value="">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select></label><label class="full">Search<input id="qbSearch" type="search" placeholder="Search question, subject or topic"></label></div>
+   <div id="questionBankList" class="list-stack"><p class="muted">Log in to view MCQs.</p></div>
+  </section>
+ </section>
  <section id="page-students" class="page">
   <div class="page-intro"><span class="eyebrow">STUDENT OPERATIONS</span><h2>Student directory</h2><p>Search student records, review course status and schedule follow-up reminders.</p></div>
   <section class="panel"><div class="panel-head"><div><span class="eyebrow">REGISTERED ACCOUNTS</span><h3>All students</h3></div><button class="outline-btn" id="refreshStudents">Refresh</button></div><input id="studentSearch" class="search-input" type="search" placeholder="Search name, email, state or student ID"><div id="studentList" class="table-wrap"><p class="muted">Log in to view the student list.</p></div></section>
@@ -109,5 +117,5 @@
  </section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=8"></script>
+<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=9"></script>
 </body></html>
