@@ -1,22 +1,29 @@
 # DHATRIPATH Admin Management V2
 
-This folder is an isolated workspace for the new Admin Management experience.
+Live preview path: `https://skmukandpura555-byte.github.io/dhatripath/admin-management-v2/`
 
 ## Safety boundary
-- Do not modify the existing student app, its HTML/CSS/JS, navigation, test engine, or service worker.
-- Do not modify or replace the existing `admin.html`, `admin.js`, `admin.css`, `admin-panel/`, or `admin-panel/category-library/` files.
-- Do not connect this workspace to student-facing navigation until the new experience has been tested and explicitly approved.
-- Keep all new UI, scripts, styles, and setup notes inside this folder.
-- Use the existing Supabase Auth and `admin_users` role check; never store an admin password in source code or browser storage.
-- Do not run database migrations or change existing data as part of the initial UI build.
+- This is a separate experimental page; it is not linked from the student app.
+- Existing student app files, navigation, test engine, service worker, `admin.html`, `admin.js`, `admin.css`, `admin-panel/`, and `admin-panel/category-library/` are unchanged.
+- No database migration or existing student data mutation was performed.
+- Authentication uses the existing Supabase Auth flow and verifies the signed-in user against `public.admin_users`. No password is stored in this page.
 
-## Planned scope
-1. Dedicated admin Gmail/email + password sign-in.
-2. Verify the signed-in user against `public.admin_users` before showing management tools.
-3. Admin-only course and folder browser.
-4. Folder-wise HTML test upload, preview, and uploaded-test listing.
-5. Separate management views for courses, Grand Tests, Mini Tests, Subject Tests, PYQ, Special Practice, Daily Challenge, Classes, PDFs, and Question Bank.
-6. Student mode and existing Admin Panel remain untouched.
+## Prototype currently includes
+- Separate admin workspace layout and navigation.
+- Existing DHATRIPATH email/password login modal.
+- Admin-role verification before management data is shown.
+- Read-only course/category/test browsing from the existing Supabase data.
+- Folder-wise HTML preview in an isolated iframe.
 
-## Status
-Workspace created. Implementation is not connected to the live student app. Existing Admin Panel and Category Library remain the current system until the new workspace is completed, tested, and approved.
+## Not yet enabled
+- HTML import is deliberately disabled until the existing DHATRIPATH HTML decoder is safely integrated and tested with the user's actual HTML files. Do not enable a second parser that could corrupt questions, options, or answer keys.
+- Creating/renaming/deleting categories, changing publish state, and saving tests are not enabled in this first safe prototype.
+- Classes, PDF library, and Question Bank management screens are planned, not connected in V2 yet.
+
+## Next validation
+1. Open the preview URL and sign in with an account already authorised in `admin_users`.
+2. Confirm courses, folders, and test counts load correctly.
+3. Test HTML preview with a copy of an existing test file.
+4. Only after this validation, wire the existing importer and enable folder-wise upload.
+
+The existing Admin Panel remains the production admin tool until V2 is fully tested and explicitly approved.
