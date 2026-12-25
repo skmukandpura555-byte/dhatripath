@@ -6,7 +6,7 @@
 <title>DHATRIPATH | Admin Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=11">
+<link rel="stylesheet" href="admin.css?v=12">
 </head>
 <body>
 <div class="admin-shell">
@@ -87,7 +87,7 @@
  <section id="page-tests" class="page">
   <div class="page-intro"><span class="eyebrow">ASSESSMENT MANAGEMENT</span><h2>Test Builder</h2><p>Create structured mock tests and manage their publishing status.</p></div>
   <div class="two-col"><section class="panel"><div class="panel-head"><div><span class="eyebrow">MANUAL TEST BUILDER</span><h3>Create a new test</h3><p class="muted">Timing is calculated at 54 seconds per question.</p></div></div>
-   <form id="testForm" class="form-grid"><label>Test Name<input id="testTitle" required placeholder="e.g. NORCET 12 · Grand Test 1"></label><label>Course<select id="testCourse"><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Subject<input id="testSubject" value="Mixed Nursing" required></label><label>Question Count<select id="testCount"><option>20</option><option>25</option><option>30</option><option>50</option><option>100</option><option>200</option></select></label><label class="full">Questions JSON<textarea id="testQuestions" rows="12" placeholder='[{"question":"Question text","options":["A","B","C","D"],"correct":0,"explanation":"Explanation"}]' required></textarea></label><label class="check-label full"><input id="testPublish" type="checkbox"> Publish immediately</label><button class="primary-btn full" type="submit">Create Test</button></form><div id="testMessage" class="inline-message"></div>
+   <form id="testForm" class="form-grid"><label>Test Name<input id="testTitle" required placeholder="e.g. NORCET 12 · Grand Test 1"></label><label>Course<select id="testCourse"><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Subject<input id="testSubject" value="Mixed Nursing" required></label><label>Question Count<input id="testCount" type="number" min="1" max="500" value="20" required></label><input id="editingTestId" type="hidden"><label class="full">Questions JSON<textarea id="testQuestions" rows="12" placeholder='[{"question":"Question text","options":["A","B","C","D"],"correct":0,"explanation":"Explanation"}]' required></textarea></label><label class="check-label full"><input id="testPublish" type="checkbox"> Publish immediately</label><button class="primary-btn full" type="submit">Create Test</button></form><div id="testMessage" class="inline-message"></div>
   </section><section class="panel"><div class="panel-head"><div><span class="eyebrow">TEST LIBRARY</span><h3>Existing tests</h3></div><button class="outline-btn" id="refreshTests">Refresh</button></div><div id="testList" class="list-stack"><p class="muted">Log in to view tests.</p></div><div class="hint">HTML test import remains available through the existing importer. This section manages manual tests and their publish status.</div></section></div>
  </section>
  <section id="page-questionbank" class="page">
@@ -117,5 +117,5 @@
  </section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=9"></script>
+<script src="../supabase-config.js?v=1"></script><script src="../auth.js?v=112"></script><script src="admin.js?v=10"></script>
 </body></html>
