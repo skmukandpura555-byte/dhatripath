@@ -80,16 +80,3 @@ body{background:#f5f8fd;color:var(--ink)}
  .action-card{min-height:125px}
 }
 
-
-/* Hindi typography and consistent compact admin workspace */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
-body,button,input,select,textarea{font-family:'Noto Sans Devanagari','DM Sans',Arial,sans-serif}
-.nav-item,.primary-btn,.outline-btn,.mini-btn,.text-btn{font-family:'Noto Sans Devanagari','DM Sans',Arial,sans-serif}
-.eyebrow,.nav-label{letter-spacing:.4px}
-.panel-head p,.muted,.hint{line-height:1.65}
-@media(max-width:760px){
- .sidebar{position:sticky;top:0;z-index:30}
- .sidebar nav{padding-bottom:4px}
- .nav-item{min-height:42px}
- .data-table{min-width:520px}
-}
