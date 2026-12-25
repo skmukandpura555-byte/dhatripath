@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2c69">
+<title>DHATRIPATH Admin App</title>
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<div class="admin-shell">
+<aside class="sidebar">
+  <a class="brand" href="./"><span class="brand-mark">D<span>+</span></span><span><b>DHATRIPATH</b><small>ADMIN APP</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav id="adminNav">
+    <button class="nav-item active" data-page="dashboard"><i>▦</i>Dashboard</button>
+    <button class="nav-item" data-page="uploads"><i>⇧</i>PDF Upload</button>
+    <button class="nav-item" data-page="tests"><i>▤</i>Test Builder</button>
+    <button class="nav-item" data-page="students"><i>♙</i>Students</button>
+    <button class="nav-item" data-page="payments"><i>₹</i>Payments</button>
+    <button class="nav-item" data-page="coupons"><i>◇</i>Coupons & Offers</button>
+    <button class="nav-item" data-page="performance"><i>▥</i>Performance</button>
+  </nav>
+  <div class="sidebar-bottom"><span class="secure-dot"></span><span>Secure admin workspace</span></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="crumb">DHATRIPATH <span>/</span> <b id="pageTitle">Dashboard</b></div><h1 id="heading">Dashboard overview</h1></div><div class="top-actions"><span class="admin-status" id="authStatus">Checking access…</span><button class="outline-btn" id="loginBtn">Admin login</button></div></header>
+<div class="notice" id="notice" role="status" hidden></div>
+<section id="page-dashboard" class="page active">
+  <div class="welcome"><div><span class="eyebrow">ADMIN CONTROL CENTER</span><h2>Manage your learning platform.</h2><p>Upload content, organise tests and track student activity.</p></div><div class="welcome-mark">D+</div></div>
+  <div class="stat-grid">
+    <article class="stat"><span class="stat-icon blue">♙</span><small>Total students</small><b id="statStudents">—</b><em>Registered accounts</em></article>
+    <article class="stat"><span class="stat-icon green">✓</span><small>Approved MCQs</small><b id="statMcqs">—</b><em>Question bank</em></article>
+    <article class="stat"><span class="stat-icon purple">▤</span><small>Total tests</small><b id="statTests">—</b><em>Created tests</em></article>
+    <article class="stat"><span class="stat-icon orange">₹</span><small>Payment requests</small><b id="statOrders">—</b><em>All order records</em></article>
+  </div>
+  <div class="section-head"><div><span class="eyebrow">QUICK ACTIONS</span><h3>What would you like to do?</h3></div></div>
+  <div class="action-grid">
+    <button class="action-card" data-go="uploads"><span class="action-icon blue">⇧</span><b>Upload PDF</b><small>Add study material up to 20 MB</small><span>Open uploads →</span></button>
+    <button class="action-card" data-go="tests"><span class="action-icon purple">▤</span><b>Build a test</b><small>Create a manual MCQ test</small><span>Open test builder →</span></button>
+    <button class="action-card" data-go="students"><span class="action-icon green">♙</span><b>Manage students</b><small>Search records and set reminders</small><span>Open students →</span></button>
+    <button class="action-card" data-go="payments"><span class="action-icon orange">₹</span><b>Review payments</b><small>Approve or reject UPI requests</small><span>Open payments →</span></button>
+  </div>
+  <div class="two-col"><section class="panel"><div class="panel-head"><div><span class="eyebrow">LATEST ACTIVITY</span><h3>Recent payment requests</h3></div><button class="text-btn" data-go="payments">View all →</button></div><div id="recentOrders" class="table-wrap"><p class="muted">Sign in as admin to load records.</p></div></section>
+  <section class="panel"><div class="panel-head"><div><span class="eyebrow">SYSTEM CHECK</span><h3>Admin access</h3></div><span class="status-pill" id="accessPill">Checking</span></div><p class="muted" id="accessMessage">Your account must be listed in Supabase admin_users.</p><div class="check-row"><span>Student app</span><b>Separate / unchanged</b></div><div class="check-row"><span>Database</span><b>Existing Supabase</b></div><div class="check-row"><span>Access control</span><b>Admin role required</b></div></section></div>
+</section>
+<section id="page-uploads" class="page">
+  <div class="two-col"><section class="panel"><div class="panel-head"><div><span class="eyebrow">STUDY MATERIAL</span><h3>Upload PDF</h3><p class="muted">PDF files only · Maximum 20 MB</p></div></div>
+  <form id="pdfForm" class="form-grid"><label>Course<select id="pdfCourse"><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Subject<input id="pdfSubject" required placeholder="e.g. Medical Surgical Nursing"></label><label>Topic<input id="pdfTopic" placeholder="Topic / chapter"></label><label>Display title<input id="pdfTitle" required placeholder="PDF title"></label><label class="full">Description<textarea id="pdfDescription" rows="2" placeholder="Optional description"></textarea></label><label class="full file-field">Choose PDF<input id="pdfFile" type="file" accept="application/pdf" required><small>Do not upload copyrighted material unless you have permission.</small></label><label class="check-label full"><input id="pdfPublish" type="checkbox"> Publish after upload</label><button class="primary-btn full" type="submit">Upload PDF</button></form><div id="pdfMessage" class="inline-message"></div></section>
+  <section class="panel"><div class="panel-head"><div><span class="eyebrow">QUESTION BANK</span><h3>Import MCQs from JSON</h3><p class="muted">Prepare a JSON array with question, options, correct_index and rationale.</p></div></div>
+  <form id="mcqForm" class="form-grid"><label>Course<select id="mcqCourse"><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Subject<input id="mcqSubject" value="Nursing Foundation" required></label><label class="full file-field">Choose JSON file<input id="mcqFile" type="file" accept=".json,application/json" required></label><button class="primary-btn full" type="submit">Import up to 500 MCQs</button></form><div class="hint">Each item must contain a question, exactly four options, correct_index (0–3), and optional rationale. Imported items are marked approved by the existing secure admin function.</div><div id="mcqMessage" class="inline-message"></div></section></div>
+</section>
+<section id="page-tests" class="page">
+ <div class="two-col"><section class="panel"><div class="panel-head"><div><span class="eyebrow">MANUAL TEST BUILDER</span><h3>Create a test</h3><p class="muted">Timer is calculated as 54 seconds per question.</p></div></div>
+ <form id="testForm" class="form-grid"><label>Test title<input id="testTitle" required placeholder="e.g. NORCET 12 · Grand Test 1"></label><label>Course<select id="testCourse"><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Subject<input id="testSubject" value="Mixed Nursing" required></label><label>Question count<select id="testCount"><option>20</option><option>25</option><option>30</option><option>50</option><option>100</option><option>200</option></select></label><label class="full">MCQ JSON<textarea id="testQuestions" rows="12" placeholder='[{"question":"Question text","options":["A","B","C","D"],"correct":0,"explanation":"Explanation"}]' required></textarea></label><label class="check-label full"><input id="testPublish" type="checkbox"> Publish test immediately</label><button class="primary-btn full" type="submit">Create test</button></form><div id="testMessage" class="inline-message"></div></section>
+ <section class="panel"><div class="panel-head"><div><span class="eyebrow">EXISTING TESTS</span><h3>Test library</h3></div><button class="outline-btn" id="refreshTests">Refresh</button></div><div id="testList" class="list-stack"><p class="muted">Sign in to load tests.</p></div><div class="hint">HTML Test Import is supported by the existing importer workflow; this screen currently provides manual JSON test creation. No existing importer files are changed.</div></section></div>
+</section>
+<section id="page-students" class="page">
+ <section class="panel"><div class="panel-head"><div><span class="eyebrow">STUDENT DIRECTORY</span><h3>Manage students</h3><p class="muted">Search registered student records and create manual follow-up reminders.</p></div><button class="outline-btn" id="refreshStudents">Refresh</button></div><input id="studentSearch" class="search-input" type="search" placeholder="Search name, email, state or student ID"><div id="studentList" class="table-wrap"><p class="muted">Sign in to load students.</p></div></section>
+ <section class="panel reminder-panel"><div class="panel-head"><div><span class="eyebrow">FOLLOW-UP</span><h3>Student reminder</h3></div></div><form id="reminderForm" class="form-grid"><label>Student ID<input id="reminderStudent" required placeholder="Select / enter student ID"></label><label>Reminder date<input id="reminderDate" type="date" required></label><label>Status<select id="reminderStatus"><option value="pending">Pending</option><option value="done">Done</option></select></label><label>Note<input id="reminderNote" placeholder="Optional note"></label><button class="primary-btn full" type="submit">Save reminder</button></form><div id="reminderMessage" class="inline-message"></div></section>
+</section>
+<section id="page-payments" class="page"><section class="panel"><div class="panel-head"><div><span class="eyebrow">UPI PAYMENT REVIEW</span><h3>Payment requests</h3><p class="muted">Verify transaction details in your UPI account before approving.</p></div><button class="outline-btn" id="refreshOrders">Refresh</button></div><div id="orderList" class="table-wrap"><p class="muted">Sign in to load payments.</p></div></section>
+ <section class="panel"><div class="panel-head"><div><span class="eyebrow">COURSE PRICING</span><h3>Manage course price & validity</h3></div></div><form id="priceForm" class="form-grid"><label>Course<select id="priceCourse"><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Display title<input id="priceTitle" required></label><label>Price (₹)<input id="priceAmount" type="number" min="0" required></label><label>Validity (days)<input id="priceValidity" type="number" min="1" value="365" required></label><label>UPI ID<input id="priceUpi"></label><label>QR image URL<input id="priceQr" type="url"></label><label class="check-label full"><input id="priceActive" type="checkbox" checked> Course is active</label><button class="primary-btn full" type="submit">Save course pricing</button></form><div id="priceMessage" class="inline-message"></div></section></section>
+<section id="page-coupons" class="page"><div class="two-col"><section class="panel"><div class="panel-head"><div><span class="eyebrow">OFFERS</span><h3>Create coupon</h3></div></div><form id="couponForm" class="form-grid"><label>Coupon code<input id="couponCode" required placeholder="e.g. NORCET20"></label><label>Discount type<select id="couponType"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (₹)</option></select></label><label>Discount value<input id="couponValue" type="number" min="1" required></label><label>Course<select id="couponCourse"><option value="">All courses</option><option value="norcet12">NORCET 12</option><option value="norcet13">NORCET 13</option><option value="lmr">LMR Course</option><option value="plan-c">Plan C Platinum</option></select></label><label>Maximum redemptions<input id="couponMax" type="number" min="1" placeholder="Unlimited"></label><label class="check-label"><input id="couponActive" type="checkbox" checked> Active</label><button class="primary-btn full" type="submit">Save coupon</button></form><div id="couponMessage" class="inline-message"></div></section><section class="panel"><div class="panel-head"><div><span class="eyebrow">COUPON LIBRARY</span><h3>Saved coupons</h3></div><button class="outline-btn" id="refreshCoupons">Refresh</button></div><div id="couponList" class="list-stack"></div></section></div></section>
+<section id="page-performance" class="page"><section class="panel"><div class="panel-head"><div><span class="eyebrow">LEARNING ANALYTICS</span><h3>Student test performance</h3><p class="muted">Summary returned by the existing admin analytics function.</p></div><button class="outline-btn" id="refreshAnalytics">Refresh</button></div><div id="analyticsList" class="table-wrap"><p class="muted">Sign in to load analytics.</p></div></section></section>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js?v=1"></script>
+<script src="../auth.js?v=112"></script>
+<script src="admin.js?v=1"></script>
+</body></html>
